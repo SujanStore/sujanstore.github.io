@@ -1708,6 +1708,78 @@
     white-space: nowrap;
   }
   .combo-btn:hover { background: var(--accent-dark); }
+
+  /* CUSTOMER REVIEWS */
+  .reviews-section {
+    max-width: 1200px;
+    margin: 26px auto 0;
+    padding: 0 16px;
+  }
+  .reviews-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+  }
+  .reviews-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .reviews-head h3 {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 20px;
+    color: var(--accent);
+  }
+  .reviews-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .rev-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .rev-stars { color: #D49B27; font-size: 14px; letter-spacing: 1px; }
+  .rev-text { font-size: 13px; line-height: 1.5; color: var(--text); margin: 6px 0; }
+  .rev-meta { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .rev-form {
+    border-top: 1px dashed var(--border);
+    padding-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 640px) {
+    .rev-form { grid-template-columns: 1fr; }
+  }
+  .rev-form .full { grid-column: 1 / -1; }
+  .star-picker {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .star-btn {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 16px;
+    cursor: pointer;
+    color: #B8A99A;
+  }
+  .star-btn.active {
+    color: #D49B27;
+    border-color: #D49B27;
+    background: #FFFBF2;
+  }
 </style>
 </head>
 <body>
@@ -1863,6 +1935,48 @@
       <strong>Saptarangi Tika</strong>, <strong>Ala</strong>, and <strong>Puja Garlands</strong> — plus worldwide express
       shipping to Nepali families in the USA, Australia, UK, Canada, Japan, and Europe.
     </p>
+  </div>
+</section>
+
+<section class="reviews-section" id="reviews">
+  <div class="reviews-box">
+    <div class="reviews-head">
+      <h3>⭐ Customer Reviews</h3>
+      <span style="font-size:12.5px; color:var(--muted); font-weight:600;" id="revSummary">Share your experience with New Sujan Store</span>
+    </div>
+    <div class="reviews-list" id="reviewsList"></div>
+    <div class="rev-form">
+      <div class="form-group" style="margin:0;">
+        <label>Your Name *</label>
+        <input id="revName" type="text" placeholder="Enter your name" />
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>City / Country</label>
+        <input id="revCity" type="text" placeholder="e.g., Kathmandu, Nepal" />
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Product (Optional)</label>
+        <select id="revProduct"></select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Rating *</label>
+        <div class="star-picker" id="starPicker">
+          <button type="button" class="star-btn active" onclick="setReviewStars(1)">★</button>
+          <button type="button" class="star-btn active" onclick="setReviewStars(2)">★</button>
+          <button type="button" class="star-btn active" onclick="setReviewStars(3)">★</button>
+          <button type="button" class="star-btn active" onclick="setReviewStars(4)">★</button>
+          <button type="button" class="star-btn active" onclick="setReviewStars(5)">★</button>
+        </div>
+      </div>
+      <div class="form-group full" style="margin:0;">
+        <label>Your Review *</label>
+        <textarea id="revText" rows="2" placeholder="How was the product quality, packaging, and delivery?"></textarea>
+      </div>
+      <div class="full" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="add-btn" style="width:auto; padding:10px 20px;" onclick="submitCustomerReview()">Submit Review</button>
+        <span id="revStatus" style="font-size:12.5px; color:#1B8A4B; font-weight:600;"></span>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -3223,10 +3337,126 @@ function renderCombos() {
   grid.innerHTML = cards.join("");
 }
 
+/* CUSTOMER REVIEWS */
+let APPROVED_REVIEWS = [];
+const LIVE_REVIEWS_CSV_URL = "https://docs.google.com/spreadsheets/d/1Oghzph9BTPKGlJ-YbD9wvcZWHJtdoj4fU5Rlc9QTsio/export?format=csv&gid=937764226";
+let selectedRevStars = 5;
+
+async function syncLiveReviews() {
+  try {
+    const res = await fetch(`${LIVE_REVIEWS_CSV_URL}&_t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const rows = parseCsv(await res.text());
+    APPROVED_REVIEWS = rows
+      .filter(r => ["true", "yes", "1"].includes(String(r["Approved"] || "").trim().toLowerCase()))
+      .map(r => ({
+        date: (r["Date"] || "").trim(),
+        name: (r["Name"] || "").trim(),
+        city: (r["City"] || "").trim(),
+        product: (r["Product"] || "").trim(),
+        rating: Math.min(5, Math.max(1, parseInt(r["Rating"], 10) || 5)),
+        text: (r["Review"] || "").trim(),
+      }))
+      .filter(r => r.name && r.text)
+      .reverse();
+    renderReviews();
+  } catch (err) {
+    console.warn("Live reviews sync skipped:", err);
+  }
+}
+
+function initReviewSection() {
+  const sel = document.getElementById("revProduct");
+  if (sel) {
+    sel.innerHTML = `<option value="General Store Experience">General Store Experience</option>` +
+      PRODUCTS.map(p => `<option value="${p.name} (${p.code})">${p.name} (${p.code})</option>`).join("");
+  }
+  renderReviews();
+  syncLiveReviews();
+}
+
+function setReviewStars(n) {
+  selectedRevStars = n;
+  const btns = document.querySelectorAll("#starPicker .star-btn");
+  btns.forEach((b, idx) => b.classList.toggle("active", idx < n));
+}
+
+function renderReviews() {
+  const listEl = document.getElementById("reviewsList");
+  const sumEl = document.getElementById("revSummary");
+  if (!listEl) return;
+  let localRevs = [];
+  try {
+    localRevs = JSON.parse(localStorage.getItem("sujan_local_reviews") || "[]");
+  } catch (e) {}
+  const seen = new Set(APPROVED_REVIEWS.map(r => `${r.name}|${r.text}`));
+  const all = [...APPROVED_REVIEWS, ...localRevs.filter(r => !seen.has(`${r.name}|${r.text}`))];
+  if (!all.length) {
+    listEl.innerHTML = `<p style="font-size:13px; color:var(--muted); margin:0;">No reviews yet — be the first customer to share your feedback below!</p>`;
+    if (sumEl) sumEl.textContent = "Be the first to review New Sujan Store";
+    return;
+  }
+  if (sumEl) sumEl.textContent = `${all.length} customer review${all.length > 1 ? 's' : ''}`;
+  listEl.innerHTML = all.map(r => {
+    const stars = "★".repeat(r.rating || 5) + "☆".repeat(5 - (r.rating || 5));
+    return `
+      <div class="rev-card">
+        <div class="rev-stars">${stars}</div>
+        <p class="rev-text">${String(r.text || "").replace(/</g, "&lt;")}</p>
+        <div class="rev-meta">${String(r.name || "").replace(/</g, "&lt;")}${r.city ? ' • ' + String(r.city).replace(/</g, "&lt;") : ''} • ${String(r.product || "New Sujan Store").replace(/</g, "&lt;")}</div>
+      </div>`;
+  }).join("");
+}
+
+function submitCustomerReview() {
+  const name = document.getElementById("revName").value.trim();
+  const city = document.getElementById("revCity").value.trim();
+  const product = document.getElementById("revProduct").value;
+  const text = document.getElementById("revText").value.trim();
+  if (!name || !text) {
+    alert("Please enter your Name and Review.");
+    return;
+  }
+  const rev = { name, city, product, rating: selectedRevStars, text, date: new Date().toISOString().slice(0, 10) };
+  try {
+    const cur = JSON.parse(localStorage.getItem("sujan_local_reviews") || "[]");
+    cur.unshift(rev);
+    localStorage.setItem("sujan_local_reviews", JSON.stringify(cur));
+  } catch (e) {}
+
+  if (ORDER_EMAIL) {
+    fetch(`https://formsubmit.co/ajax/${encodeURIComponent(ORDER_EMAIL)}`, {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        _subject: `New Customer Review (${selectedRevStars}★) — New Sujan Store`,
+        _cc: ORDER_CC_EMAILS,
+        _template: "table",
+        _captcha: "false",
+        Reviewer_Name: name,
+        City_Country: city || "-",
+        Product: product,
+        Rating: `${selectedRevStars} / 5`,
+        Review: text,
+      }),
+    }).catch(() => {});
+  }
+
+  document.getElementById("revName").value = "";
+  document.getElementById("revCity").value = "";
+  document.getElementById("revText").value = "";
+  setReviewStars(5);
+  renderReviews();
+  document.getElementById("revStatus").textContent = "Thank you! Your review has been submitted.";
+  showToast("Thank you for your review!");
+}
+
 applyLang();
 initCountryDropdown();
 renderHighlightBanner();
 renderCombos();
+initReviewSection();
 renderOccasions();
 renderCategories();
 renderGrid();
