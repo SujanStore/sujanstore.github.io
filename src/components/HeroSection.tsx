@@ -1,11 +1,13 @@
 import { ArrowRight } from 'lucide-react';
 import { formatPrice } from '../lib/catalog';
+import { type Language, TRANSLATIONS } from '../lib/i18n';
 import type { Product } from '../types';
 import { ProductImage } from './ProductImage';
 
 interface HeroSectionProps {
   featuredProducts: Product[];
   totalCount: number;
+  locale: Language;
   onExploreFeatured: () => void;
   onExploreBridal: () => void;
   onOpenProduct: (code: string) => void;
@@ -14,11 +16,13 @@ interface HeroSectionProps {
 export function HeroSection({
   featuredProducts,
   totalCount,
+  locale,
   onExploreFeatured,
   onExploreBridal,
   onOpenProduct,
 }: HeroSectionProps) {
   const showcase = featuredProducts.slice(0, 3);
+  const t = TRANSLATIONS[locale];
 
   return (
     <section
@@ -30,18 +34,16 @@ export function HeroSection({
         <div className="flex min-w-0 flex-col justify-between lg:col-span-7">
           <div>
             <p className="text-xs font-medium tracking-[0.14em] text-[#E6C97E]">
-              Kathmandu Ceremonial Boutique · Chamati
+              {t.heroKicker}
             </p>
             <h1
               className="mt-3 max-w-xl font-display text-[32px] font-semibold leading-[1.14] tracking-tight text-white sm:text-[42px] lg:text-[48px]"
               style={{ textWrap: 'balance' }}
             >
-              Heirloom Craft for Sacred Celebrations
+              {t.heroHeadline}
             </h1>
             <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/85 sm:text-base">
-              Handcrafted Annaprasan Jari Malas, embroidered Makhmal clutches, bridal Ghumto,
-              Nariwol sagun sets, and festive essentials curated in Kathmandu for weddings, Pasni,
-              and family rituals.
+              {t.heroDesc}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-4">
@@ -50,7 +52,7 @@ export function HeroSection({
                 onClick={onExploreFeatured}
                 className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#E6C97E] px-5 text-sm font-semibold text-[#181314] transition-colors duration-150 hover:bg-[#F0D99B] whitespace-nowrap shrink-0"
               >
-                <span>Explore Featured</span>
+                <span>{t.exploreFeatured}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
 
@@ -59,27 +61,31 @@ export function HeroSection({
                 onClick={onExploreBridal}
                 className="inline-flex h-11 items-center rounded-lg border border-white/25 px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-white/10 whitespace-nowrap shrink-0"
               >
-                Bridal &amp; Nariwol Sets
+                {t.bridalSets}
               </button>
             </div>
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-white/15 pt-5 text-xs text-[#F3DFB0]">
-            <span className="tabular-nums">{totalCount} Curated Pieces</span>
+            <span className="tabular-nums">
+              {totalCount} {t.curatedPieces}
+            </span>
             <span aria-hidden="true">·</span>
-            <span>Free Kathmandu Valley Delivery</span>
+            <span>{t.freeDeliveryValley}</span>
             <span aria-hidden="true">·</span>
-            <span>Nationwide Shipping</span>
+            <span>{t.nationwideShipping}</span>
             <span aria-hidden="true">·</span>
-            <span>Cash &amp; Digital Payment</span>
+            <span>{t.paymentAssurance}</span>
           </div>
         </div>
 
         {/* Right Signature Showcase */}
         <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-5">
           <div className="flex items-center justify-between border-b border-white/15 pb-3 text-xs text-[#E6C97E]">
-            <span className="font-medium">Curated Signatures</span>
-            <span className="text-white/70">Select to inspect</span>
+            <span className="font-medium">{t.curatedSignatures}</span>
+            <span className="text-white/70">
+              {locale === 'ne' ? 'छान्नुहोस्' : 'Select to inspect'}
+            </span>
           </div>
 
           {showcase.length > 0 ? (
@@ -113,7 +119,7 @@ export function HeroSection({
             <div className="flex flex-1 items-center justify-center rounded-xl bg-white/5 p-8">
               <img
                 src="/sujan_store_logo.png"
-                alt="Sujan Store Emblem"
+                alt="New Sujan Store Emblem"
                 className="h-24 w-24 object-contain"
               />
             </div>

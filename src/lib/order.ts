@@ -72,7 +72,7 @@ export async function submitOrderEmailNotification(
         Accept: 'application/json',
       },
       body: JSON.stringify({
-        _subject: `Sujan Store Order ${receipt.orderId} — ${receipt.customer.fullName}`,
+        _subject: `New Sujan Store Order ${receipt.orderId} — ${receipt.customer.fullName}`,
         _cc: STORE_CONFIG.ORDER_CC_EMAILS,
         _template: 'table',
         orderId: receipt.orderId,

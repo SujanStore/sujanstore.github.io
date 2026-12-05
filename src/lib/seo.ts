@@ -4,9 +4,9 @@ import { formatPrice, toAbsoluteImageUrl } from './catalog';
 
 const PRODUCT_JSONLD_ID = 'sujan-product-jsonld';
 
-const DEFAULT_TITLE = 'Sujan Store — Traditional & Ceremonial Boutique';
+const DEFAULT_TITLE = 'New Sujan Store — Traditional & Ceremonial Boutique';
 const DEFAULT_DESCRIPTION =
-  'Shop authentic Nepali ceremonial wear at Sujan Store, Kathmandu: handcrafted Annaprasan Jari Malas, Makhmal bags, bridal Ghumto, Nariwol sets, and festive essentials.';
+  'Shop authentic Nepali ceremonial wear at New Sujan Store, Kathmandu: handcrafted Annaprasan Jari Malas, Makhmal bags, bridal Ghumto, Nariwol sets, and festive essentials.';
 const DEFAULT_IMAGE = `${STORE_CONFIG.SITE_BASE_URL}preview.png`;
 
 /**
@@ -101,7 +101,7 @@ function upsertProductJsonLd(product: Product): void {
 
   const description =
     product.darazName ||
-    `${product.name} (${product.nepaliName}) — authentic Nepali ${product.section.toLowerCase()} available at Sujan Store, Kathmandu.`;
+    `${product.name} (${product.nepaliName}) — authentic Nepali ${product.section.toLowerCase()} available at New Sujan Store, Kathmandu.`;
 
   const payload: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -166,10 +166,10 @@ export function applyPageSeo(product?: Product): void {
 
   const canonicalUrl = getCanonicalProductUrl(product.code);
   const priceLabel = formatPrice(product.price);
-  const title = `${product.name} (${product.code}) — ${priceLabel} | Sujan Store`;
+  const title = `${product.name} (${product.code}) — ${priceLabel} | New Sujan Store`;
   const description = (
     product.darazName ||
-    `Buy ${product.name} (${product.nepaliName}) in Kathmandu at Sujan Store. ${product.section} · ${priceLabel}. Free Kathmandu Valley delivery.`
+    `Buy ${product.name} (${product.nepaliName}) in Kathmandu at New Sujan Store. ${product.section} · ${priceLabel}. Free Kathmandu Valley delivery.`
   ).slice(0, 160);
   const primaryImage = toAbsoluteImageUrl(product.images[0] ?? '');
 

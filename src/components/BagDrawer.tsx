@@ -21,6 +21,8 @@ interface BagDrawerProps {
   totalPieces: number;
   totalNpr: number;
   customer: CustomerDetails;
+  isSignedIn: boolean;
+  isSigningIn: boolean;
   isSubmittingOrder: boolean;
   orderReceipt: OrderReceipt | null;
   onClose: () => void;
@@ -29,6 +31,8 @@ interface BagDrawerProps {
   onUpdateQty: (code: string, delta: number) => void;
   onRemoveItem: (code: string) => void;
   onUpdateCustomer: (next: CustomerDetails) => void;
+  onSignInWithGoogle: () => Promise<void>;
+  onOpenOrders: () => void;
   onPlaceOrder: (mode: 'whatsapp' | 'copy') => Promise<void>;
   onCopyText: (text: string, feedback: string) => void;
 }
@@ -39,6 +43,8 @@ export function BagDrawer({
   totalPieces,
   totalNpr,
   customer,
+  isSignedIn,
+  isSigningIn,
   isSubmittingOrder,
   orderReceipt,
   onClose,
@@ -47,6 +53,8 @@ export function BagDrawer({
   onUpdateQty,
   onRemoveItem,
   onUpdateCustomer,
+  onSignInWithGoogle,
+  onOpenOrders,
   onPlaceOrder,
   onCopyText,
 }: BagDrawerProps) {
@@ -182,6 +190,20 @@ export function BagDrawer({
                   <span>Copy Order Details</span>
                 </button>
 
+                {isSignedIn && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onDismissReceipt();
+                      onClose();
+                      onOpenOrders();
+                    }}
+                    className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-[#6B182C]/30 bg-[#FAF8F5] px-5 text-sm font-semibold text-[#6B182C] transition-colors hover:bg-[#F9EFF1]"
+                  >
+                    View in Purchase History
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -313,9 +335,21 @@ export function BagDrawer({
 
               {/* Delivery Details Checkout Form */}
               <div className="rounded-2xl border border-[#E6DFD6] bg-white p-5">
-                <h3 className="font-display text-lg font-semibold text-[#181314]">
-                  Delivery Details
-                </h3>
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="font-display text-lg font-semibold text-[#181314]">
+                    Delivery Details
+                  </h3>
+                  {!isSignedIn && (
+                    <button
+                      type="button"
+                      disabled={isSigningIn}
+                      onClick={() => void onSignInWithGoogle()}
+                      className="text-xs font-semibold text-[#6B182C] hover:underline disabled:opacity-60 whitespace-nowrap"
+                    >
+                      {isSigningIn ? 'Signing in...' : 'Sign in to save history'}
+                    </button>
+                  )}
+                </div>
                 <form onSubmit={handleFormSubmit} className="mt-4 space-y-3.5">
                   <div>
                     <label

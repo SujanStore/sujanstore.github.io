@@ -1,3 +1,4 @@
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   ArrowRight,
   Heart,
@@ -9,18 +10,37 @@ import {
 } from 'lucide-react';
 import { Component, type ErrorInfo, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
+import { AdminDashboard } from './components/AdminDashboard';
 import { BagDrawer } from './components/BagDrawer';
+import { BundlesView } from './components/BundlesView';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
+import { OrdersView } from './components/OrdersView';
 import { ProductCard } from './components/ProductCard';
 import { ProductDetailView } from './components/ProductDetailView';
+import { ReviewsSection } from './components/ReviewsSection';
 import { SECTION_ORDER, SORT_LABELS } from './config/store';
 import {
   fetchLiveCatalogSheet,
   formatNpr,
   loadLocalCatalog,
 } from './lib/catalog';
+import {
+  auth,
+  cancelPendingOrder,
+  ensureUserProfile,
+  saveCustomerReview,
+  savePurchaseOrder,
+  signInWithGoogle,
+  signOutUser,
+  subscribeAdminOrders,
+  subscribeReviews,
+  subscribeUserOrders,
+  updateOrderStatusAdmin,
+  updateUserProfileFields,
+} from './lib/firebase';
+import { type Language, TRANSLATIONS } from './lib/i18n';
 import {
   buildOrderMessage,
   buildOrderReference,
@@ -40,8 +60,11 @@ import {
   FilterTab,
   NavView,
   type OrderReceipt,
+  type OrderStatus,
   type Product,
+  type ReviewItem,
   SortOption,
+  type StoredOrder,
   type SyncState,
 } from './types';
 
@@ -94,9 +117,145 @@ function StoreApp() {
   const [orderReceipt, setOrderReceipt] = useState<OrderReceipt | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  // Bilingual Locale state
+  const [locale, setLocale] = useState<Language>(() => {
+    try {
+      const saved = window.localStorage.getItem('sujan_store_locale_v1');
+      return saved === 'ne' ? 'ne' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+
+  const handleToggleLocale = useCallback(() => {
+    setLocale((prev) => {
+      const next = prev === 'en' ? 'ne' : 'en';
+      try {
+        window.localStorage.setItem('sujan_store_locale_v1', next);
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  // Firebase Auth & Persistent Purchase History state
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [orders, setOrders] = useState<StoredOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+
+  // Admin & Review features
+  const isAdmin = Boolean(user?.email && user.email.toLowerCase() === 'sthapit.rojan@gmail.com');
+  const [adminOrders, setAdminOrders] = useState<StoredOrder[]>([]);
+  const [adminOrdersLoading, setAdminOrdersLoading] = useState(false);
+  const [customReviews, setCustomReviews] = useState<ReviewItem[]>([]);
+
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
   }, []);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+      setUser(nextUser);
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
+
+  // Live listener for customer reviews
+  useEffect(() => {
+    const unsub = subscribeReviews(
+      (list) => setCustomReviews(list),
+      (err) => console.error('Reviews listener error:', err)
+    );
+    return unsub;
+  }, []);
+
+  // Live listener for all customer orders when authenticated as admin
+  useEffect(() => {
+    if (!isAdmin) {
+      setAdminOrders([]);
+      setAdminOrdersLoading(false);
+      return;
+    }
+    setAdminOrdersLoading(true);
+    const unsub = subscribeAdminOrders(
+      (list) => {
+        setAdminOrders(list);
+        setAdminOrdersLoading(false);
+      },
+      (err) => {
+        console.error('Admin orders listener error:', err);
+        setAdminOrdersLoading(false);
+      }
+    );
+    return unsub;
+  }, [isAdmin]);
+
+  // Load/create user profile and subscribe to Purchase History when signed in
+  const uid = user?.uid ?? null;
+  useEffect(() => {
+    if (!authReady || !user || !uid) {
+      setOrders([]);
+      setOrdersLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setOrdersLoading(true);
+
+    (async () => {
+      try {
+        const localCustomer = readStoredJson<CustomerDetails>(STORAGE_CUSTOMER_KEY, {
+          fullName: '',
+          phone: '',
+          address: '',
+          notes: '',
+        });
+        const localSaved = readStoredJson<string[]>(STORAGE_SAVED_KEY, []);
+        const profile = await ensureUserProfile(user, localCustomer, localSaved);
+        if (cancelled) return;
+
+        // Merge saved delivery details from cloud profile
+        setCustomer((prev) => ({
+          fullName: profile.displayName || prev.fullName || user.displayName || '',
+          phone: profile.phone || prev.phone,
+          address: profile.address || prev.address,
+          notes: profile.notes || prev.notes,
+        }));
+
+        // Merge local + cloud saved codes
+        const mergedSaved = Array.from(new Set([...localSaved, ...profile.savedCodes]));
+        setSavedCodes(mergedSaved);
+        if (mergedSaved.length !== profile.savedCodes.length) {
+          await updateUserProfileFields(user, { savedCodes: mergedSaved });
+        }
+      } catch (err) {
+        console.error('Failed to sync shopper profile:', err);
+      }
+    })();
+
+    const unsubscribeOrders = subscribeUserOrders(
+      uid,
+      (list) => {
+        if (!cancelled) {
+          setOrders(list);
+          setOrdersLoading(false);
+        }
+      },
+      (err) => {
+        if (!cancelled) {
+          setOrdersLoading(false);
+          console.error('Order history listener error:', err.message);
+        }
+      }
+    );
+
+    return () => {
+      cancelled = true;
+      unsubscribeOrders();
+    };
+  }, [authReady, uid, user]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -361,11 +520,143 @@ function StoreApp() {
     (code: string) => {
       setSavedCodes((prev) => {
         const exists = prev.includes(code);
+        const next = exists ? prev.filter((c) => c !== code) : [...prev, code];
         showToast(exists ? 'Removed from saved pieces' : 'Saved to wishlist');
-        return exists ? prev.filter((c) => c !== code) : [...prev, code];
+        if (user) {
+          void updateUserProfileFields(user, { savedCodes: next }).catch((err) => {
+            console.error('Failed to sync saved wishlist:', err);
+          });
+        }
+        return next;
       });
     },
+    [showToast, user]
+  );
+
+  const handleSignInWithGoogle = useCallback(async () => {
+    setIsSigningIn(true);
+    try {
+      const cred = await signInWithGoogle();
+      showToast(`Signed in as ${cred.user.displayName || cred.user.email || 'Shopper'}`);
+    } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      if (code === 'auth/popup-closed-by-user') {
+        showToast('Google sign-in was cancelled.');
+      } else if (code === 'auth/popup-blocked') {
+        showToast('Popup blocked — please allow popups to sign in with Google.');
+      } else {
+        showToast('Could not sign in with Google right now. Please try again.');
+      }
+    } finally {
+      setIsSigningIn(false);
+    }
+  }, [showToast]);
+
+  const handleSignOut = useCallback(async () => {
+    await signOutUser();
+    setOrders([]);
+    showToast('Signed out of New Sujan Store.');
+  }, [showToast]);
+
+  const handleSaveDeliveryDetails = useCallback(
+    async (next: CustomerDetails) => {
+      setCustomer(next);
+      if (user) {
+        try {
+          await updateUserProfileFields(user, {
+            displayName: next.fullName,
+            phone: next.phone,
+            address: next.address,
+            notes: next.notes,
+          });
+          showToast('Delivery details saved to your account.');
+        } catch {
+          showToast('Saved locally — cloud sync failed.');
+        }
+      } else {
+        showToast('Delivery details saved.');
+      }
+    },
+    [showToast, user]
+  );
+
+  const handleReorder = useCallback(
+    (order: StoredOrder) => {
+      setCart((prev) => {
+        const next = { ...prev };
+        for (const item of order.items) {
+          next[item.code] = (next[item.code] ?? 0) + item.quantity;
+        }
+        return next;
+      });
+      setBagOpen(true);
+      showToast(`Added ${order.totalPieces} pieces from ${order.orderId} to your bag.`);
+    },
     [showToast]
+  );
+
+  const handleCancelOrder = useCallback(
+    async (orderId: string) => {
+      if (!user) return;
+      try {
+        await cancelPendingOrder(user.uid, orderId);
+        showToast(`Order ${orderId} cancelled.`);
+      } catch {
+        showToast('Unable to cancel order right now.');
+      }
+    },
+    [showToast, user]
+  );
+
+  const handleAddItemsToCart = useCallback(
+    (items: { code: string; quantity: number }[]) => {
+      setCart((prev) => {
+        const next = { ...prev };
+        for (const item of items) {
+          next[item.code] = (next[item.code] ?? 0) + item.quantity;
+        }
+        return next;
+      });
+      showToast(
+        locale === 'ne'
+          ? `प्याकेजका ${items.length} सामग्रीहरू झोलामा थपियो।`
+          : `Added ${items.length} bundle items to your shopping bag.`
+      );
+    },
+    [locale, showToast]
+  );
+
+  const handleAddReview = useCallback(
+    async (reviewData: {
+      authorName: string;
+      city: string;
+      ceremony: string;
+      rating: number;
+      comment: string;
+    }) => {
+      await saveCustomerReview(reviewData);
+      showToast(
+        locale === 'ne'
+          ? 'धन्यवाद! तपाईंको समीक्षा प्रकाशित भएको छ।'
+          : 'Thank you! Your verified review has been published.'
+      );
+    },
+    [locale, showToast]
+  );
+
+  const handleUpdateOrderStatusAdmin = useCallback(
+    async (targetUserId: string, orderId: string, nextStatus: OrderStatus) => {
+      await updateOrderStatusAdmin(targetUserId, orderId, nextStatus);
+      showToast(
+        locale === 'ne'
+          ? `अर्डर ${orderId} को स्थिति "${nextStatus}" मा परिवर्तन भयो।`
+          : `Order ${orderId} status updated to ${nextStatus}.`
+      );
+    },
+    [locale, showToast]
   );
 
   const handleCopyText = useCallback(
@@ -386,8 +677,8 @@ function StoreApp() {
       if (navigator.share) {
         try {
           await navigator.share({
-            title: `${product.name} — Sujan Store`,
-            text: `${product.name} (${product.code}) at Sujan Store Kathmandu`,
+            title: `${product.name} — New Sujan Store`,
+            text: `${product.name} (${product.code}) at New Sujan Store Kathmandu`,
             url: canonicalUrl,
           });
           return;
@@ -439,8 +730,17 @@ function StoreApp() {
         };
 
         const emailSent = await submitOrderEmailNotification(draftReceipt);
-        setOrderReceipt({ ...draftReceipt, emailSent });
+        const fullReceipt: OrderReceipt = { ...draftReceipt, emailSent };
+        setOrderReceipt(fullReceipt);
         setCart({});
+
+        if (user) {
+          try {
+            await savePurchaseOrder(user, fullReceipt, mode);
+          } catch (err) {
+            console.error('Could not save order to purchase history:', err);
+          }
+        }
 
         if (mode === 'copy') {
           await handleCopyText(message, `Order ${orderId} summary copied.`);
@@ -451,7 +751,7 @@ function StoreApp() {
         setIsSubmittingOrder(false);
       }
     },
-    [cartEntries, cartTotalNpr, cartTotalPieces, customer, handleCopyText, showToast]
+    [cartEntries, cartTotalNpr, cartTotalPieces, customer, handleCopyText, showToast, user]
   );
 
   const showHero =
@@ -483,7 +783,12 @@ function StoreApp() {
         activeView={activeView}
         isFeaturedActive={activeSection === FilterTab.FEATURED}
         savedCount={savedProducts.length}
+        orderCount={orders.length}
+        isSignedIn={Boolean(user)}
+        isAdmin={isAdmin}
         cartTotalPieces={cartTotalPieces}
+        locale={locale}
+        onToggleLocale={handleToggleLocale}
         onNavigate={handleNavigate}
         onOpenBag={() => setBagOpen(true)}
       />
@@ -495,6 +800,7 @@ function StoreApp() {
             relatedProducts={relatedProducts}
             quantity={cart[selectedProduct.code] ?? 0}
             isSaved={savedSet.has(selectedProduct.code)}
+            locale={locale}
             cart={cart}
             savedSet={savedSet}
             onBack={handleCloseProduct}
@@ -505,6 +811,59 @@ function StoreApp() {
             onCopyCode={(code) => void handleCopyText(code, `Copied SKU ${code}`)}
             onShareProduct={(p) => void handleShareProduct(p)}
             onOpenBag={() => setBagOpen(true)}
+          />
+        ) : activeView === NavView.BUNDLES ? (
+          <BundlesView
+            allProducts={allProducts}
+            locale={locale}
+            onAddItemsToCart={handleAddItemsToCart}
+            onOpenProduct={handleOpenProduct}
+            onOpenBag={() => setBagOpen(true)}
+          />
+        ) : activeView === NavView.REVIEWS ? (
+          <ReviewsSection
+            customReviews={customReviews}
+            locale={locale}
+            onAddReview={handleAddReview}
+            onOpenProduct={handleOpenProduct}
+          />
+        ) : activeView === NavView.ADMIN && isAdmin ? (
+          <AdminDashboard
+            user={user}
+            orders={adminOrders}
+            ordersLoading={adminOrdersLoading}
+            locale={locale}
+            onUpdateOrderStatus={handleUpdateOrderStatusAdmin}
+            onOpenProduct={handleOpenProduct}
+            onRefreshOrders={() => {
+              if (isAdmin) {
+                setAdminOrdersLoading(true);
+                const unsub = subscribeAdminOrders(
+                  (list) => {
+                    setAdminOrders(list);
+                    setAdminOrdersLoading(false);
+                  },
+                  () => setAdminOrdersLoading(false)
+                );
+                return unsub;
+              }
+            }}
+          />
+        ) : activeView === NavView.ORDERS ? (
+          <OrdersView
+            user={user}
+            authReady={authReady}
+            isSigningIn={isSigningIn}
+            orders={orders}
+            ordersLoading={ordersLoading}
+            customer={customer}
+            onSignInWithGoogle={handleSignInWithGoogle}
+            onSignOut={handleSignOut}
+            onSaveDeliveryDetails={handleSaveDeliveryDetails}
+            onOpenProduct={handleOpenProduct}
+            onReorder={handleReorder}
+            onCancelOrder={handleCancelOrder}
+            onBrowseCollection={() => handleNavigate(NavView.COLLECTION, false)}
           />
         ) : activeView === NavView.ABOUT ? (
           <AboutSection
@@ -561,6 +920,7 @@ function StoreApp() {
                     product={product}
                     quantity={cart[product.code] ?? 0}
                     isSaved={true}
+                    locale={locale}
                     onOpenDetail={handleOpenProduct}
                     onUpdateQty={handleUpdateQty}
                     onToggleSaved={handleToggleSaved}
@@ -576,6 +936,7 @@ function StoreApp() {
               <HeroSection
                 featuredProducts={featuredProducts}
                 totalCount={allProducts.length}
+                locale={locale}
                 onExploreFeatured={() => setActiveSection(FilterTab.FEATURED)}
                 onExploreBridal={() => setActiveSection('Nariwol & Bridal Sets')}
                 onOpenProduct={handleOpenProduct}
@@ -767,6 +1128,7 @@ function StoreApp() {
                     product={product}
                     quantity={cart[product.code] ?? 0}
                     isSaved={savedSet.has(product.code)}
+                    locale={locale}
                     onOpenDetail={handleOpenProduct}
                     onUpdateQty={handleUpdateQty}
                     onToggleSaved={handleToggleSaved}
@@ -817,6 +1179,8 @@ function StoreApp() {
         totalPieces={cartTotalPieces}
         totalNpr={cartTotalNpr}
         customer={customer}
+        isSignedIn={Boolean(user)}
+        isSigningIn={isSigningIn}
         isSubmittingOrder={isSubmittingOrder}
         orderReceipt={orderReceipt}
         onClose={() => setBagOpen(false)}
@@ -825,6 +1189,8 @@ function StoreApp() {
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveFromCart}
         onUpdateCustomer={setCustomer}
+        onSignInWithGoogle={handleSignInWithGoogle}
+        onOpenOrders={() => handleNavigate(NavView.ORDERS, false)}
         onPlaceOrder={handlePlaceOrder}
         onCopyText={(text, fb) => void handleCopyText(text, fb)}
       />
@@ -857,7 +1223,7 @@ class ErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('Sujan Store error boundary:', error, info);
+    console.error('New Sujan Store error boundary:', error, info);
   }
 
   render() {
@@ -867,14 +1233,14 @@ class ErrorBoundary extends Component<
           <div className="w-full max-w-md rounded-2xl border border-[#E6DFD6] bg-white p-6 text-center">
             <img
               src="/sujan_store_logo.png"
-              alt="Sujan Store"
+              alt="New Sujan Store"
               className="mx-auto h-14 w-14 rounded-full bg-[#4B0E1E] p-2 object-contain"
             />
             <h1 className="mt-4 font-display text-xl font-semibold text-[#181314]">
               Something went wrong
             </h1>
             <p className="mt-2 text-sm text-[#61585A]">
-              Please reload the page to continue browsing Sujan Store.
+              Please reload the page to continue browsing New Sujan Store.
             </p>
             <button
               type="button"

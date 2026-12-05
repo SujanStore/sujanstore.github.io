@@ -1,0 +1,254 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private shopper profile, saved delivery details, and bounded wishlist SKU codes for an authenticated New Sujan Store customer.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Customer display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified customer email address."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Saved phone or WhatsApp number for delivery."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Saved Kathmandu or Nepal delivery address."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Saved default delivery notes."
+        },
+        "savedCodes": {
+          "type": "array",
+          "description": "Bounded list (max 200) of saved product SKU codes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the shopper profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the shopper profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "phone",
+        "address",
+        "notes",
+        "savedCodes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "Customer purchase order stored under users/{userId}/orders/{orderId} for persistent product purchase history and order status tracking.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique order reference matching the document ID (e.g., SS-1204-4821)."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID matching the parent userId path."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Recipient full name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 40,
+          "description": "Recipient phone or WhatsApp number."
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300,
+          "description": "Delivery address in Kathmandu Valley or Nepal."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional order instructions."
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["whatsapp", "copy"],
+          "description": "Checkout submission channel."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "delivered", "cancelled"],
+          "description": "Current order lifecycle status."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1 to 50) of purchased product snapshots."
+        },
+        "totalPieces": {
+          "type": "integer",
+          "description": "Total quantity of pieces across all line items (1 to 500)."
+        },
+        "totalNpr": {
+          "type": "number",
+          "description": "Estimated order total in NPR (0 to 5000000)."
+        },
+        "emailSent": {
+          "type": "boolean",
+          "description": "Whether the store order notification email succeeded."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the order was placed."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the order was last updated."
+        }
+      },
+      "required": [
+        "orderId",
+        "userId",
+        "customerName",
+        "customerPhone",
+        "deliveryAddress",
+        "notes",
+        "channel",
+        "status",
+        "items",
+        "totalPieces",
+        "totalNpr",
+        "emailSent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReviewRecord": {
+      "title": "ReviewRecord",
+      "description": "Customer ceremony and product review with star rating and event details.",
+      "type": "object",
+      "properties": {
+        "reviewId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "ceremony": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "verifiedPurchase": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reviewId",
+        "authorName",
+        "city",
+        "ceremony",
+        "rating",
+        "comment",
+        "verifiedPurchase",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed store admin identity marker.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["uid", "role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile, saved delivery details, and saved wishlist SKU codes."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PurchaseOrder" },
+      "description": "Customer product purchase history orders scoped under each verified shopper."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ReviewRecord" },
+      "description": "Customer ceremony feedback and star ratings."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin allowlist (not client-writable)."
+    }
+  }
+}

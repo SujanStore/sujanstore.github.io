@@ -1,0 +1,463 @@
+import { initializeApp } from 'firebase/app';
+import {
+  GoogleAuthProvider,
+  type User,
+  getAuth,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth';
+import {
+  Timestamp,
+  collection,
+  collectionGroup,
+  doc,
+  getDoc,
+  getDocFromServer,
+  getFirestore,
+  limit,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import firebaseConfig from '../../firebase-applet-config.json';
+import type {
+  CustomerDetails,
+  OrderReceipt,
+  OrderStatus,
+  PurchasedItemSnapshot,
+  StoredOrder,
+} from '../types';
+
+const app = initializeApp(firebaseConfig);
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): never {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo:
+        auth.currentUser?.providerData?.map((provider) => ({
+          providerId: provider.providerId,
+          email: provider.email,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+async function testConnection() {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
+}
+void testConnection();
+
+export async function signInWithGoogle() {
+  return signInWithPopup(auth, googleProvider);
+}
+
+export async function signOutUser() {
+  return signOut(auth);
+}
+
+// Defensive payload clamping aligned verbatim with firebase-blueprint.json & firestore.rules
+function clampStr(value: string, max: number): string {
+  return value.trim().slice(0, max);
+}
+
+function clampSavedCodes(codes: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of codes) {
+    const clean = clampStr(String(raw ?? ''), 40);
+    if (clean && !seen.has(clean)) {
+      seen.add(clean);
+      out.push(clean);
+      if (out.length >= 200) break;
+    }
+  }
+  return out;
+}
+
+export interface UserProfileRecord {
+  uid: string;
+  displayName: string;
+  email: string;
+  phone: string;
+  address: string;
+  notes: string;
+  savedCodes: string[];
+}
+
+export async function ensureUserProfile(
+  user: User,
+  localCustomer: CustomerDetails,
+  localSavedCodes: string[]
+): Promise<UserProfileRecord> {
+  const path = `users/${user.uid}`;
+  const ref = doc(db, 'users', user.uid);
+  try {
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const data = snap.data();
+      return {
+        uid: user.uid,
+        displayName: String(data.displayName ?? user.displayName ?? ''),
+        email: String(data.email ?? user.email ?? ''),
+        phone: String(data.phone ?? ''),
+        address: String(data.address ?? ''),
+        notes: String(data.notes ?? ''),
+        savedCodes: Array.isArray(data.savedCodes)
+          ? clampSavedCodes(data.savedCodes.map(String))
+          : [],
+      };
+    }
+
+    const initialProfile: UserProfileRecord = {
+      uid: user.uid,
+      displayName: clampStr(localCustomer.fullName || user.displayName || 'Shopper', 120),
+      email: clampStr(user.email || '', 200),
+      phone: clampStr(localCustomer.phone || '', 40),
+      address: clampStr(localCustomer.address || '', 300),
+      notes: clampStr(localCustomer.notes || '', 500),
+      savedCodes: clampSavedCodes(localSavedCodes),
+    };
+
+    await setDoc(ref, {
+      ...initialProfile,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    return initialProfile;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function updateUserProfileFields(
+  user: User,
+  updates: {
+    displayName?: string;
+    phone?: string;
+    address?: string;
+    notes?: string;
+    savedCodes?: string[];
+  }
+): Promise<void> {
+  const path = `users/${user.uid}`;
+  const ref = doc(db, 'users', user.uid);
+  const payload: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+  };
+  if (updates.displayName !== undefined) {
+    payload.displayName = clampStr(updates.displayName, 120);
+  }
+  if (updates.phone !== undefined) {
+    payload.phone = clampStr(updates.phone, 40);
+  }
+  if (updates.address !== undefined) {
+    payload.address = clampStr(updates.address, 300);
+  }
+  if (updates.notes !== undefined) {
+    payload.notes = clampStr(updates.notes, 500);
+  }
+  if (updates.savedCodes !== undefined) {
+    payload.savedCodes = clampSavedCodes(updates.savedCodes);
+  }
+
+  try {
+    await updateDoc(ref, payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function savePurchaseOrder(
+  user: User,
+  receipt: OrderReceipt,
+  channel: 'whatsapp' | 'copy'
+): Promise<void> {
+  // Master Gate: Ensure parent user document exists before creating subcollection order
+  await ensureUserProfile(user, receipt.customer, []);
+
+  const orderId = clampStr(receipt.orderId.replace(/[^a-zA-Z0-9_-]/g, ''), 64);
+  const path = `users/${user.uid}/orders/${orderId}`;
+  const orderRef = doc(db, 'users', user.uid, 'orders', orderId);
+
+  const items: PurchasedItemSnapshot[] = receipt.entries.slice(0, 50).map((entry) => ({
+    code: clampStr(entry.product.code, 40),
+    name: clampStr(entry.product.name, 160),
+    nepaliName: clampStr(entry.product.nepaliName || '', 160),
+    price: Math.max(0, Math.min(1000000, Number(entry.product.price) || 0)),
+    quantity: Math.max(1, Math.min(100, Math.floor(entry.quantity))),
+    subtotal: Math.max(0, Math.min(5000000, Number(entry.subtotal) || 0)),
+    image: clampStr(entry.product.images[0] ?? '', 300),
+  }));
+
+  const totalPieces = Math.max(
+    1,
+    Math.min(500, items.reduce((sum, item) => sum + item.quantity, 0))
+  );
+  const totalNpr = Math.max(0, Math.min(5000000, Number(receipt.totalNpr) || 0));
+
+  try {
+    await setDoc(orderRef, {
+      orderId,
+      userId: user.uid,
+      customerName: clampStr(receipt.customer.fullName || user.displayName || 'Customer', 120),
+      customerPhone: clampStr(receipt.customer.phone, 40),
+      deliveryAddress: clampStr(receipt.customer.address, 300),
+      notes: clampStr(receipt.customer.notes || '', 500),
+      channel,
+      status: 'pending' as OrderStatus,
+      items,
+      totalPieces,
+      totalNpr,
+      emailSent: Boolean(receipt.emailSent),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    // Also sync delivery details onto the shopper profile for faster future checkouts
+    await updateUserProfileFields(user, {
+      displayName: receipt.customer.fullName,
+      phone: receipt.customer.phone,
+      address: receipt.customer.address,
+      notes: receipt.customer.notes,
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export function subscribeUserOrders(
+  uid: string,
+  onOrders: (orders: StoredOrder[]) => void,
+  onError: (err: Error) => void
+): () => void {
+  const path = `users/${uid}/orders`;
+  const ordersQuery = query(
+    collection(db, 'users', uid, 'orders'),
+    where('userId', '==', uid),
+    limit(50)
+  );
+
+  return onSnapshot(
+    ordersQuery,
+    (snapshot) => {
+      const list: StoredOrder[] = snapshot.docs.map((docSnap) => {
+        const d = docSnap.data();
+        const createdAt = d.createdAt;
+        const createdAtMs =
+          createdAt instanceof Timestamp ? createdAt.toMillis() : Date.now();
+        return {
+          orderId: String(d.orderId ?? docSnap.id),
+          userId: String(d.userId ?? uid),
+          customerName: String(d.customerName ?? ''),
+          customerPhone: String(d.customerPhone ?? ''),
+          deliveryAddress: String(d.deliveryAddress ?? ''),
+          notes: String(d.notes ?? ''),
+          channel: d.channel === 'copy' ? 'copy' : 'whatsapp',
+          status: (d.status as OrderStatus) || 'pending',
+          items: Array.isArray(d.items) ? (d.items as PurchasedItemSnapshot[]) : [],
+          totalPieces: Number(d.totalPieces ?? 0),
+          totalNpr: Number(d.totalNpr ?? 0),
+          emailSent: Boolean(d.emailSent),
+          createdAtMs,
+        };
+      });
+      list.sort((a, b) => b.createdAtMs - a.createdAtMs);
+      onOrders(list);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+      }
+    }
+  );
+}
+
+export async function cancelPendingOrder(uid: string, orderId: string): Promise<void> {
+  const path = `users/${uid}/orders/${orderId}`;
+  const ref = doc(db, 'users', uid, 'orders', orderId);
+  try {
+    await updateDoc(ref, {
+      status: 'cancelled',
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function saveCustomerReview(review: {
+  authorName: string;
+  city: string;
+  ceremony: string;
+  rating: number;
+  comment: string;
+}): Promise<string> {
+  const reviewId = `rev-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+  const path = `reviews/${reviewId}`;
+  const ref = doc(db, 'reviews', reviewId);
+  try {
+    await setDoc(ref, {
+      reviewId,
+      authorName: clampStr(review.authorName, 100),
+      city: clampStr(review.city, 100),
+      ceremony: clampStr(review.ceremony, 100),
+      rating: Math.max(1, Math.min(5, Math.floor(review.rating))),
+      comment: clampStr(review.comment, 1000),
+      verifiedPurchase: true,
+      createdAt: serverTimestamp(),
+    });
+    return reviewId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export function subscribeReviews(
+  onReviews: (reviews: any[]) => void,
+  onError: (err: Error) => void
+): () => void {
+  const path = 'reviews';
+  const q = query(collection(db, 'reviews'), limit(50));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const list = snapshot.docs.map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          id: docSnap.id,
+          authorName: String(d.authorName ?? ''),
+          city: String(d.city ?? ''),
+          ceremony: String(d.ceremony ?? ''),
+          rating: Number(d.rating ?? 5),
+          comment: String(d.comment ?? ''),
+          date: d.createdAt instanceof Timestamp ? d.createdAt.toDate().toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10),
+          verifiedPurchase: Boolean(d.verifiedPurchase),
+        };
+      });
+      onReviews(list);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+      }
+    }
+  );
+}
+
+export function subscribeAdminOrders(
+  onOrders: (orders: StoredOrder[]) => void,
+  onError: (err: Error) => void
+): () => void {
+  const path = 'orders';
+  const q = query(collectionGroup(db, 'orders'), limit(100));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const list: StoredOrder[] = snapshot.docs.map((docSnap) => {
+        const d = docSnap.data();
+        const createdAt = d.createdAt;
+        const createdAtMs =
+          createdAt instanceof Timestamp ? createdAt.toMillis() : Date.now();
+        return {
+          orderId: String(d.orderId ?? docSnap.id),
+          userId: String(d.userId ?? ''),
+          customerName: String(d.customerName ?? ''),
+          customerPhone: String(d.customerPhone ?? ''),
+          deliveryAddress: String(d.deliveryAddress ?? ''),
+          notes: String(d.notes ?? ''),
+          channel: d.channel === 'copy' ? 'copy' : 'whatsapp',
+          status: (d.status as OrderStatus) || 'pending',
+          items: Array.isArray(d.items) ? (d.items as PurchasedItemSnapshot[]) : [],
+          totalPieces: Number(d.totalPieces ?? 0),
+          totalNpr: Number(d.totalNpr ?? 0),
+          emailSent: Boolean(d.emailSent),
+          createdAtMs,
+        };
+      });
+      list.sort((a, b) => b.createdAtMs - a.createdAtMs);
+      onOrders(list);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+      }
+    }
+  );
+}
+
+export async function updateOrderStatusAdmin(
+  userId: string,
+  orderId: string,
+  newStatus: OrderStatus
+): Promise<void> {
+  const path = `users/${userId}/orders/${orderId}`;
+  const ref = doc(db, 'users', userId, 'orders', orderId);
+  try {
+    await updateDoc(ref, {
+      status: newStatus,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}

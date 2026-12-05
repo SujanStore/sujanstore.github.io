@@ -1,12 +1,13 @@
 import { Heart, Minus, Plus } from 'lucide-react';
 import { formatPrice } from '../lib/catalog';
-import type { Product } from '../types';
+import type { Language, Product } from '../types';
 import { ProductImage } from './ProductImage';
 
 interface ProductCardProps {
   product: Product;
   quantity: number;
   isSaved: boolean;
+  locale?: Language;
   onOpenDetail: (code: string) => void;
   onUpdateQty: (code: string, delta: number) => void;
   onToggleSaved: (code: string) => void;
@@ -16,13 +17,19 @@ export function ProductCard({
   product,
   quantity,
   isSaved,
+  locale = 'en',
   onOpenDetail,
   onUpdateQty,
   onToggleSaved,
 }: ProductCardProps) {
   const primaryImage = product.images[0] ?? '';
   const secondaryImage = product.images[1] ?? '';
-  const quietLabel = product.isNew ? 'New' : product.highlight ? 'Featured' : null;
+  const isNe = locale === 'ne';
+  const quietLabel = product.isNew
+    ? (isNe ? 'नयाँ' : 'New')
+    : product.highlight
+      ? (isNe ? 'विशेष' : 'Featured')
+      : null;
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-[#E6DFD6] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4C7B8] hover:shadow-md">
@@ -86,11 +93,11 @@ export function ProductCard({
           className="mt-1.5 text-left focus-visible:outline-2"
         >
           <h3 className="line-clamp-1 text-[15px] font-semibold leading-snug text-[#181314] transition-colors group-hover:text-[#6B182C]">
-            {product.name}
+            {isNe && product.nepaliName ? product.nepaliName : product.name}
           </h3>
-          {product.nepaliName && (
-            <p className="mt-0.5 line-clamp-1 text-xs text-[#61585A]">{product.nepaliName}</p>
-          )}
+          <p className="mt-0.5 line-clamp-1 text-xs text-[#61585A]">
+            {isNe && product.nepaliName ? product.name : product.nepaliName || product.group}
+          </p>
         </button>
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-4">
@@ -127,7 +134,7 @@ export function ProductCard({
               className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#E6DFD6] bg-[#FAF8F5] px-3 text-xs font-semibold text-[#181314] transition-colors duration-150 hover:border-[#6B182C] hover:bg-[#6B182C] hover:text-white whitespace-nowrap shrink-0"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Add</span>
+              <span>{isNe ? 'थप्नुहोस्' : 'Add'}</span>
             </button>
           )}
         </div>

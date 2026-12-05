@@ -57,7 +57,7 @@ async function startServer() {
   }
 
   app.listen(PORT, HOST, () => {
-    console.log(`Sujan Store server listening on http://${HOST}:${PORT}`);
+    console.log(`New Sujan Store server listening on http://${HOST}:${PORT}`);
   });
 }
 

@@ -1,5 +1,5 @@
 export const STORE_CONFIG = {
-  STORE_NAME: 'Sujan Store',
+  STORE_NAME: 'New Sujan Store',
   LEGAL_NAME: 'New Sujan Store',
   BRAND_TAGLINE: 'Traditional & Ceremonial Boutique',
   LOCATION_SHORT: 'Chamati, Kathmandu',

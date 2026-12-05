@@ -17,7 +17,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { formatPrice, parseProductHighlights } from '../lib/catalog';
 import { buildQuickProductWhatsAppUrl } from '../lib/order';
-import type { Product } from '../types';
+import type { Language, Product } from '../types';
 import { ProductCard } from './ProductCard';
 import { ProductImage } from './ProductImage';
 
@@ -26,6 +26,7 @@ interface ProductDetailViewProps {
   relatedProducts: Product[];
   quantity: number;
   isSaved: boolean;
+  locale?: Language;
   cart: Record<string, number>;
   savedSet: Set<string>;
   onBack: () => void;
@@ -43,6 +44,7 @@ export function ProductDetailView({
   relatedProducts,
   quantity,
   isSaved,
+  locale = 'en',
   cart,
   savedSet,
   onBack,
@@ -59,6 +61,7 @@ export function ProductDetailView({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+  const isNe = locale === 'ne';
 
   useEffect(() => {
     setActiveIndex(0);
@@ -391,6 +394,7 @@ export function ProductDetailView({
                 product={item}
                 quantity={cart[item.code] ?? 0}
                 isSaved={savedSet.has(item.code)}
+                locale={locale}
                 onOpenDetail={onOpenProduct}
                 onUpdateQty={onUpdateQty}
                 onToggleSaved={onToggleSaved}

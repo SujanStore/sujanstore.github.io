@@ -13,7 +13,7 @@ export function AboutSection({ productCount, onBrowseCollection }: AboutSectionP
       <section className="overflow-hidden rounded-2xl bg-[#4B0E1E] px-6 py-10 text-center text-white sm:px-12 sm:py-12">
         <img
           src="/sujan_store_logo.png"
-          alt="Sujan Store Emblem"
+          alt="New Sujan Store Emblem"
           className="mx-auto h-20 w-20 object-contain"
         />
         <p className="mt-4 text-xs font-medium tracking-[0.14em] text-[#E6C97E]">
@@ -35,7 +35,7 @@ export function AboutSection({ productCount, onBrowseCollection }: AboutSectionP
         <section className="rounded-2xl border border-[#E6DFD6] bg-white p-6 md:col-span-7">
           <h2 className="font-display text-2xl font-semibold text-[#6B182C]">Our Heritage</h2>
           <p className="mt-3 text-[15px] leading-relaxed text-[#61585A]">
-            Rooted in Kathmandu, {STORE_CONFIG.STORE_NAME} ({STORE_CONFIG.LEGAL_NAME}) specializes
+            Rooted in Kathmandu, {STORE_CONFIG.STORE_NAME} specializes
             in authentic Nepali ceremonial attire, handcrafted Annaprasan Jari Malas, bridal Ghumto,
             embroidered velvet Makhmal potli clutches, decorated Nariwol sagun platters, traditional
             Lachha Dhago, and festive essentials.
