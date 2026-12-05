@@ -24,10 +24,19 @@ service cloud.firestore {
       return isVerified() && request.auth.uid == userId;
     }
 
+    function isValidAdminId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9._%+\\-@]+$');
+    }
+
+    function isSuperAdmin() {
+      return isVerified() && request.auth.token.email == 'sthapit.rojan@gmail.com';
+    }
+
     function isAdmin() {
       return isVerified() && (
+        isSuperAdmin() ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        request.auth.token.email == 'sthapit.rojan@gmail.com'
+        (request.auth.token.email != null && exists(/databases/$(database)/documents/admins/$(request.auth.token.email)))
       );
     }
 
@@ -126,6 +135,23 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    // --- Validation Blueprint: AdminRecord ---
+    function isValidAdminRecord(data, adminId) {
+      return data.keys().hasAll([
+          'adminId', 'email', 'name', 'role', 'addedBy', 'addedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'adminId', 'email', 'name', 'role', 'addedBy', 'addedAt', 'updatedAt'
+        ])
+        && data.adminId is string && data.adminId == adminId && isValidAdminId(data.adminId)
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 200
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.role in ['admin', 'manager', 'staff']
+        && data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 200
+        && data.addedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // --- Collection: /users/{userId} (Strict PII Isolation) ---
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -209,10 +235,34 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // --- Collection: /admins/{adminUid} ---
-    match /admins/{adminUid} {
-      allow get: if isValidId(adminUid) && isOwner(adminUid);
-      allow list, create, update, delete: if false;
+    // --- Collection: /admins/{adminId} (Multi-Admin Management) ---
+    match /admins/{adminId} {
+      allow get: if isValidAdminId(adminId) && (
+        isAdmin() ||
+        (isSignedIn() && request.auth.uid == adminId) ||
+        (isSignedIn() && request.auth.token.email != null && request.auth.token.email == adminId)
+      );
+
+      allow list: if isAdmin();
+
+      allow create: if isValidAdminId(adminId)
+        && isAdmin()
+        && isValidAdminRecord(incoming(), adminId)
+        && incoming().addedAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidAdminId(adminId)
+        && isAdmin()
+        && isValidAdminRecord(incoming(), adminId)
+        && incoming().adminId == existing().adminId
+        && incoming().email == existing().email
+        && incoming().addedAt == existing().addedAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'updatedAt']);
+
+      allow delete: if isValidAdminId(adminId)
+        && isAdmin()
+        && existing().email != 'sthapit.rojan@gmail.com';
     }
   }
 }

@@ -129,3 +129,15 @@ export enum NavView {
 
 export type SyncState = 'idle' | 'syncing' | 'synced' | 'offline';
 export type Language = 'en' | 'ne';
+
+export type AdminRole = 'admin' | 'manager' | 'staff';
+
+export interface AdminMember {
+  adminId: string;
+  email: string;
+  name: string;
+  role: AdminRole;
+  addedBy: string;
+  addedAt: string;
+  updatedAt: string;
+}

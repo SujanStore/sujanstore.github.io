@@ -216,21 +216,52 @@
     },
     "AdminRecord": {
       "title": "AdminRecord",
-      "description": "Server-managed store admin identity marker.",
+      "description": "Store admin identity and management record.",
       "type": "object",
       "properties": {
-        "uid": {
+        "adminId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9._%+\\-@]+$",
+          "description": "Admin identifier (normalized email address or Firebase Auth UID)."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "Verified Google email address of the store admin."
+        },
+        "name": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
+          "maxLength": 120,
+          "description": "Full name or title of the store admin."
         },
         "role": {
           "type": "string",
-          "enum": ["admin"]
+          "enum": ["admin", "manager", "staff"],
+          "description": "Administrative authority level."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Email or UID of the existing admin who granted privileges."
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin status was granted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin record was last modified."
         }
       },
-      "required": ["uid", "role"]
+      "required": ["adminId", "email", "name", "role", "addedBy", "addedAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -246,9 +277,9 @@
       "schema": { "$ref": "#/entities/ReviewRecord" },
       "description": "Customer ceremony feedback and star ratings."
     },
-    "/admins/{adminUid}": {
+    "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminRecord" },
-      "description": "Trusted admin allowlist (not client-writable)."
+      "description": "Store admin roster allowing authorized admins to manage permissions."
     }
   }
 }

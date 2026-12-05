@@ -10,6 +10,7 @@ import {
   Timestamp,
   collection,
   collectionGroup,
+  deleteDoc,
   doc,
   getDoc,
   getDocFromServer,
@@ -24,12 +25,28 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import type {
+  AdminMember,
+  AdminRole,
   CustomerDetails,
   OrderReceipt,
   OrderStatus,
   PurchasedItemSnapshot,
   StoredOrder,
 } from '../types';
+
+export const SUPER_ADMIN_EMAIL = 'sthapit.rojan@gmail.com';
+
+export async function checkUserIsAdmin(email: string | null | undefined): Promise<boolean> {
+  if (!email) return false;
+  const clean = email.toLowerCase();
+  if (clean === SUPER_ADMIN_EMAIL.toLowerCase()) return true;
+  try {
+    const snap = await getDoc(doc(db, 'admins', clean));
+    return snap.exists();
+  } catch {
+    return false;
+  }
+}
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -459,5 +476,122 @@ export async function updateOrderStatusAdmin(
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export function subscribeAdmins(
+  onAdmins: (admins: AdminMember[]) => void,
+  onError: (err: Error) => void
+): () => void {
+  const path = 'admins';
+  const q = query(collection(db, 'admins'), limit(50));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const list: AdminMember[] = snapshot.docs.map((docSnap) => {
+        const d = docSnap.data();
+        const addedAt =
+          d.addedAt instanceof Timestamp
+            ? d.addedAt.toDate().toISOString()
+            : new Date().toISOString();
+        const updatedAt =
+          d.updatedAt instanceof Timestamp
+            ? d.updatedAt.toDate().toISOString()
+            : new Date().toISOString();
+        return {
+          adminId: docSnap.id,
+          email: String(d.email ?? docSnap.id),
+          name: String(d.name ?? 'Store Admin'),
+          role: (d.role as AdminRole) || 'admin',
+          addedBy: String(d.addedBy ?? 'Owner'),
+          addedAt,
+          updatedAt,
+        };
+      });
+
+      // Always ensure the founder/super admin is included at the top
+      const hasSuper = list.some(
+        (a) => a.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase()
+      );
+      const combined = hasSuper
+        ? list
+        : [
+            {
+              adminId: SUPER_ADMIN_EMAIL.toLowerCase(),
+              email: SUPER_ADMIN_EMAIL,
+              name: 'Sujan Store Owner',
+              role: 'admin' as AdminRole,
+              addedBy: 'Founder',
+              addedAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            },
+            ...list,
+          ];
+      onAdmins(combined);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+      }
+    }
+  );
+}
+
+export async function addAdminMember(params: {
+  email: string;
+  name: string;
+  role: AdminRole;
+  addedBy: string;
+}): Promise<void> {
+  const normalizedEmail = params.email.trim().toLowerCase();
+  const path = `admins/${normalizedEmail}`;
+  const ref = doc(db, 'admins', normalizedEmail);
+  try {
+    await setDoc(ref, {
+      adminId: normalizedEmail,
+      email: normalizedEmail,
+      name: params.name.trim(),
+      role: params.role,
+      addedBy: params.addedBy.trim(),
+      addedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateAdminMember(
+  adminId: string,
+  params: { name: string; role: AdminRole }
+): Promise<void> {
+  const path = `admins/${adminId}`;
+  const ref = doc(db, 'admins', adminId);
+  try {
+    await updateDoc(ref, {
+      name: params.name.trim(),
+      role: params.role,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function removeAdminMember(
+  adminId: string,
+  email: string
+): Promise<void> {
+  if (email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase()) {
+    throw new Error('The primary store owner cannot be removed.');
+  }
+  const path = `admins/${adminId}`;
+  const ref = doc(db, 'admins', adminId);
+  try {
+    await deleteDoc(ref);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }

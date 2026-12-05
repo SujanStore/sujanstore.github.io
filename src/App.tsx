@@ -27,14 +27,19 @@ import {
   loadLocalCatalog,
 } from './lib/catalog';
 import {
+  SUPER_ADMIN_EMAIL,
+  addAdminMember,
   auth,
   cancelPendingOrder,
+  checkUserIsAdmin,
   ensureUserProfile,
+  removeAdminMember,
   saveCustomerReview,
   savePurchaseOrder,
   signInWithGoogle,
   signOutUser,
   subscribeAdminOrders,
+  subscribeAdmins,
   subscribeReviews,
   subscribeUserOrders,
   updateOrderStatusAdmin,
@@ -55,6 +60,8 @@ import {
   syncUrlToProduct,
 } from './lib/seo';
 import {
+  type AdminMember,
+  type AdminRole,
   type CartEntry,
   type CustomerDetails,
   FilterTab,
@@ -144,11 +151,20 @@ function StoreApp() {
   const [orders, setOrders] = useState<StoredOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
 
-  // Admin & Review features
-  const isAdmin = Boolean(user?.email && user.email.toLowerCase() === 'sthapit.rojan@gmail.com');
+  // Multi-Admin & Review features
+  const [isVerifiedAdmin, setIsVerifiedAdmin] = useState(false);
+  const [admins, setAdmins] = useState<AdminMember[]>([]);
+  const [adminsLoading, setAdminsLoading] = useState(false);
   const [adminOrders, setAdminOrders] = useState<StoredOrder[]>([]);
   const [adminOrdersLoading, setAdminOrdersLoading] = useState(false);
   const [customReviews, setCustomReviews] = useState<ReviewItem[]>([]);
+
+  const isAdmin = useMemo(() => {
+    if (!user?.email) return false;
+    const email = user.email.toLowerCase();
+    if (email === SUPER_ADMIN_EMAIL.toLowerCase()) return true;
+    return isVerifiedAdmin || admins.some((a) => a.email.toLowerCase() === email);
+  }, [user, isVerifiedAdmin, admins]);
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -161,6 +177,50 @@ function StoreApp() {
     });
     return unsubscribe;
   }, []);
+
+  // Check user admin privileges on authentication
+  useEffect(() => {
+    if (!authReady || !user) {
+      setIsVerifiedAdmin(false);
+      return;
+    }
+    const email = user.email?.toLowerCase();
+    if (email === SUPER_ADMIN_EMAIL.toLowerCase()) {
+      setIsVerifiedAdmin(true);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const isAdm = await checkUserIsAdmin(email);
+      if (!cancelled) {
+        setIsVerifiedAdmin(isAdm);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, user]);
+
+  // Live listener for admins roster
+  useEffect(() => {
+    if (!isAdmin) {
+      setAdmins([]);
+      setAdminsLoading(false);
+      return;
+    }
+    setAdminsLoading(true);
+    const unsub = subscribeAdmins(
+      (list) => {
+        setAdmins(list);
+        setAdminsLoading(false);
+      },
+      (err) => {
+        console.error('Admins listener error:', err);
+        setAdminsLoading(false);
+      }
+    );
+    return unsub;
+  }, [isAdmin]);
 
   // Live listener for customer reviews
   useEffect(() => {
@@ -659,6 +719,34 @@ function StoreApp() {
     [locale, showToast]
   );
 
+  const handleAddAdmin = useCallback(
+    async (params: { email: string; name: string; role: AdminRole }) => {
+      if (!user?.email) return;
+      await addAdminMember({
+        ...params,
+        addedBy: user.email,
+      });
+      showToast(
+        locale === 'ne'
+          ? `${params.name} (${params.email}) लाई व्यवस्थापक अधिकार प्रदान गरियो।`
+          : `Granted administrator privileges to ${params.name} (${params.email}).`
+      );
+    },
+    [locale, showToast, user]
+  );
+
+  const handleRemoveAdmin = useCallback(
+    async (adminId: string, email: string) => {
+      await removeAdminMember(adminId, email);
+      showToast(
+        locale === 'ne'
+          ? `${email} को व्यवस्थापक पहुँच हटाइयो।`
+          : `Removed administrator privileges for ${email}.`
+      );
+    },
+    [locale, showToast]
+  );
+
   const handleCopyText = useCallback(
     async (text: string, feedback: string) => {
       try {
@@ -832,8 +920,12 @@ function StoreApp() {
             user={user}
             orders={adminOrders}
             ordersLoading={adminOrdersLoading}
+            admins={admins}
+            adminsLoading={adminsLoading}
             locale={locale}
             onUpdateOrderStatus={handleUpdateOrderStatusAdmin}
+            onAddAdmin={handleAddAdmin}
+            onRemoveAdmin={handleRemoveAdmin}
             onOpenProduct={handleOpenProduct}
             onRefreshOrders={() => {
               if (isAdmin) {
