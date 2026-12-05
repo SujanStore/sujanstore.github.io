@@ -3,7 +3,9 @@ import {
   GoogleAuthProvider,
   type User,
   getAuth,
+  getRedirectResult,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from 'firebase/auth';
 import {
@@ -119,6 +121,19 @@ void testConnection();
 
 export async function signInWithGoogle() {
   return signInWithPopup(auth, googleProvider);
+}
+
+export async function signInWithGoogleRedirect() {
+  return signInWithRedirect(auth, googleProvider);
+}
+
+export async function handleRedirectResult() {
+  try {
+    return await getRedirectResult(auth);
+  } catch (err) {
+    console.error('getRedirectResult caught error:', err);
+    throw err;
+  }
 }
 
 export async function signOutUser() {

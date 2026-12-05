@@ -1,6 +1,8 @@
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
+  AlertCircle,
   ArrowRight,
+  ExternalLink,
   Heart,
   RefreshCw,
   Search,
@@ -33,10 +35,12 @@ import {
   cancelPendingOrder,
   checkUserIsAdmin,
   ensureUserProfile,
+  handleRedirectResult,
   removeAdminMember,
   saveCustomerReview,
   savePurchaseOrder,
   signInWithGoogle,
+  signInWithGoogleRedirect,
   signOutUser,
   subscribeAdminOrders,
   subscribeAdmins,
@@ -593,27 +597,79 @@ function StoreApp() {
     [showToast, user]
   );
 
-  const handleSignInWithGoogle = useCallback(async () => {
-    setIsSigningIn(true);
-    try {
-      const cred = await signInWithGoogle();
-      showToast(`Signed in as ${cred.user.displayName || cred.user.email || 'Shopper'}`);
-    } catch (err) {
-      const code =
-        typeof err === 'object' && err !== null && 'code' in err
-          ? String((err as { code?: unknown }).code)
-          : '';
-      if (code === 'auth/popup-closed-by-user') {
-        showToast('Google sign-in was cancelled.');
-      } else if (code === 'auth/popup-blocked') {
-        showToast('Popup blocked — please allow popups to sign in with Google.');
-      } else {
-        showToast('Could not sign in with Google right now. Please try again.');
-      }
-    } finally {
-      setIsSigningIn(false);
-    }
+  const [authErrorModal, setAuthErrorModal] = useState<{
+    code: string;
+    message: string;
+    domain: string;
+  } | null>(null);
+
+  // Check if a full-page redirect completed when the app mounts
+  useEffect(() => {
+    handleRedirectResult()
+      .then((cred) => {
+        if (cred?.user) {
+          showToast(`Signed in as ${cred.user.displayName || cred.user.email || 'Shopper'}`);
+        }
+      })
+      .catch((err) => {
+        console.error('Redirect sign-in error on mount:', err);
+        const code =
+          typeof err === 'object' && err !== null && 'code' in err
+            ? String((err as { code?: unknown }).code)
+            : '';
+        const message =
+          typeof err === 'object' && err !== null && 'message' in err
+            ? String((err as { message?: unknown }).message)
+            : String(err);
+
+        if (code && code !== 'auth/popup-closed-by-user') {
+          setAuthErrorModal({
+            code,
+            message,
+            domain: window.location.hostname,
+          });
+        }
+      });
   }, [showToast]);
+
+  const handleSignInWithGoogle = useCallback(
+    async (mode: 'popup' | 'redirect' = 'popup') => {
+      setIsSigningIn(true);
+      setAuthErrorModal(null);
+      try {
+        if (mode === 'redirect') {
+          await signInWithGoogleRedirect();
+          return;
+        }
+        const cred = await signInWithGoogle();
+        showToast(`Signed in as ${cred.user.displayName || cred.user.email || 'Shopper'}`);
+      } catch (err) {
+        console.error('Google Sign-In Error:', err);
+        const code =
+          typeof err === 'object' && err !== null && 'code' in err
+            ? String((err as { code?: unknown }).code)
+            : '';
+        const message =
+          typeof err === 'object' && err !== null && 'message' in err
+            ? String((err as { message?: unknown }).message)
+            : String(err);
+
+        if (code === 'auth/popup-closed-by-user') {
+          showToast('Google sign-in popup was closed.');
+          return;
+        }
+
+        setAuthErrorModal({
+          code: code || 'auth/unknown',
+          message,
+          domain: window.location.hostname,
+        });
+      } finally {
+        setIsSigningIn(false);
+      }
+    },
+    [showToast]
+  );
 
   const handleSignOut = useCallback(async () => {
     await signOutUser();
@@ -950,6 +1006,7 @@ function StoreApp() {
             ordersLoading={ordersLoading}
             customer={customer}
             onSignInWithGoogle={handleSignInWithGoogle}
+            onSignInWithGoogleRedirect={() => handleSignInWithGoogle('redirect')}
             onSignOut={handleSignOut}
             onSaveDeliveryDetails={handleSaveDeliveryDetails}
             onOpenProduct={handleOpenProduct}
@@ -1295,6 +1352,155 @@ function StoreApp() {
           className="fixed bottom-20 left-1/2 z-50 max-w-[90vw] -translate-x-1/2 rounded-lg bg-[#181314] px-4 py-2 text-center text-xs font-medium text-white shadow-lg"
         >
           {toastMessage}
+        </div>
+      )}
+
+      {/* Actionable Auth Error Diagnostics Modal */}
+      {authErrorModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
+          <div
+            className="fixed inset-0 bg-[#181314]/60 backdrop-blur-xs"
+            onClick={() => setAuthErrorModal(null)}
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 w-full max-w-lg rounded-2xl border border-[#E6DFD6] bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E6DFD6] pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F9EFF1] text-[#6B182C]">
+                  <AlertCircle className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-[#181314]">
+                    Google Sign-In Diagnostics
+                  </h3>
+                  <p className="text-xs text-[#61585A]">
+                    Error code: <code className="font-mono text-[#6B182C] font-bold">{authErrorModal.code}</code>
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAuthErrorModal(null)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#61585A] hover:bg-[#FAF8F5] hover:text-[#181314]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3.5 text-xs text-[#61585A]">
+              {authErrorModal.code === 'auth/unauthorized-domain' ? (
+                <>
+                  <div className="rounded-xl bg-[#FFFBEB] p-3.5 text-[#B45309]">
+                    <p className="font-semibold text-sm">Domain not registered in Firebase Authorized Domains</p>
+                    <p className="mt-1 leading-relaxed">
+                      Google OAuth requires each active domain to be added to your Firebase project. Current domain:
+                    </p>
+                    <p className="mt-1.5">
+                      <code className="rounded bg-white px-2 py-1 font-mono text-xs font-bold text-[#181314] border border-[#FDE68A]">
+                        {authErrorModal.domain}
+                      </code>
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[#E6DFD6] bg-[#FAF8F5] p-4 space-y-2.5">
+                    <p className="font-semibold text-[#181314] text-xs">How to fix in 1 minute:</p>
+                    <ol className="list-decimal pl-4 space-y-1.5 text-[#181314]">
+                      <li>
+                        Click the button below to open <strong>Firebase Console &gt; Authorized domains</strong> for project <code className="font-mono text-[#6B182C]">swift-signal-d4cnq</code>.
+                      </li>
+                      <li>Click <strong>Add domain</strong>.</li>
+                      <li>Add <code className="font-mono font-bold text-[#6B182C]">{authErrorModal.domain}</code> and <code className="font-mono font-bold text-[#6B182C]">sujanstore.com.np</code>.</li>
+                      <li>Click <strong>Save</strong> and return here to sign in!</li>
+                    </ol>
+                  </div>
+
+                  <a
+                    href="https://console.firebase.google.com/project/swift-signal-d4cnq/authentication/settings"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#6B182C] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#4D0F1E]"
+                  >
+                    <span>Open Firebase Authorized Domains</span>
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </>
+              ) : authErrorModal.code === 'auth/operation-not-allowed' ? (
+                <>
+                  <div className="rounded-xl bg-[#FFFBEB] p-3.5 text-[#B45309]">
+                    <p className="font-semibold text-sm">Google Sign-in Provider Not Enabled</p>
+                    <p className="mt-1 leading-relaxed">
+                      Google sign-in needs to be toggled on in the Firebase Console with a project support email.
+                    </p>
+                  </div>
+
+                  <a
+                    href="https://console.firebase.google.com/project/swift-signal-d4cnq/authentication/providers"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#6B182C] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#4D0F1E]"
+                  >
+                    <span>Enable Google in Firebase Console</span>
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </>
+              ) : authErrorModal.code === 'auth/popup-blocked' || authErrorModal.code === 'auth/cancelled-popup-request' ? (
+                <>
+                  <div className="rounded-xl bg-[#F9EFF1] p-3.5 text-[#6B182C]">
+                    <p className="font-semibold text-sm">Popup Window Blocked by Browser</p>
+                    <p className="mt-1 leading-relaxed">
+                      Your browser or preview container prevented the Google popup window from opening. You can sign in using a full-page redirect instead.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthErrorModal(null);
+                      void handleSignInWithGoogle('redirect');
+                    }}
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#6B182C] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#4D0F1E]"
+                  >
+                    <span>Sign in with Full-Page Redirect</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-xl bg-[#F9EFF1] p-3.5 text-[#6B182C]">
+                    <p className="font-semibold text-sm">Sign-In Notice</p>
+                    <p className="mt-1 leading-relaxed">
+                      {authErrorModal.message || 'An error occurred during authentication.'}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthErrorModal(null);
+                      void handleSignInWithGoogle('redirect');
+                    }}
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#6B182C] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#4D0F1E]"
+                  >
+                    <span>Try Full-Page Redirect Sign-In</span>
+                  </button>
+                </>
+              )}
+
+              <div className="pt-2 text-center">
+                <button
+                  type="button"
+                  onClick={() => setAuthErrorModal(null)}
+                  className="text-xs font-semibold text-[#61585A] hover:text-[#181314]"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

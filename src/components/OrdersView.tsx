@@ -26,6 +26,7 @@ interface OrdersViewProps {
   ordersLoading: boolean;
   customer: CustomerDetails;
   onSignInWithGoogle: () => Promise<void>;
+  onSignInWithGoogleRedirect?: () => Promise<void>;
   onSignOut: () => Promise<void>;
   onSaveDeliveryDetails: (next: CustomerDetails) => Promise<void>;
   onOpenProduct: (code: string) => void;
@@ -101,6 +102,7 @@ export function OrdersView({
   ordersLoading,
   customer,
   onSignInWithGoogle,
+  onSignInWithGoogleRedirect,
   onSignOut,
   onSaveDeliveryDetails,
   onOpenProduct,
@@ -175,11 +177,23 @@ export function OrdersView({
               type="button"
               disabled={isSigningIn}
               onClick={() => void onSignInWithGoogle()}
-              className="inline-flex h-12 items-center justify-center gap-2.5 rounded-xl bg-[#6B182C] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#4D0F1E] disabled:opacity-60 whitespace-nowrap"
+              className="inline-flex h-12 items-center justify-center gap-2.5 rounded-xl bg-[#6B182C] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#4D0F1E] disabled:opacity-60 whitespace-nowrap shadow-xs"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               <span>{isSigningIn ? 'Signing in...' : 'Sign in with Google'}</span>
             </button>
+
+            {onSignInWithGoogleRedirect && (
+              <button
+                type="button"
+                disabled={isSigningIn}
+                onClick={() => void onSignInWithGoogleRedirect()}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#E6DFD6] bg-white px-4 text-xs font-semibold text-[#61585A] hover:border-[#6B182C]/40 hover:text-[#6B182C] disabled:opacity-60 whitespace-nowrap"
+                title="Use full-page redirect if your browser blocks sign-in popups"
+              >
+                <span>Full-Page Redirect</span>
+              </button>
+            )}
 
             <button
               type="button"
