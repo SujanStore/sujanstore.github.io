@@ -6,39 +6,137 @@
     <title>Sujan Store — Traditional &amp; Ceremonial Boutique</title>
     <meta
       name="description"
-      content="Mobile shopping app for Sujan Store — authentic Nepali ceremonial wear, handcrafted Jari Malas, Makhmal bags, bridal sets, and festive essentials."
+      content="Shop authentic Nepali ceremonial wear at Sujan Store, Kathmandu: handcrafted Annaprasan Jari Malas, Makhmal bags, bridal Ghumto, Nariwol sets, and festive essentials."
     />
-    <meta property="og:title" content="Sujan Store" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://sujanstore.com.np/" />
+    <script>
+      (function () {
+        try {
+          var host = window.location.hostname.toLowerCase();
+          var isProdDomain = host === 'sujanstore.com.np' || host === 'www.sujanstore.com.np';
+          if (
+            isProdDomain &&
+            (window.location.protocol !== 'https:' || host === 'www.sujanstore.com.np')
+          ) {
+            window.location.replace(
+              'https://sujanstore.com.np' +
+                window.location.pathname +
+                window.location.search +
+                window.location.hash
+            );
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sujan Store" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://sujanstore.com.np/" />
+    <meta property="og:title" content="Sujan Store — Traditional &amp; Ceremonial Boutique" />
     <meta
       property="og:description"
-      content="Mobile shopping app for Sujan Store — authentic Nepali ceremonial wear, handcrafted Jari Malas, Makhmal bags, bridal sets, and festive essentials."
+      content="Authentic Nepali ceremonial wear in Kathmandu — handcrafted Jari Malas, Makhmal clutches, bridal Ghumto, Nariwol sets, and festive essentials."
     />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://sujanstore.com.np/" />
+    <meta property="og:image" content="https://sujanstore.com.np/preview.png" />
+    <meta
+      property="og:image:alt"
+      content="Sujan Store — Nepali Ceremonial &amp; Bridal Boutique in Kathmandu"
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sujan Store — Traditional &amp; Ceremonial Boutique" />
+    <meta
+      name="twitter:description"
+      content="Authentic Nepali ceremonial wear in Kathmandu — handcrafted Jari Malas, Makhmal clutches, bridal Ghumto, Nariwol sets, and festive essentials."
+    />
+    <meta name="twitter:image" content="https://sujanstore.com.np/preview.png" />
+
+    <!-- Icons & PWA -->
     <link rel="icon" type="image/png" href="/sujan_store_logo.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#6B182C" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://sujanstore.com.np/" />
-    <meta property="og:image" content="https://sujanstore.com.np/preview.png" />
+
+    <!-- Google Tag Manager -->
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NPZWDMFD"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag("js", new Date());
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
     </script>
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "New Sujan Store", "url": "https://sujanstore.com.np/", "logo": "https://sujanstore.com.np/logo.png", "image": "https://sujanstore.com.np/preview.png", "description": "Buy authentic Nepali marriage and wedding products in Nepal at New Sujan Store, Kathmandu: bridal Ghumto, Nariwol sets, Sindur Chopne, Annaprasan Jari Malas, Makhmal bags, and ceremonial essentials.", "telephone": "+977-9851237839", "email": "Sujan.store.np@gmail.com", "priceRange": "NPR", "address": {"@type": "PostalAddress", "streetAddress": "Chamati", "addressLocality": "Kathmandu", "addressRegion": "Bagmati", "addressCountry": "NP"}, "sameAs": ["https://www.facebook.com/sujanstore.makhan", "https://instagram.com/store_sujan", "https://tiktok.com/@sujan_store", "https://www.daraz.com.np/shop/qph7mfs9", "https://linktr.ee/SujanStore"]}</script>
+
+    <!-- Schema.org Store & WebSite JSON-LD -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Store",
+            "@id": "https://sujanstore.com.np/#store",
+            "name": "Sujan Store",
+            "alternateName": "New Sujan Store",
+            "url": "https://sujanstore.com.np/",
+            "logo": "https://sujanstore.com.np/logo.png",
+            "image": "https://sujanstore.com.np/preview.png",
+            "description": "Buy authentic Nepali marriage, wedding, and ceremonial products in Nepal at Sujan Store, Kathmandu: bridal Ghumto, Nariwol sets, Sindur Chopne, Annaprasan Jari Malas, Makhmal bags, and festive essentials.",
+            "telephone": "+977-9851237839",
+            "email": "Sujan.store.np@gmail.com",
+            "priceRange": "NPR 150 - NPR 2,500",
+            "currenciesAccepted": "NPR",
+            "paymentAccepted": "Cash, eSewa, Fonepay, Bank Transfer",
+            "areaServed": {
+              "@type": "Country",
+              "name": "Nepal"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Chamati",
+              "addressLocality": "Kathmandu",
+              "addressRegion": "Bagmati",
+              "addressCountry": "NP"
+            },
+            "sameAs": [
+              "https://www.facebook.com/sujanstore.makhan",
+              "https://instagram.com/store_sujan",
+              "https://tiktok.com/@sujan_store",
+              "https://www.daraz.com.np/shop/qph7mfs9",
+              "https://linktr.ee/SujanStore"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://sujanstore.com.np/#website",
+            "url": "https://sujanstore.com.np/",
+            "name": "Sujan Store",
+            "publisher": {
+              "@id": "https://sujanstore.com.np/#store"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://sujanstore.com.np/?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
+      }
+    </script>
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/assets/index-Dh1DM7dX.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CBo7CD_s.css">
   </head>
-  <body class="bg-[#FAF8F5] text-[#181415] antialiased selection:bg-[#6B182C]/15 selection:text-[#6B182C]">
-    <div id="root"></div>
+  <body class="bg-[#FAF8F5] text-[#181314] antialiased selection:bg-[#6B182C]/15 selection:text-[#6B182C]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

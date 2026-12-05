@@ -1,0 +1,900 @@
+import {
+  ArrowRight,
+  Heart,
+  RefreshCw,
+  Search,
+  ShoppingBag,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import { Component, type ErrorInfo, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { AboutSection } from './components/AboutSection';
+import { BagDrawer } from './components/BagDrawer';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { HeroSection } from './components/HeroSection';
+import { ProductCard } from './components/ProductCard';
+import { ProductDetailView } from './components/ProductDetailView';
+import { SECTION_ORDER, SORT_LABELS } from './config/store';
+import {
+  fetchLiveCatalogSheet,
+  formatNpr,
+  loadLocalCatalog,
+} from './lib/catalog';
+import {
+  buildOrderMessage,
+  buildOrderReference,
+  buildWhatsAppUrl,
+  submitOrderEmailNotification,
+} from './lib/order';
+import {
+  applyPageSeo,
+  getCanonicalProductUrl,
+  readProductCodeFromUrl,
+  readSearchQueryFromUrl,
+  syncUrlToProduct,
+} from './lib/seo';
+import {
+  type CartEntry,
+  type CustomerDetails,
+  FilterTab,
+  NavView,
+  type OrderReceipt,
+  type Product,
+  SortOption,
+  type SyncState,
+} from './types';
+
+const STORAGE_CART_KEY = 'sujan_store_cart_v1';
+const STORAGE_SAVED_KEY = 'sujan_store_saved_v1';
+const STORAGE_CUSTOMER_KEY = 'sujan_store_customer_v1';
+
+function readStoredJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function StoreApp() {
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [syncState, setSyncState] = useState<SyncState>('idle');
+
+  const [activeView, setActiveView] = useState<NavView>(NavView.COLLECTION);
+  const [activeSection, setActiveSection] = useState<string>(FilterTab.ALL);
+  const [searchQuery, setSearchQuery] = useState<string>(() => readSearchQueryFromUrl());
+  const [sortOption, setSortOption] = useState<SortOption>(SortOption.FEATURED);
+
+  const [selectedProductCode, setSelectedProductCode] = useState<string | null>(() =>
+    readProductCodeFromUrl()
+  );
+
+  const [cart, setCart] = useState<Record<string, number>>(() =>
+    readStoredJson<Record<string, number>>(STORAGE_CART_KEY, {})
+  );
+  const [savedCodes, setSavedCodes] = useState<string[]>(() =>
+    readStoredJson<string[]>(STORAGE_SAVED_KEY, [])
+  );
+  const [customer, setCustomer] = useState<CustomerDetails>(() =>
+    readStoredJson<CustomerDetails>(STORAGE_CUSTOMER_KEY, {
+      fullName: '',
+      phone: '',
+      address: '',
+      notes: '',
+    })
+  );
+
+  const [bagOpen, setBagOpen] = useState(false);
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
+  const [orderReceipt, setOrderReceipt] = useState<OrderReceipt | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+  }, []);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = window.setTimeout(() => setToastMessage(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
+
+  // Persist cart, saved items, and customer details
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(savedCodes));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [savedCodes]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_CUSTOMER_KEY, JSON.stringify(customer));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [customer]);
+
+  // Initial local catalog load + silent live Google Sheet sync
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const localItems = await loadLocalCatalog();
+        if (!active) return;
+        setAllProducts(localItems);
+        setIsLoading(false);
+
+        // Background sync with live sheet (fails silently if offline)
+        setSyncState('syncing');
+        try {
+          const refreshed = await fetchLiveCatalogSheet(localItems);
+          if (!active) return;
+          setAllProducts(refreshed);
+          setSyncState('synced');
+        } catch {
+          if (active) setSyncState('offline');
+        }
+      } catch (err) {
+        if (!active) return;
+        setLoadError(err instanceof Error ? err.message : 'Unable to load catalog.');
+        setIsLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Handle browser back/forward for ?product= and legacy ?item= URLs
+  useEffect(() => {
+    const handlePopState = () => {
+      setSelectedProductCode(readProductCodeFromUrl());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Resolve selected product (case-insensitive match so legacy links like ?item=ss25-239 work!)
+  const selectedProduct = useMemo(() => {
+    if (!selectedProductCode) return undefined;
+    const needle = selectedProductCode.toUpperCase();
+    return allProducts.find((p) => p.code.toUpperCase() === needle);
+  }, [allProducts, selectedProductCode]);
+
+  // Keep canonical URL and dynamic SEO / Product JSON-LD synchronized
+  useEffect(() => {
+    if (selectedProduct) {
+      syncUrlToProduct(selectedProduct.code, false);
+      applyPageSeo(selectedProduct);
+    } else if (!selectedProductCode) {
+      syncUrlToProduct(null, false);
+      applyPageSeo(undefined);
+    }
+  }, [selectedProduct, selectedProductCode]);
+
+  const savedSet = useMemo(() => new Set(savedCodes), [savedCodes]);
+
+  const sectionCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const p of allProducts) {
+      counts[p.section] = (counts[p.section] ?? 0) + 1;
+    }
+    return counts;
+  }, [allProducts]);
+
+  const sections = useMemo(() => {
+    const present = Object.keys(sectionCounts);
+    return present.sort((a, b) => {
+      const ra = SECTION_ORDER.indexOf(a);
+      const rb = SECTION_ORDER.indexOf(b);
+      if (ra !== -1 && rb !== -1) return ra - rb;
+      if (ra !== -1) return -1;
+      if (rb !== -1) return 1;
+      return a.localeCompare(b);
+    });
+  }, [sectionCounts]);
+
+  const featuredProducts = useMemo(
+    () => allProducts.filter((p) => p.highlight),
+    [allProducts]
+  );
+
+  const newProductsCount = useMemo(
+    () => allProducts.filter((p) => p.isNew).length,
+    [allProducts]
+  );
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = allProducts.filter((p) => {
+      if (activeSection === FilterTab.FEATURED && !p.highlight) return false;
+      if (activeSection === FilterTab.NEW && !p.isNew) return false;
+      if (
+        activeSection !== FilterTab.ALL &&
+        activeSection !== FilterTab.FEATURED &&
+        activeSection !== FilterTab.NEW &&
+        p.section !== activeSection
+      ) {
+        return false;
+      }
+
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.nepaliName.toLowerCase().includes(q) ||
+        p.code.toLowerCase().includes(q) ||
+        p.section.toLowerCase().includes(q) ||
+        p.group.toLowerCase().includes(q) ||
+        p.darazName.toLowerCase().includes(q)
+      );
+    });
+
+    const sorted = [...list];
+    if (sortOption === SortOption.FEATURED) {
+      sorted.sort((a, b) => Number(b.highlight) - Number(a.highlight) || Number(b.isNew) - Number(a.isNew));
+    } else if (sortOption === SortOption.NEW_FIRST) {
+      sorted.sort((a, b) => Number(b.isNew) - Number(a.isNew) || b.code.localeCompare(a.code));
+    } else if (sortOption === SortOption.PRICE_ASC) {
+      sorted.sort((a, b) => (a.price || 999999) - (b.price || 999999));
+    } else if (sortOption === SortOption.PRICE_DESC) {
+      sorted.sort((a, b) => b.price - a.price);
+    }
+    return sorted;
+  }, [allProducts, activeSection, searchQuery, sortOption]);
+
+  const savedProducts = useMemo(
+    () => allProducts.filter((p) => savedSet.has(p.code)),
+    [allProducts, savedSet]
+  );
+
+  const relatedProducts = useMemo(() => {
+    if (!selectedProduct) return [];
+    return allProducts
+      .filter((p) => p.section === selectedProduct.section && p.code !== selectedProduct.code)
+      .slice(0, 3);
+  }, [allProducts, selectedProduct]);
+
+  const cartEntries: CartEntry[] = useMemo(() => {
+    const byCode = new Map(allProducts.map((p) => [p.code, p]));
+    const list: CartEntry[] = [];
+    for (const [code, quantity] of Object.entries(cart)) {
+      if (quantity <= 0) continue;
+      const product = byCode.get(code);
+      if (!product) continue;
+      list.push({
+        product,
+        quantity,
+        subtotal: product.price * quantity,
+      });
+    }
+    return list;
+  }, [allProducts, cart]);
+
+  const cartTotalPieces = useMemo(
+    () => cartEntries.reduce((sum, entry) => sum + entry.quantity, 0),
+    [cartEntries]
+  );
+
+  const cartTotalNpr = useMemo(
+    () => cartEntries.reduce((sum, entry) => sum + entry.subtotal, 0),
+    [cartEntries]
+  );
+
+  // Handlers
+  const handleOpenProduct = useCallback((code: string) => {
+    setSelectedProductCode(code);
+    syncUrlToProduct(code, true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleCloseProduct = useCallback(() => {
+    setSelectedProductCode(null);
+    syncUrlToProduct(null, true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleNavigate = useCallback((view: NavView, presetFeatured = false) => {
+    setSelectedProductCode(null);
+    syncUrlToProduct(null, true);
+    setActiveView(view);
+    if (view === NavView.COLLECTION) {
+      setActiveSection(presetFeatured ? FilterTab.FEATURED : FilterTab.ALL);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleSelectSection = useCallback((section: string) => {
+    setSelectedProductCode(null);
+    syncUrlToProduct(null, false);
+    setActiveView(NavView.COLLECTION);
+    setActiveSection(section);
+  }, []);
+
+  const handleUpdateQty = useCallback(
+    (code: string, delta: number) => {
+      setCart((prev) => {
+        const nextQty = (prev[code] ?? 0) + delta;
+        const copy = { ...prev };
+        if (nextQty <= 0) {
+          delete copy[code];
+        } else {
+          copy[code] = nextQty;
+        }
+        return copy;
+      });
+      if (delta > 0) {
+        showToast('Added to shopping bag');
+      }
+    },
+    [showToast]
+  );
+
+  const handleRemoveFromCart = useCallback(
+    (code: string) => {
+      setCart((prev) => {
+        const copy = { ...prev };
+        delete copy[code];
+        return copy;
+      });
+      showToast('Removed from bag');
+    },
+    [showToast]
+  );
+
+  const handleToggleSaved = useCallback(
+    (code: string) => {
+      setSavedCodes((prev) => {
+        const exists = prev.includes(code);
+        showToast(exists ? 'Removed from saved pieces' : 'Saved to wishlist');
+        return exists ? prev.filter((c) => c !== code) : [...prev, code];
+      });
+    },
+    [showToast]
+  );
+
+  const handleCopyText = useCallback(
+    async (text: string, feedback: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(feedback);
+      } catch {
+        showToast('Please copy the text manually.');
+      }
+    },
+    [showToast]
+  );
+
+  const handleShareProduct = useCallback(
+    async (product: Product) => {
+      const canonicalUrl = getCanonicalProductUrl(product.code);
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `${product.name} — Sujan Store`,
+            text: `${product.name} (${product.code}) at Sujan Store Kathmandu`,
+            url: canonicalUrl,
+          });
+          return;
+        } catch {
+          // Fallback to clipboard
+        }
+      }
+      await handleCopyText(canonicalUrl, 'Product link copied to clipboard.');
+    },
+    [handleCopyText]
+  );
+
+  const handleManualSync = useCallback(async () => {
+    setSyncState('syncing');
+    try {
+      const refreshed = await fetchLiveCatalogSheet(allProducts);
+      setAllProducts(refreshed);
+      setSyncState('synced');
+      showToast('Catalog updated from live sheet.');
+    } catch {
+      setSyncState('offline');
+      showToast('Showing bundled catalog — live sheet unreachable.');
+    }
+  }, [allProducts, showToast]);
+
+  const handlePlaceOrder = useCallback(
+    async (mode: 'whatsapp' | 'copy') => {
+      if (cartEntries.length === 0) return;
+      setIsSubmittingOrder(true);
+      try {
+        const orderId = buildOrderReference();
+        const message = buildOrderMessage(
+          orderId,
+          cartEntries,
+          cartTotalPieces,
+          cartTotalNpr,
+          customer
+        );
+        const whatsAppUrl = buildWhatsAppUrl(message);
+        const draftReceipt = {
+          orderId,
+          createdAt: new Date().toISOString(),
+          customer: { ...customer },
+          entries: cartEntries,
+          totalPieces: cartTotalPieces,
+          totalNpr: cartTotalNpr,
+          message,
+          whatsAppUrl,
+        };
+
+        const emailSent = await submitOrderEmailNotification(draftReceipt);
+        setOrderReceipt({ ...draftReceipt, emailSent });
+        setCart({});
+
+        if (mode === 'copy') {
+          await handleCopyText(message, `Order ${orderId} summary copied.`);
+        } else {
+          showToast(`Order ${orderId} ready to send on WhatsApp.`);
+        }
+      } finally {
+        setIsSubmittingOrder(false);
+      }
+    },
+    [cartEntries, cartTotalNpr, cartTotalPieces, customer, handleCopyText, showToast]
+  );
+
+  const showHero =
+    activeView === NavView.COLLECTION &&
+    !selectedProduct &&
+    searchQuery.trim() === '' &&
+    activeSection === FilterTab.ALL;
+
+  const filterTabs = useMemo(
+    () => [
+      { key: FilterTab.ALL, label: `All (${allProducts.length})` },
+      ...(featuredProducts.length > 0
+        ? [{ key: FilterTab.FEATURED, label: `Featured (${featuredProducts.length})` }]
+        : []),
+      ...(newProductsCount > 0
+        ? [{ key: FilterTab.NEW, label: `New Arrivals (${newProductsCount})` }]
+        : []),
+      ...sections.map((section) => ({
+        key: section,
+        label: `${section} (${sectionCounts[section] ?? 0})`,
+      })),
+    ],
+    [allProducts.length, featuredProducts.length, newProductsCount, sectionCounts, sections]
+  );
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#FAF8F5] text-[#181314]">
+      <Header
+        activeView={activeView}
+        isFeaturedActive={activeSection === FilterTab.FEATURED}
+        savedCount={savedProducts.length}
+        cartTotalPieces={cartTotalPieces}
+        onNavigate={handleNavigate}
+        onOpenBag={() => setBagOpen(true)}
+      />
+
+      <main className="flex-1">
+        {selectedProduct ? (
+          <ProductDetailView
+            product={selectedProduct}
+            relatedProducts={relatedProducts}
+            quantity={cart[selectedProduct.code] ?? 0}
+            isSaved={savedSet.has(selectedProduct.code)}
+            cart={cart}
+            savedSet={savedSet}
+            onBack={handleCloseProduct}
+            onSelectSection={handleSelectSection}
+            onOpenProduct={handleOpenProduct}
+            onUpdateQty={handleUpdateQty}
+            onToggleSaved={handleToggleSaved}
+            onCopyCode={(code) => void handleCopyText(code, `Copied SKU ${code}`)}
+            onShareProduct={(p) => void handleShareProduct(p)}
+            onOpenBag={() => setBagOpen(true)}
+          />
+        ) : activeView === NavView.ABOUT ? (
+          <AboutSection
+            productCount={allProducts.length}
+            onBrowseCollection={() => handleNavigate(NavView.COLLECTION, false)}
+          />
+        ) : activeView === NavView.SAVED ? (
+          <div className="mx-auto max-w-[1200px] px-4 pb-20 pt-8 sm:px-6">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#E6DFD6] pb-5">
+              <div>
+                <h1 className="font-display text-3xl font-semibold text-[#181314]">
+                  Saved Pieces
+                </h1>
+                <p className="mt-1 text-sm text-[#61585A] tabular-nums">
+                  {savedProducts.length}{' '}
+                  {savedProducts.length === 1 ? 'curated item' : 'curated items'} in your wishlist
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleNavigate(NavView.COLLECTION, false)}
+                className="inline-flex h-10 items-center gap-1.5 text-sm font-semibold text-[#6B182C] hover:underline"
+              >
+                <span>Explore Full Collection</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {savedProducts.length === 0 ? (
+              <div className="rounded-2xl border border-[#E6DFD6] bg-white px-6 py-16 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F9EFF1] text-[#6B182C]">
+                  <Heart className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h2 className="mt-4 font-display text-xl font-semibold text-[#181314]">
+                  No saved items yet
+                </h2>
+                <p className="mx-auto mt-2 max-w-md text-sm text-[#61585A]">
+                  Tap the heart icon on any Jari Mala, Makhmal bag, or bridal set to keep your
+                  favorites together.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate(NavView.COLLECTION, false)}
+                  className="mt-6 inline-flex h-11 items-center rounded-lg bg-[#6B182C] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#4D0F1E]"
+                >
+                  Browse Collection
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+                {savedProducts.map((product) => (
+                  <ProductCard
+                    key={product.code}
+                    product={product}
+                    quantity={cart[product.code] ?? 0}
+                    isSaved={true}
+                    onOpenDetail={handleOpenProduct}
+                    onUpdateQty={handleUpdateQty}
+                    onToggleSaved={handleToggleSaved}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="mx-auto max-w-[1200px] px-4 pb-24 pt-6 sm:px-6 sm:pt-8">
+            {/* Editorial Storefront Hero */}
+            {showHero && (
+              <HeroSection
+                featuredProducts={featuredProducts}
+                totalCount={allProducts.length}
+                onExploreFeatured={() => setActiveSection(FilterTab.FEATURED)}
+                onExploreBridal={() => setActiveSection('Nariwol & Bridal Sets')}
+                onOpenProduct={handleOpenProduct}
+              />
+            )}
+
+            {/* Catalog Controls Bar */}
+            <section aria-label="Catalog Filters" className="space-y-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="relative flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#61585A]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search Jari Mala, Makhmal bag, Ghumto, नेपाली नाम, or code (e.g. SS25-239)..."
+                    aria-label="Search products"
+                    className="h-11 w-full rounded-xl border border-[#E6DFD6] bg-white pl-10 pr-10 text-sm text-[#181314] placeholder:text-[#61585A] focus:border-[#6B182C] focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-[#61585A] hover:text-[#181314]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="relative flex items-center">
+                    <SlidersHorizontal
+                      className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#61585A]"
+                      aria-hidden="true"
+                    />
+                    <select
+                      aria-label="Sort products"
+                      value={sortOption}
+                      onChange={(e) => setSortOption(e.target.value as SortOption)}
+                      className="h-11 appearance-none rounded-xl border border-[#E6DFD6] bg-white pl-9 pr-8 text-xs font-semibold text-[#181314] focus:border-[#6B182C] focus:outline-none"
+                    >
+                      {Object.values(SortOption).map((opt) => (
+                        <option key={opt} value={opt}>
+                          {SORT_LABELS[opt]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleManualSync()}
+                    disabled={syncState === 'syncing'}
+                    title="Refresh catalog prices and availability"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-[#E6DFD6] bg-white px-3.5 text-xs font-semibold text-[#61585A] transition-colors hover:border-[#6B182C]/40 hover:text-[#6B182C] disabled:opacity-60 whitespace-nowrap shrink-0"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${syncState === 'syncing' ? 'animate-spin' : ''}`}
+                      aria-hidden="true"
+                    />
+                    <span className="hidden sm:inline">Refresh</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Interactive Segmented Category Tabs */}
+              <div
+                role="tablist"
+                aria-label="Product Categories"
+                className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1"
+              >
+                {filterTabs.map((tab) => {
+                  const isActive = activeSection === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      role="tab"
+                      type="button"
+                      aria-selected={isActive}
+                      onClick={() => setActiveSection(tab.key)}
+                      className={`h-9 rounded-lg px-3.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                        isActive
+                          ? 'bg-[#6B182C] text-white'
+                          : 'bg-[#EFEAE2] text-[#4A4344] hover:bg-[#E5DDD2] hover:text-[#181314]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Results Header */}
+            <div className="mt-7 mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E6DFD6] pb-3">
+              <h2 className="font-display text-2xl font-semibold text-[#181314]">
+                {activeSection === FilterTab.ALL
+                  ? 'Complete Collection'
+                  : activeSection === FilterTab.FEATURED
+                    ? 'Featured Signatures'
+                    : activeSection === FilterTab.NEW
+                      ? 'New Arrivals'
+                      : activeSection}
+              </h2>
+              <div className="flex items-center gap-3 text-xs text-[#61585A] tabular-nums">
+                <span>
+                  {filteredProducts.length}{' '}
+                  {filteredProducts.length === 1 ? 'piece' : 'pieces'}
+                </span>
+                {(searchQuery.trim() !== '' || activeSection !== FilterTab.ALL) && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setActiveSection(FilterTab.ALL);
+                      }}
+                      className="font-semibold text-[#6B182C] hover:underline"
+                    >
+                      Reset filters
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Product Grid States */}
+            {isLoading ? (
+              <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="overflow-hidden rounded-xl border border-[#E6DFD6] bg-white"
+                  >
+                    <div className="aspect-square animate-pulse bg-[#EFEAE2]" />
+                    <div className="space-y-2.5 p-4">
+                      <div className="h-3 w-24 animate-pulse rounded bg-[#EFEAE2]" />
+                      <div className="h-4 w-3/4 animate-pulse rounded bg-[#EFEAE2]" />
+                      <div className="h-5 w-20 animate-pulse rounded bg-[#EFEAE2]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : loadError ? (
+              <div className="rounded-2xl border border-[#E6DFD6] bg-white px-6 py-16 text-center">
+                <h3 className="font-display text-xl font-semibold text-[#181314]">
+                  Unable to load catalog
+                </h3>
+                <p className="mt-2 text-sm text-[#61585A]">{loadError}</p>
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="mt-5 inline-flex h-11 items-center rounded-lg bg-[#6B182C] px-5 text-sm font-semibold text-white"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : filteredProducts.length === 0 ? (
+              <div className="rounded-2xl border border-[#E6DFD6] bg-white px-6 py-16 text-center">
+                <h3 className="font-display text-xl font-semibold text-[#181314]">
+                  No matching pieces found
+                </h3>
+                <p className="mx-auto mt-2 max-w-md text-sm text-[#61585A]">
+                  Try searching by product code (e.g. SS25-239), Nepali name, category, or clear
+                  your active filter.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setActiveSection(FilterTab.ALL);
+                  }}
+                  className="mt-5 inline-flex h-11 items-center rounded-lg bg-[#6B182C] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#4D0F1E]"
+                >
+                  Show All Products
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+                {filteredProducts.map((product) => (
+                  <ProductCard
+                    key={product.code}
+                    product={product}
+                    quantity={cart[product.code] ?? 0}
+                    isSaved={savedSet.has(product.code)}
+                    onOpenDetail={handleOpenProduct}
+                    onUpdateQty={handleUpdateQty}
+                    onToggleSaved={handleToggleSaved}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      <Footer
+        sections={sections}
+        onSelectSection={(sec) => {
+          handleSelectSection(sec);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenAbout={() => handleNavigate(NavView.ABOUT, false)}
+      />
+
+      {/* Compact Floating Bag Summary Bar when Bag has items and Drawer is closed */}
+      {cartEntries.length > 0 && !bagOpen && (
+        <div className="fixed inset-x-4 bottom-4 z-30 mx-auto max-w-[540px]">
+          <button
+            type="button"
+            onClick={() => setBagOpen(true)}
+            className="flex h-12 w-full items-center justify-between gap-3 rounded-xl border border-[#C9A24D]/40 bg-[#181314]/95 px-4 text-white shadow-xl backdrop-blur-md transition-transform hover:scale-[1.01]"
+          >
+            <span className="flex items-center gap-2.5 text-xs font-medium text-[#E6C97E] tabular-nums">
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {cartTotalPieces} {cartTotalPieces === 1 ? 'piece' : 'pieces'} · Est.{' '}
+                {formatNpr(cartTotalNpr)}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-white whitespace-nowrap">
+              <span>Review Bag</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </button>
+        </div>
+      )}
+
+      {/* Slide-Over Bag & Checkout Drawer */}
+      <BagDrawer
+        open={bagOpen}
+        entries={cartEntries}
+        totalPieces={cartTotalPieces}
+        totalNpr={cartTotalNpr}
+        customer={customer}
+        isSubmittingOrder={isSubmittingOrder}
+        orderReceipt={orderReceipt}
+        onClose={() => setBagOpen(false)}
+        onDismissReceipt={() => setOrderReceipt(null)}
+        onOpenProduct={handleOpenProduct}
+        onUpdateQty={handleUpdateQty}
+        onRemoveItem={handleRemoveFromCart}
+        onUpdateCustomer={setCustomer}
+        onPlaceOrder={handlePlaceOrder}
+        onCopyText={(text, fb) => void handleCopyText(text, fb)}
+      />
+
+      {/* Subtle Toast Notification */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 left-1/2 z-50 max-w-[90vw] -translate-x-1/2 rounded-lg bg-[#181314] px-4 py-2 text-center text-xs font-medium text-white shadow-lg"
+        >
+          {toastMessage}
+        </div>
+      )}
+    </div>
+  );
+}
+
+class ErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error('Sujan Store error boundary:', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#E6DFD6] bg-white p-6 text-center">
+            <img
+              src="/sujan_store_logo.png"
+              alt="Sujan Store"
+              className="mx-auto h-14 w-14 rounded-full bg-[#4B0E1E] p-2 object-contain"
+            />
+            <h1 className="mt-4 font-display text-xl font-semibold text-[#181314]">
+              Something went wrong
+            </h1>
+            <p className="mt-2 text-sm text-[#61585A]">
+              Please reload the page to continue browsing Sujan Store.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-5 inline-flex h-11 items-center rounded-lg bg-[#6B182C] px-5 text-sm font-semibold text-white"
+            >
+              Reload Store
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <StoreApp />
+    </ErrorBoundary>
+  );
+}
