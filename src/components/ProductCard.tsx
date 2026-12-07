@@ -105,9 +105,17 @@ export function ProductCard({
           <h3 className="line-clamp-1 text-[15px] font-semibold leading-snug text-[#181314] transition-colors group-hover:text-[#6B182C]">
             {isNe && product.nepaliName ? product.nepaliName : product.name}
           </h3>
-          <p className="mt-0.5 line-clamp-1 text-xs text-[#61585A]">
+          <p className="mt-0.5 line-clamp-1 text-xs font-medium text-[#8F6A24]">
             {isNe && product.nepaliName ? product.name : product.nepaliName || product.group}
           </p>
+          {product.darazName && (
+            <p
+              title={product.darazName}
+              className="mt-1.5 line-clamp-2 text-[11.5px] leading-snug text-[#61585A]"
+            >
+              {product.darazName}
+            </p>
+          )}
         </a>
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-4">
