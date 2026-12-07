@@ -41,3 +41,35 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  body.admin-printing {
+    background: #ffffff !important;
+  }
+
+  body.admin-printing header,
+  body.admin-printing footer,
+  body.admin-printing .admin-no-print {
+    display: none !important;
+  }
+
+  body.admin-printing .admin-dashboard-root {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body.admin-printing #admin-print-area {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 4mm !important;
+  }
+}

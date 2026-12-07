@@ -1,18 +1,17 @@
 import type { User } from 'firebase/auth';
 import {
   AlertCircle,
+  Boxes,
   CheckCircle2,
   Clock,
-  ExternalLink,
   Mail,
   MessageCircle,
   Package,
   Phone,
-  Plus,
+  Receipt,
   RefreshCw,
+  Scale,
   Search,
-  Shield,
-  ShieldAlert,
   ShieldCheck,
   Trash2,
   TrendingUp,
@@ -22,13 +21,29 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { type FormEvent, useMemo, useState } from 'react';
+import { type FormEvent, Suspense, lazy, useMemo, useState } from 'react';
 import { STORE_CONFIG } from '../config/store';
 import { formatNpr, formatPrice } from '../lib/catalog';
 import { SUPER_ADMIN_EMAIL } from '../lib/firebase';
 import { type Language, TRANSLATIONS } from '../lib/i18n';
 import type { AdminMember, AdminRole, OrderStatus, StoredOrder } from '../types';
 import { ProductImage } from './ProductImage';
+
+const AdminInventoryTab = lazy(() =>
+  import('./admin/AdminInventoryTab').then((m) => ({
+    default: m.AdminInventoryTab,
+  }))
+);
+const AdminSalesTab = lazy(() =>
+  import('./admin/AdminSalesTab').then((m) => ({
+    default: m.AdminSalesTab,
+  }))
+);
+const AdminReportsTab = lazy(() =>
+  import('./admin/AdminReportsTab').then((m) => ({
+    default: m.AdminReportsTab,
+  }))
+);
 
 interface AdminDashboardProps {
   user: User | null;
@@ -138,7 +153,9 @@ export function AdminDashboard({
   onRefreshOrders,
 }: AdminDashboardProps) {
   const t = TRANSLATIONS[locale];
-  const [activeTab, setActiveTab] = useState<'orders' | 'admins'>('orders');
+  const [activeTab, setActiveTab] = useState<
+    'orders' | 'inventory' | 'sales' | 'reports' | 'admins'
+  >('orders');
 
   // Orders Filter & State
   const [activeFilter, setActiveFilter] = useState<'all' | OrderStatus>('all');
@@ -296,9 +313,9 @@ export function AdminDashboard({
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-24 pt-8 sm:px-6">
+    <div className="admin-dashboard-root mx-auto max-w-[1360px] px-4 pb-24 pt-8 sm:px-6">
       {/* Admin Verification Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#C9A24D]/40 bg-[#4B0E1E] p-6 text-white sm:flex-row sm:items-center">
+      <div className="admin-no-print flex flex-col justify-between gap-4 rounded-2xl border border-[#C9A24D]/40 bg-[#4B0E1E] p-6 text-white sm:flex-row sm:items-center">
         <div className="flex items-center gap-3.5">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-[#E6C97E]">
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
@@ -343,11 +360,11 @@ export function AdminDashboard({
       </div>
 
       {/* Main Admin Section Tabs */}
-      <div className="mt-7 flex items-center gap-2 border-b border-[#E6DFD6] pb-3">
+      <div className="admin-no-print no-scrollbar mt-7 flex items-center gap-2 overflow-x-auto border-b border-[#E6DFD6] pb-3">
         <button
           type="button"
           onClick={() => setActiveTab('orders')}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
             activeTab === 'orders'
               ? 'bg-[#6B182C] text-white shadow-xs'
               : 'bg-white border border-[#E6DFD6] text-[#61585A] hover:text-[#181314]'
@@ -361,8 +378,47 @@ export function AdminDashboard({
 
         <button
           type="button"
+          onClick={() => setActiveTab('inventory')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            activeTab === 'inventory'
+              ? 'bg-[#6B182C] text-white shadow-xs'
+              : 'bg-white border border-[#E6DFD6] text-[#61585A] hover:text-[#181314]'
+          }`}
+        >
+          <Boxes className="h-3.5 w-3.5" />
+          <span>{locale === 'ne' ? 'स्टक / इन्भेन्टरी' : 'Inventory'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('sales')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            activeTab === 'sales'
+              ? 'bg-[#6B182C] text-white shadow-xs'
+              : 'bg-white border border-[#E6DFD6] text-[#61585A] hover:text-[#181314]'
+          }`}
+        >
+          <Receipt className="h-3.5 w-3.5" />
+          <span>{locale === 'ne' ? 'बिक्री र बिल' : 'Sales & Bill'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('reports')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            activeTab === 'reports'
+              ? 'bg-[#6B182C] text-white shadow-xs'
+              : 'bg-white border border-[#E6DFD6] text-[#61585A] hover:text-[#181314]'
+          }`}
+        >
+          <Scale className="h-3.5 w-3.5" />
+          <span>{locale === 'ne' ? 'ट्रायल ब्यालेन्स र JV' : 'Trial Balance & JV'}</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab('admins')}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
             activeTab === 'admins'
               ? 'bg-[#6B182C] text-white shadow-xs'
               : 'bg-white border border-[#E6DFD6] text-[#61585A] hover:text-[#181314]'
@@ -375,8 +431,38 @@ export function AdminDashboard({
         </button>
       </div>
 
-      {/* VIEW: ADMIN TEAM MANAGEMENT */}
-      {activeTab === 'admins' ? (
+      {/* VIEW: INVENTORY MANAGEMENT (Sheet1) */}
+      {activeTab === 'inventory' ? (
+        <Suspense
+          fallback={
+            <div className="mt-8 rounded-2xl border border-[#E6DFD6] bg-white p-12 text-center text-xs text-[#61585A]">
+              Loading Inventory Manager...
+            </div>
+          }
+        >
+          <AdminInventoryTab />
+        </Suspense>
+      ) : activeTab === 'sales' ? (
+        <Suspense
+          fallback={
+            <div className="mt-8 rounded-2xl border border-[#E6DFD6] bg-white p-12 text-center text-xs text-[#61585A]">
+              Loading Sales &amp; A4 Bill Printer...
+            </div>
+          }
+        >
+          <AdminSalesTab />
+        </Suspense>
+      ) : activeTab === 'reports' ? (
+        <Suspense
+          fallback={
+            <div className="mt-8 rounded-2xl border border-[#E6DFD6] bg-white p-12 text-center text-xs text-[#61585A]">
+              Loading Trial Balance &amp; Journal Vouchers...
+            </div>
+          }
+        >
+          <AdminReportsTab />
+        </Suspense>
+      ) : activeTab === 'admins' ? (
         <section aria-label="Admin Team Management" className="mt-8 space-y-6">
           <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#E6DFD6] bg-white p-5 sm:flex-row sm:items-center">
             <div>
@@ -790,16 +876,15 @@ export function AdminDashboard({
         </>
       )}
 
-      {/* Add Administrator Modal */}
+      {/* Add Administrator Modal (backdrop intentionally does NOT close on outside click) */}
       {addModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="admin-no-print fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div
             className="fixed inset-0 bg-[#181314]/55 backdrop-blur-xs"
-            onClick={() => setAddModalOpen(false)}
             aria-hidden="true"
           />
 
