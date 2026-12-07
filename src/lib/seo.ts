@@ -1,6 +1,6 @@
 import { STORE_CONFIG } from '../config/store';
 import type { Product } from '../types';
-import { formatPrice, toAbsoluteImageUrl } from './catalog';
+import { formatPrice, getPrimaryDarazTitle, toAbsoluteImageUrl } from './catalog';
 
 const PRODUCT_JSONLD_ID = 'sujan-product-jsonld';
 
@@ -95,6 +95,14 @@ function removeProductJsonLd(): void {
 
 function upsertProductJsonLd(product: Product): void {
   const canonicalUrl = getCanonicalProductUrl(product.code);
+  const primaryTitle = getPrimaryDarazTitle(product.darazName, product.name);
+  const alternateNames = Array.from(
+    new Set(
+      [product.darazName, primaryTitle, product.name, product.nepaliName]
+        .map((s) => (s || '').trim())
+        .filter(Boolean)
+    )
+  );
   const imageUrls =
     product.images.length > 0
       ? product.images.map(toAbsoluteImageUrl)
@@ -107,8 +115,9 @@ function upsertProductJsonLd(product: Product): void {
   const payload: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.name,
-    alternateName: product.nepaliName || undefined,
+    name: product.darazName ? `${primaryTitle} (${product.name})` : product.name,
+    alternateName: alternateNames.length > 0 ? alternateNames : undefined,
+    keywords: product.darazName || undefined,
     sku: product.code,
     mpn: product.code,
     category: product.section,
@@ -167,7 +176,10 @@ export function applyPageSeo(product?: Product): void {
 
   const canonicalUrl = getCanonicalProductUrl(product.code);
   const priceLabel = formatPrice(product.price);
-  const title = `${product.name} (${product.code}) — ${priceLabel} | New Sujan Store`;
+  const primaryTitle = getPrimaryDarazTitle(product.darazName, product.name);
+  const title = product.darazName
+    ? `${primaryTitle} — ${product.name} (${product.code}) | ${priceLabel} | New Sujan Store`
+    : `${product.name} (${product.code}) — ${priceLabel} | New Sujan Store`;
   const description = (
     product.darazName ||
     `Buy ${product.name} (${product.nepaliName}) in Kathmandu at New Sujan Store. ${product.section} · ${priceLabel}. Free Kathmandu Valley delivery.`

@@ -4,6 +4,9 @@
  *   under `dist/products/<CODE>/index.html` with self-referencing canonical URLs,
  *   unique metadata, Product + BreadcrumbList JSON-LD, semantic product HTML inside #root,
  *   and a noindex fallback `dist/404.html`.
+ * - Build 2 (2026-12-07): Led every pre-rendered product page with Daraz Name for primary
+ *   <title>, <h1>, og:title, twitter:title, image alt attributes, and JSON-LD Product.name /
+ *   alternateName / keywords.
  */
 import fs from 'fs';
 import path from 'path';
@@ -52,6 +55,20 @@ function productUrl(code) {
   return `${SITE_BASE}products/${encodeURIComponent(code)}/`;
 }
 
+function getPrimaryDarazTitle(darazName, fallbackName) {
+  const raw = String(darazName ?? '').trim();
+  if (!raw) return fallbackName;
+  const segs = raw
+    .split(/\s*[|/]\s*/)
+    .map((s) => s.replace(/^\d+\.\s*/, '').trim())
+    .filter(Boolean);
+  if (segs.length === 0) return fallbackName;
+  if (segs[0].length < 18 && segs[1]) {
+    return `${segs[0]} — ${segs[1]}`;
+  }
+  return segs[0];
+}
+
 function replaceMetaByAttr(html, attr, key, value) {
   const escaped = escapeHtml(value);
   const re = new RegExp(`(<meta\\s+[^>]*${attr}=["']${key}["'][^>]*\\scontent=["'])([^"']*)(["'][^>]*>)`, 'i');
@@ -71,6 +88,14 @@ function buildProductJsonLd(item, canonicalUrl) {
     : [`${SITE_BASE}preview.png`];
 
   const section = item.section || 'Ceremonial Essentials';
+  const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
+  const alternateNames = Array.from(
+    new Set(
+      [item.daraz_name, primaryTitle, item.name, item.nepali_name]
+        .map((s) => String(s || '').trim())
+        .filter(Boolean)
+    )
+  );
   const description =
     item.daraz_name ||
     `${item.name} (${item.nepali_name || ''}) — authentic Nepali ${section.toLowerCase()} available at New Sujan Store, Kathmandu.`;
@@ -80,8 +105,9 @@ function buildProductJsonLd(item, canonicalUrl) {
     '@graph': [
       {
         '@type': 'Product',
-        name: item.name,
-        alternateName: item.nepali_name || undefined,
+        name: item.daraz_name ? `${primaryTitle} (${item.name})` : item.name,
+        alternateName: alternateNames.length > 0 ? alternateNames : undefined,
+        keywords: item.daraz_name || undefined,
         sku: item.code,
         mpn: item.code,
         category: section,
@@ -124,7 +150,7 @@ function buildProductJsonLd(item, canonicalUrl) {
           {
             '@type': 'ListItem',
             position: 3,
-            name: `${item.name} (${item.code})`,
+            name: `${primaryTitle} (${item.code})`,
             item: canonicalUrl,
           },
         ],
@@ -139,6 +165,7 @@ function buildProductRootHtml(item, relatedItems) {
   const section = item.section || 'Ceremonial Essentials';
   const group = item.group || 'Ceremonial';
   const priceLabel = formatPrice(item.price);
+  const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
   const images = Array.isArray(item.images) ? item.images.slice(0, 2) : [];
   const description =
     item.daraz_name ||
@@ -152,25 +179,27 @@ function buildProductRootHtml(item, relatedItems) {
     .map(
       (img, idx) =>
         `<img src="${escapeHtml(toLocalImageSrc(img))}" alt="${escapeHtml(
-          idx === 0 ? `${item.name} — ${section} (${item.code})` : `${item.name} alternate view`
+          idx === 0
+            ? `${primaryTitle} — ${item.name} (${item.code})`
+            : `${primaryTitle} (${item.name}) alternate view`
         )}" style="max-width:320px;width:100%;height:auto;border-radius:12px" />`
     )
     .join('\n          ');
 
   const relatedLinks = relatedItems
-    .map(
-      (rel) =>
-        `<li><a href="/products/${encodeURIComponent(rel.code)}/">${escapeHtml(rel.name)} (${escapeHtml(
-          rel.code
-        )}) — ${escapeHtml(formatPrice(rel.price))}</a></li>`
-    )
+    .map((rel) => {
+      const relTitle = getPrimaryDarazTitle(rel.daraz_name, rel.name);
+      return `<li><a href="/products/${encodeURIComponent(rel.code)}/">${escapeHtml(
+        rel.daraz_name ? `${relTitle} — ${rel.name}` : rel.name
+      )} (${escapeHtml(rel.code)}) — ${escapeHtml(formatPrice(rel.price))}</a></li>`;
+    })
     .join('\n          ');
 
   return `<div id="root">
       <main style="max-width:960px;margin:0 auto;padding:24px;font-family:sans-serif;line-height:1.6">
         <nav aria-label="Breadcrumb"><a href="/">New Sujan Store</a> / <span>${escapeHtml(section)}</span> / <span>${escapeHtml(item.code)}</span></nav>
-        <h1>${escapeHtml(item.name)}</h1>
-        ${item.nepali_name ? `<p>${escapeHtml(item.nepali_name)}</p>` : ''}
+        <h1>${escapeHtml(primaryTitle)}</h1>
+        <p><strong>${escapeHtml(item.name)}</strong>${item.nepali_name ? ` · ${escapeHtml(item.nepali_name)}` : ''}</p>
         <p><strong>SKU:</strong> ${escapeHtml(item.code)} · <strong>Collection:</strong> ${escapeHtml(section)} (${escapeHtml(group)}) · <strong>Price:</strong> ${escapeHtml(priceLabel)}</p>
         <div>
           ${imageTags}
@@ -228,7 +257,10 @@ function run() {
     const canonicalUrl = productUrl(item.code);
     const section = item.section || 'Ceremonial Essentials';
     const priceLabel = formatPrice(item.price);
-    const title = `${item.name} (${item.code}) — ${priceLabel} | New Sujan Store`;
+    const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
+    const title = item.daraz_name
+      ? `${primaryTitle} — ${item.name} (${item.code}) | ${priceLabel} | New Sujan Store`
+      : `${item.name} (${item.code}) — ${priceLabel} | New Sujan Store`;
     const description = (
       item.daraz_name ||
       `Buy ${item.name} (${item.nepali_name || ''}) in Kathmandu at New Sujan Store. ${section} · ${priceLabel}. Free Kathmandu Valley delivery.`
@@ -252,7 +284,7 @@ function run() {
     pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:title', title);
     pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:description', description);
     pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:image', primaryImage);
-    pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:image:alt', `${item.name} — ${section}`);
+    pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:image:alt', `${primaryTitle} — ${item.name} (${item.code})`);
     pageHtml = replaceMetaByAttr(pageHtml, 'name', 'twitter:title', title);
     pageHtml = replaceMetaByAttr(pageHtml, 'name', 'twitter:description', description);
     pageHtml = replaceMetaByAttr(pageHtml, 'name', 'twitter:image', primaryImage);

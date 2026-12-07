@@ -1,5 +1,5 @@
 import { Heart, Minus, Plus } from 'lucide-react';
-import { formatPrice } from '../lib/catalog';
+import { formatPrice, getPrimaryDarazTitle } from '../lib/catalog';
 import type { Language, Product } from '../types';
 import { ProductImage } from './ProductImage';
 
@@ -48,7 +48,7 @@ export function ProductCard({
         >
           <ProductImage
             src={primaryImage}
-            alt={`${product.name} — ${product.section}`}
+            alt={`${getPrimaryDarazTitle(product.darazName, product.name)} — ${product.name} (${product.code})`}
             label={product.name}
             className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
           />

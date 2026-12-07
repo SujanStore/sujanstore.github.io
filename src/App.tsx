@@ -445,6 +445,14 @@ function StoreApp() {
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const normSearch = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[\s|/\-–—,()]+/g, ' ')
+        .trim();
+    const qNorm = normSearch(searchQuery);
+    const tokens = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+
     const list = allProducts.filter((p) => {
       if (activeSection === FilterTab.FEATURED && !p.highlight) return false;
       if (activeSection === FilterTab.NEW && !p.isNew) return false;
@@ -458,19 +466,42 @@ function StoreApp() {
       }
 
       if (!q) return true;
-      return (
-        p.name.toLowerCase().includes(q) ||
-        p.nepaliName.toLowerCase().includes(q) ||
-        p.code.toLowerCase().includes(q) ||
-        p.section.toLowerCase().includes(q) ||
-        p.group.toLowerCase().includes(q) ||
-        p.darazName.toLowerCase().includes(q)
-      );
+      const rawHay = [
+        p.darazName,
+        p.name,
+        p.nepaliName,
+        p.code,
+        p.section,
+        p.group,
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (rawHay.includes(q)) return true;
+      if (tokens.length > 0) {
+        const hayNorm = normSearch(rawHay);
+        return tokens.every((tok) => hayNorm.includes(tok));
+      }
+      return false;
     });
 
     const sorted = [...list];
     if (sortOption === SortOption.FEATURED) {
-      sorted.sort((a, b) => Number(b.highlight) - Number(a.highlight) || Number(b.isNew) - Number(a.isNew));
+      if (q) {
+        const rankMatch = (p: Product) => {
+          const codeMatch = p.code.toLowerCase() === q ? 4 : 0;
+          const darazExact = p.darazName.toLowerCase().includes(q) ? 3 : 0;
+          const nameExact = p.name.toLowerCase().includes(q) ? 2 : 0;
+          return codeMatch + darazExact + nameExact;
+        };
+        sorted.sort(
+          (a, b) =>
+            rankMatch(b) - rankMatch(a) ||
+            Number(b.highlight) - Number(a.highlight) ||
+            Number(b.isNew) - Number(a.isNew)
+        );
+      } else {
+        sorted.sort((a, b) => Number(b.highlight) - Number(a.highlight) || Number(b.isNew) - Number(a.isNew));
+      }
     } else if (sortOption === SortOption.NEW_FIRST) {
       sorted.sort((a, b) => Number(b.isNew) - Number(a.isNew) || b.code.localeCompare(a.code));
     } else if (sortOption === SortOption.PRICE_ASC) {
@@ -1104,7 +1135,7 @@ function StoreApp() {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search Jari Mala, Makhmal bag, Ghumto, नेपाली नाम, or code (e.g. SS25-239)..."
+                    placeholder="Search by Daraz name, Jari Mala, Velvet Potli, Ghumto, नेपाली नाम, or code (e.g. SS25-239)..."
                     aria-label="Search products"
                     className="h-11 w-full rounded-xl border border-[#E6DFD6] bg-white pl-10 pr-10 text-sm text-[#181314] placeholder:text-[#61585A] focus:border-[#6B182C] focus:outline-none"
                   />

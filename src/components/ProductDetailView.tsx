@@ -15,7 +15,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { formatPrice, parseProductHighlights } from '../lib/catalog';
+import { formatPrice, getPrimaryDarazTitle, parseProductHighlights } from '../lib/catalog';
 import { buildQuickProductWhatsAppUrl } from '../lib/order';
 import type { Language, Product } from '../types';
 import { ProductCard } from './ProductCard';
@@ -95,6 +95,7 @@ export function ProductDetailView({
   }, [goNext, goPrev, images.length, lightboxOpen]);
 
   const highlights = parseProductHighlights(product.darazName);
+  const primaryTitle = getPrimaryDarazTitle(product.darazName, product.name);
   const whatsAppHref = buildQuickProductWhatsAppUrl(product, Math.max(1, quantity));
 
   const handleCopyCode = () => {
@@ -128,7 +129,7 @@ export function ProductDetailView({
             {product.section}
           </button>
           <span aria-hidden="true">/</span>
-          <span className="truncate font-medium text-[#181314]">{product.name}</span>
+          <span className="truncate font-medium text-[#181314]">{primaryTitle}</span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -173,7 +174,7 @@ export function ProductDetailView({
             >
               <ProductImage
                 src={images[activeIndex] ?? ''}
-                alt={`${product.name} photo ${activeIndex + 1}`}
+                alt={`${primaryTitle} — ${product.name} (${product.code}) photo ${activeIndex + 1}`}
                 label={product.name}
                 fit="contain"
                 loading="eager"
@@ -267,11 +268,17 @@ export function ProductDetailView({
               </button>
             </div>
 
-            <h1 className="mt-3 font-display text-2xl font-semibold leading-tight text-[#181314] sm:text-3xl">
-              {product.name}
+            <h1 className="mt-3 font-display text-xl font-semibold leading-snug text-[#181314] sm:text-2xl">
+              {primaryTitle}
             </h1>
-            {product.nepaliName && (
-              <p className="mt-1 text-sm font-medium text-[#61585A]">{product.nepaliName}</p>
+            <p className="mt-1.5 text-sm font-medium text-[#8F6A24]">
+              {product.name}
+              {product.nepaliName ? ` · ${product.nepaliName}` : ''}
+            </p>
+            {product.darazName && (
+              <p className="mt-2 text-xs leading-relaxed text-[#61585A]">
+                {product.darazName}
+              </p>
             )}
 
             <div className="mt-5 flex items-baseline justify-between border-y border-[#E6DFD6] py-4">
@@ -451,7 +458,7 @@ export function ProductDetailView({
             >
               <ProductImage
                 src={images[activeIndex] ?? ''}
-                alt={`${product.name} photo ${activeIndex + 1}`}
+                alt={`${primaryTitle} — ${product.name} (${product.code}) photo ${activeIndex + 1}`}
                 label={product.name}
                 fit="contain"
                 loading="eager"

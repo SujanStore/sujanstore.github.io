@@ -108,6 +108,20 @@ export function toAbsoluteImageUrl(src: string): string {
   return `${STORE_CONFIG.SITE_BASE_URL}${trimmed.replace(/^\/+/, '')}`;
 }
 
+export function getPrimaryDarazTitle(darazName: string, fallbackName: string): string {
+  const raw = (darazName || '').trim();
+  if (!raw) return fallbackName;
+  const segs = raw
+    .split(/\s*[|/]\s*/)
+    .map((s) => s.replace(/^\d+\.\s*/, '').trim())
+    .filter(Boolean);
+  if (segs.length === 0) return fallbackName;
+  if (segs[0].length < 18 && segs[1]) {
+    return `${segs[0]} — ${segs[1]}`;
+  }
+  return segs[0];
+}
+
 export function formatPrice(price: number): string {
   if (price <= 0) return 'Price on Inquiry';
   return `NPR ${price.toLocaleString('en-US')}`;

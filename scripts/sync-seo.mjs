@@ -4,6 +4,8 @@
  *   catalog using query-parameter product URLs (`/?product=CODE`).
  * - Build 2 (2026-12-07): Switched all product URLs to clean pre-rendered `/products/<CODE>/`
  *   canonical URLs across sitemap.xml, llms.txt, llms-full.txt, JSON-LD ItemList, and <noscript>.
+ * - Build 3 (2026-12-07): Led all product titles, JSON-LD ItemList Product.name / alternateName /
+ *   keywords, <noscript> catalog links, and llms.txt / llms-full.txt entries with the Daraz Name.
  */
 import fs from 'fs';
 import path from 'path';
@@ -68,6 +70,20 @@ function toAbsoluteUrl(img) {
 // Build canonical product detail page URL under /products/<CODE>/
 function productUrl(code) {
   return `${SITE_BASE}products/${encodeURIComponent(code)}/`;
+}
+
+function getPrimaryDarazTitle(darazName, fallbackName) {
+  const raw = String(darazName ?? '').trim();
+  if (!raw) return fallbackName;
+  const segs = raw
+    .split(/\s*[|/]\s*/)
+    .map((s) => s.replace(/^\d+\.\s*/, '').trim())
+    .filter(Boolean);
+  if (segs.length === 0) return fallbackName;
+  if (segs[0].length < 18 && segs[1]) {
+    return `${segs[0]} — ${segs[1]}`;
+  }
+  return segs[0];
 }
 
 function run() {
@@ -144,8 +160,13 @@ function run() {
     llmsSummaryLines.push('', `### ${section}`);
     for (const item of items) {
       const url = productUrl(item.code);
+      const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
       const nep = item.nepali_name ? ` (${item.nepali_name})` : '';
-      llmsSummaryLines.push(`- [${item.name}${nep} — ${formatPrice(item.price)}](${url}) · SKU: ${item.code}`);
+      llmsSummaryLines.push(
+        item.daraz_name
+          ? `- [${primaryTitle} — ${item.name}${nep} (${formatPrice(item.price)})](${url}) · SKU: ${item.code}`
+          : `- [${item.name}${nep} — ${formatPrice(item.price)}](${url}) · SKU: ${item.code}`
+      );
     }
   }
 
@@ -177,9 +198,11 @@ function run() {
     llmsFullLines.push('', `### ${section}`);
     for (const item of items) {
       const url = productUrl(item.code);
+      const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
       const img = toAbsoluteUrl((item.images || [])[0]);
       llmsFullLines.push(
-        `- **${item.name}**${item.nepali_name ? ` (${item.nepali_name})` : ''}`,
+        `- **${primaryTitle}**${item.nepali_name ? ` (${item.nepali_name})` : ''}`,
+        `  - Catalog Name: ${item.name}`,
         `  - SKU: ${item.code}`,
         `  - Category: ${section} / ${item.group || 'Ceremonial'}`,
         `  - Price: ${formatPrice(item.price)}`,
@@ -188,7 +211,7 @@ function run() {
         `  - Image: ${img}`
       );
       if (item.daraz_name) {
-        llmsFullLines.push(`  - Details: ${item.daraz_name}`);
+        llmsFullLines.push(`  - Daraz Name: ${item.daraz_name}`);
       }
     }
   }
@@ -206,6 +229,14 @@ function run() {
         numberOfItems: catalog.length,
         itemListElement: catalog.map((item, idx) => {
           const itemCanonicalUrl = productUrl(item.code);
+          const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
+          const alternateNames = Array.from(
+            new Set(
+              [item.daraz_name, primaryTitle, item.name, item.nepali_name]
+                .map((s) => String(s || '').trim())
+                .filter(Boolean)
+            )
+          );
           const image = toAbsoluteUrl((item.images || [])[0]);
           return {
             '@type': 'ListItem',
@@ -213,8 +244,9 @@ function run() {
             url: itemCanonicalUrl,
             item: {
               '@type': 'Product',
-              name: item.name,
-              alternateName: item.nepali_name || undefined,
+              name: item.daraz_name ? `${primaryTitle} (${item.name})` : item.name,
+              alternateName: alternateNames.length > 0 ? alternateNames : undefined,
+              keywords: item.daraz_name || undefined,
               sku: item.code,
               category: item.section,
               description:
@@ -264,9 +296,13 @@ function run() {
     const rows = items
       .map((item) => {
         const url = productUrl(item.code);
+        const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
         const nep = item.nepali_name ? ` (${escapeHtml(item.nepali_name)})` : '';
         const desc = item.daraz_name ? ` — ${escapeHtml(item.daraz_name)}` : '';
-        return `          <li><a href="${url}">${escapeHtml(item.name)}${nep}</a> · SKU ${escapeHtml(item.code)} · ${escapeHtml(formatPrice(item.price))}${desc}</li>`;
+        const label = item.daraz_name
+          ? `${escapeHtml(primaryTitle)} — ${escapeHtml(item.name)}${nep}`
+          : `${escapeHtml(item.name)}${nep}`;
+        return `          <li><a href="${url}">${label}</a> · SKU ${escapeHtml(item.code)} · ${escapeHtml(formatPrice(item.price))}${desc}</li>`;
       })
       .join('\n');
     noscriptSections.push(`        <h3>${escapeHtml(section)}</h3>\n        <ul>\n${rows}\n        </ul>`);
