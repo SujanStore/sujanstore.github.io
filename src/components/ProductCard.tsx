@@ -35,9 +35,14 @@ export function ProductCard({
     <article className="group flex flex-col overflow-hidden rounded-xl border border-[#E6DFD6] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4C7B8] hover:shadow-md">
       {/* Uniform Neutral Image Pedestal */}
       <div className="relative aspect-square w-full overflow-hidden bg-[#F3EFE8]">
-        <button
-          type="button"
-          onClick={() => onOpenDetail(product.code)}
+        <a
+          href={`/products/${encodeURIComponent(product.code)}/`}
+          onClick={(e) => {
+            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+              e.preventDefault();
+              onOpenDetail(product.code);
+            }
+          }}
           className="block h-full w-full text-left focus-visible:outline-2 focus-visible:outline-inset"
           aria-label={`Inspect ${product.name} (${product.code})`}
         >
@@ -55,7 +60,7 @@ export function ProductCard({
               className="pointer-events-none absolute inset-0 h-full w-full opacity-0 transition-opacity duration-200 group-hover:opacity-100"
             />
           )}
-        </button>
+        </a>
 
         {/* Single quiet text label (no stacked pill spam) */}
         {quietLabel && (
@@ -87,10 +92,15 @@ export function ProductCard({
           <span className="shrink-0 tabular-nums">{product.code}</span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onOpenDetail(product.code)}
-          className="mt-1.5 text-left focus-visible:outline-2"
+        <a
+          href={`/products/${encodeURIComponent(product.code)}/`}
+          onClick={(e) => {
+            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+              e.preventDefault();
+              onOpenDetail(product.code);
+            }
+          }}
+          className="mt-1.5 block text-left focus-visible:outline-2"
         >
           <h3 className="line-clamp-1 text-[15px] font-semibold leading-snug text-[#181314] transition-colors group-hover:text-[#6B182C]">
             {isNe && product.nepaliName ? product.nepaliName : product.name}
@@ -98,7 +108,7 @@ export function ProductCard({
           <p className="mt-0.5 line-clamp-1 text-xs text-[#61585A]">
             {isNe && product.nepaliName ? product.name : product.nepaliName || product.group}
           </p>
-        </button>
+        </a>
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-4">
           <span className="text-[15px] font-semibold text-[#181314] tabular-nums">

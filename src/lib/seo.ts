@@ -10,11 +10,16 @@ const DEFAULT_DESCRIPTION =
 const DEFAULT_IMAGE = `${STORE_CONFIG.SITE_BASE_URL}preview.png`;
 
 /**
- * Reads product code from either canonical `?product=CODE` or legacy `?item=CODE`
- * (e.g., `/?item=SS25-239`) for full backward compatibility.
+ * Reads product code from `/products/CODE/`, canonical `?product=CODE`, or legacy
+ * `?item=CODE` (e.g., `/?item=SS25-239`) for full backward compatibility.
  */
 export function readProductCodeFromUrl(): string | null {
   try {
+    const pathMatch = /^\/products\/([^/]+)\/?$/i.exec(window.location.pathname);
+    if (pathMatch?.[1]) {
+      const pathCode = decodeURIComponent(pathMatch[1]).trim();
+      if (pathCode) return pathCode;
+    }
     const params = new URLSearchParams(window.location.search);
     const code = (params.get('product') || params.get('item') || '').trim();
     return code || null;
@@ -33,27 +38,23 @@ export function readSearchQueryFromUrl(): string {
 }
 
 /**
- * Normalizes the browser URL to canonical `?product=CODE` (and strips legacy `?item=`)
- * while preserving browser history when `push` is requested.
+ * Normalizes the browser URL to `/products/CODE/` (or `/` when closed) and strips
+ * legacy `?product=` / `?item=` parameters while preserving history when `push` is requested.
  */
 export function syncUrlToProduct(code: string | null, push = false): void {
   try {
     const url = new URL(window.location.href);
-    const hadLegacyItem = url.searchParams.has('item');
-    const currentProduct = url.searchParams.get('product');
+    const hadLegacyQuery = url.searchParams.has('product') || url.searchParams.has('item');
 
+    url.searchParams.delete('product');
     url.searchParams.delete('item');
-    if (code) {
-      url.searchParams.set('product', code);
-    } else {
-      url.searchParams.delete('product');
-    }
+    url.pathname = code ? `/products/${encodeURIComponent(code)}/` : '/';
 
+    const currentUrl = window.location.pathname + window.location.search + window.location.hash;
     const nextUrl = url.pathname + url.search + url.hash;
-    const sameTarget = !hadLegacyItem && currentProduct === code;
-    if (sameTarget) return;
+    if (currentUrl === nextUrl) return;
 
-    if (push && !hadLegacyItem) {
+    if (push && !hadLegacyQuery) {
       window.history.pushState({ product: code }, '', nextUrl);
     } else {
       window.history.replaceState({ product: code }, '', nextUrl);
@@ -64,7 +65,7 @@ export function syncUrlToProduct(code: string | null, push = false): void {
 }
 
 export function getCanonicalProductUrl(code: string): string {
-  return `${STORE_CONFIG.SITE_BASE_URL}?product=${encodeURIComponent(code)}`;
+  return `${STORE_CONFIG.SITE_BASE_URL}products/${encodeURIComponent(code)}/`;
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {

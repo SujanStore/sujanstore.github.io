@@ -36,6 +36,8 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/CNAME
+          test -f dist/sitemap.xml
+          test -f dist/products/SS25-061/index.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

@@ -1,3 +1,10 @@
+/**
+ * Revision History:
+ * - Build 1: Generated sitemap.xml, llms.txt, llms-full.txt, JSON-LD ItemList, and <noscript>
+ *   catalog using query-parameter product URLs (`/?product=CODE`).
+ * - Build 2 (2026-12-07): Switched all product URLs to clean pre-rendered `/products/<CODE>/`
+ *   canonical URLs across sitemap.xml, llms.txt, llms-full.txt, JSON-LD ItemList, and <noscript>.
+ */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -58,6 +65,11 @@ function toAbsoluteUrl(img) {
   return `${SITE_BASE}${img.replace(/^\/+/, '')}`;
 }
 
+// Build canonical product detail page URL under /products/<CODE>/
+function productUrl(code) {
+  return `${SITE_BASE}products/${encodeURIComponent(code)}/`;
+}
+
 function run() {
   const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
   const today = new Date().toISOString().slice(0, 10);
@@ -70,11 +82,11 @@ function run() {
     sectionsMap.get(sec).push(item);
   }
 
-  // 1. Generate clean 72-URL HTTPS sitemap.xml
+  // 1. Generate clean 72-URL HTTPS sitemap.xml using static /products/<CODE>/ URLs
   const sitemapUrls = [
     { loc: SITE_BASE, changefreq: 'weekly', priority: '1.0' },
     ...catalog.map((item) => ({
-      loc: `${SITE_BASE}?product=${encodeURIComponent(item.code)}`,
+      loc: productUrl(item.code),
       changefreq: 'weekly',
       priority: '0.8',
     })),
@@ -131,7 +143,7 @@ function run() {
   for (const [section, items] of sectionsMap.entries()) {
     llmsSummaryLines.push('', `### ${section}`);
     for (const item of items) {
-      const url = `${SITE_BASE}?product=${encodeURIComponent(item.code)}`;
+      const url = productUrl(item.code);
       const nep = item.nepali_name ? ` (${item.nepali_name})` : '';
       llmsSummaryLines.push(`- [${item.name}${nep} — ${formatPrice(item.price)}](${url}) · SKU: ${item.code}`);
     }
@@ -164,7 +176,7 @@ function run() {
   for (const [section, items] of sectionsMap.entries()) {
     llmsFullLines.push('', `### ${section}`);
     for (const item of items) {
-      const url = `${SITE_BASE}?product=${encodeURIComponent(item.code)}`;
+      const url = productUrl(item.code);
       const img = toAbsoluteUrl((item.images || [])[0]);
       llmsFullLines.push(
         `- **${item.name}**${item.nepali_name ? ` (${item.nepali_name})` : ''}`,
@@ -193,12 +205,12 @@ function run() {
         name: 'New Sujan Store Official Product Catalog',
         numberOfItems: catalog.length,
         itemListElement: catalog.map((item, idx) => {
-          const productUrl = `${SITE_BASE}?product=${encodeURIComponent(item.code)}`;
+          const itemCanonicalUrl = productUrl(item.code);
           const image = toAbsoluteUrl((item.images || [])[0]);
           return {
             '@type': 'ListItem',
             position: idx + 1,
-            url: productUrl,
+            url: itemCanonicalUrl,
             item: {
               '@type': 'Product',
               name: item.name,
@@ -209,14 +221,14 @@ function run() {
                 item.daraz_name ||
                 `${item.name} (${item.nepali_name || ''}) — authentic Nepali ${item.section} available at New Sujan Store, Kathmandu.`,
               image,
-              url: productUrl,
+              url: itemCanonicalUrl,
               brand: {
                 '@type': 'Brand',
                 name: 'New Sujan Store',
               },
               offers: {
                 '@type': 'Offer',
-                url: productUrl,
+                url: itemCanonicalUrl,
                 priceCurrency: 'NPR',
                 price: item.price > 0 ? String(item.price) : undefined,
                 availability: 'https://schema.org/InStock',
@@ -251,7 +263,7 @@ function run() {
   for (const [section, items] of sectionsMap.entries()) {
     const rows = items
       .map((item) => {
-        const url = `${SITE_BASE}?product=${encodeURIComponent(item.code)}`;
+        const url = productUrl(item.code);
         const nep = item.nepali_name ? ` (${escapeHtml(item.nepali_name)})` : '';
         const desc = item.daraz_name ? ` — ${escapeHtml(item.daraz_name)}` : '';
         return `          <li><a href="${url}">${escapeHtml(item.name)}${nep}</a> · SKU ${escapeHtml(item.code)} · ${escapeHtml(formatPrice(item.price))}${desc}</li>`;

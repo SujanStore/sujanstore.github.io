@@ -32,7 +32,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 600
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-061
+  - URL: https://sujanstore.com.np/products/SS25-061/
   - Image: https://sujanstore.com.np/images/SS25-061_1.jpg
   - Details: Premium Handcrafted Annaprasan Jari Mala for Baby Ceremony / Traditional Garland for First Rice Feeding Ritual, Religious Puja & Cultural Celebrations
 - **Mala 3** (माला ३)
@@ -40,7 +40,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 900
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-065
+  - URL: https://sujanstore.com.np/products/SS25-065/
   - Image: https://sujanstore.com.np/images/SS25-065_1.jpg
   - Details: Premium Traditional Wedding Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 5** (माला ५)
@@ -48,7 +48,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 1,500
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-069
+  - URL: https://sujanstore.com.np/products/SS25-069/
   - Image: https://sujanstore.com.np/images/SS25-069_1.jpg
   - Details: Premium Traditional Wedding Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 6** (माला ६)
@@ -56,7 +56,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 850
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-071
+  - URL: https://sujanstore.com.np/products/SS25-071/
   - Image: https://sujanstore.com.np/images/SS25-071_1.jpg
   - Details: Premium Traditional Wedding Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 7** (माला ७)
@@ -64,7 +64,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 500
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-073
+  - URL: https://sujanstore.com.np/products/SS25-073/
   - Image: https://sujanstore.com.np/images/SS25-073_1.jpg
   - Details: Premium Traditional Wedding Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 8** (माला ८)
@@ -72,7 +72,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 350
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-075
+  - URL: https://sujanstore.com.np/products/SS25-075/
   - Image: https://sujanstore.com.np/images/SS25-075_1.jpg
   - Details: Premium Traditional Wedding Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 9** (माला ९)
@@ -80,7 +80,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 400
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-077
+  - URL: https://sujanstore.com.np/products/SS25-077/
   - Image: https://sujanstore.com.np/images/SS25-077_1.jpg
   - Details: Premium Traditional Wedding Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 10** (माला १०)
@@ -88,7 +88,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 1,800
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-143
+  - URL: https://sujanstore.com.np/products/SS25-143/
   - Image: https://sujanstore.com.np/images/SS25-143_1.jpg
   - Details: Premium Traditional Wedding Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 11** (माला ११)
@@ -96,7 +96,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 2,500
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-145
+  - URL: https://sujanstore.com.np/products/SS25-145/
   - Image: https://sujanstore.com.np/images/SS25-145_1.jpg
   - Details: Premium Traditional Wedding Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 12** (माला १२)
@@ -104,7 +104,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 2,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-147
+  - URL: https://sujanstore.com.np/products/SS25-147/
   - Image: https://sujanstore.com.np/images/SS25-147_1.jpg
   - Details: Premium Traditional Wedding Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 13** (माला १३)
@@ -112,7 +112,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-149
+  - URL: https://sujanstore.com.np/products/SS25-149/
   - Image: https://sujanstore.com.np/images/SS25-149_1.jpg
   - Details: Premium Traditional Wedding Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 14** (माला १४)
@@ -120,7 +120,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 2,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-151
+  - URL: https://sujanstore.com.np/products/SS25-151/
   - Image: https://sujanstore.com.np/images/SS25-151_1.jpg
   - Details: Premium Traditional Wedding Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 15** (माला १५)
@@ -128,7 +128,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 2,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-153
+  - URL: https://sujanstore.com.np/products/SS25-153/
   - Image: https://sujanstore.com.np/images/SS25-153_1.jpg
   - Details: Jari Mala / Premium Traditional Wedding / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 16** (माला १६)
@@ -136,7 +136,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 800
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-155
+  - URL: https://sujanstore.com.np/products/SS25-155/
   - Image: https://sujanstore.com.np/images/SS25-155_1.jpg
   - Details: Jari Mala / Premium Traditional Wedding / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Mala 17** (माला १७)
@@ -144,7 +144,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 2,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-227
+  - URL: https://sujanstore.com.np/products/SS25-227/
   - Image: https://sujanstore.com.np/images/SS25-227_1.jpg
   - Details: Premium Traditional Wedding Dubo Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Annaprasan Jari Malla** (अन्नप्राशन जरी माला)
@@ -152,7 +152,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 1,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-259
+  - URL: https://sujanstore.com.np/products/SS25-259/
   - Image: https://sujanstore.com.np/images/SS25-259_1.jpg
   - Details: Pasni (Annaprashan), Parties, and Traditional Ceremonies/ Traditional Garland for Child / Elegant Handwoven Mala / Premium Handcrafted Annaprasan Jari Mala for Baby Ceremony / Traditional Garland for First Rice Feeding Ritual, Religious Puja & Cultural C
 - **Annaprasan Jari Malla** (अन्नप्राशन जरी माला)
@@ -160,7 +160,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 1,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-261
+  - URL: https://sujanstore.com.np/products/SS25-261/
   - Image: https://sujanstore.com.np/images/SS25-261_1.jpg
   - Details: Pasni (Annaprashan), Cultural Naming Ceremonies, Traditional Baby Welcoming Events, and Religious Festivities / Handcrafted Annaprasan Jari Mala for Baby Ceremony / Traditional Garland for First Rice Feeding Ritual, Religious Puja & Cultural Celeb
 - **Jari Malla with stone** (पत्थर जडित जरी माला)
@@ -168,7 +168,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Mala & Garlands / Mala
   - Price: NPR 1,500
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-263
+  - URL: https://sujanstore.com.np/products/SS25-263/
   - Image: https://sujanstore.com.np/images/SS25-263_1.jpg
   - Details: Premium Traditional Wedding Handcrafted Jari Mala / Weddings, Festive Celebrations, Parties, and Traditional Ceremonies / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 
@@ -178,7 +178,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-025
+  - URL: https://sujanstore.com.np/products/SS25-025/
   - Image: https://sujanstore.com.np/images/SS25-025_1.jpg
   - Details: Luxury Golden Silk Handbag for Women – Premium Embellished Potli | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Royal Bead & Pearl Work Bag / Potli
 - **Bag 2** (ब्याग २)
@@ -186,7 +186,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-027
+  - URL: https://sujanstore.com.np/products/SS25-027/
   - Image: https://sujanstore.com.np/images/SS25-027_1.jpg
   - Details: Luxury Makhmali Handbag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Red Pearl & Golden Bead Embellished Potli / Handbag
 - **Bag 3** (ब्याग ३)
@@ -194,7 +194,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-029
+  - URL: https://sujanstore.com.np/products/SS25-029/
   - Image: https://sujanstore.com.np/images/SS25-029_1.jpg
   - Details: Luxury Makhmali Handbag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Red Beaded & Pearl Embroidered Potli
 - **Bag 4** (ब्याग ४)
@@ -202,7 +202,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-031
+  - URL: https://sujanstore.com.np/products/SS25-031/
   - Image: https://sujanstore.com.np/images/SS25-031_1.jpg
   - Details: Luxury Makhmali Handbag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Red Pearl & Stone Embroidered Tassel Potli
 - **Bag 5** (ब्याग ५)
@@ -210,7 +210,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-033
+  - URL: https://sujanstore.com.np/products/SS25-033/
   - Image: https://sujanstore.com.np/images/SS25-033_1.jpg
   - Details: Luxury Makhmali Handbag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Red Pearl & Stone Embroidered Potli Bag
 - **Bag 6** (ब्याग ६)
@@ -218,7 +218,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-035
+  - URL: https://sujanstore.com.np/products/SS25-035/
   - Image: https://sujanstore.com.np/images/SS25-035_1.jpg
   - Details: Luxury Makhmali Handbag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Red Pearl & Stone Embroidered Potli Bag / Handbag
 - **Bag 7** (ब्याग ७)
@@ -226,7 +226,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-037
+  - URL: https://sujanstore.com.np/products/SS25-037/
   - Image: https://sujanstore.com.np/images/SS25-037_1.jpg
   - Details: Luxury Red Velvet Handbag for Women – Embellished Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Red Jewel Potli
 - **Bag 8** (ब्याग ८)
@@ -234,7 +234,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-039
+  - URL: https://sujanstore.com.np/products/SS25-039/
   - Image: https://sujanstore.com.np/images/SS25-039_1.jpg
   - Details: Luxury Makhmali Handbag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Red Stone & Pearl Work Potli Bag / Ethnic Heritage Collection
 - **Bag 9** (ब्याग ९)
@@ -242,7 +242,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-041
+  - URL: https://sujanstore.com.np/products/SS25-041/
   - Image: https://sujanstore.com.np/images/SS25-041_1.jpg
   - Details: Luxury Makhmali Handbag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Red Pearl & Stone Embroidered Potli / Bag
 - **Bag 10** (ब्याग १०)
@@ -250,7 +250,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-043
+  - URL: https://sujanstore.com.np/products/SS25-043/
   - Image: https://sujanstore.com.np/images/SS25-043_1.jpg
   - Details: Luxury Potli Bag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Beaded Pearl & Gold Embossed Potli
 - **Bag 11** (ब्याग ११)
@@ -258,7 +258,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-045
+  - URL: https://sujanstore.com.np/products/SS25-045/
   - Image: https://sujanstore.com.np/images/SS25-045_1.jpg
   - Details: Luxury Makhmali Handbag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Emerald Green Beaded Potli with Pearl Tassels / Potli
 - **Bag 12** (ब्याग १२)
@@ -266,7 +266,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-047
+  - URL: https://sujanstore.com.np/products/SS25-047/
   - Image: https://sujanstore.com.np/images/SS25-047_1.jpg
   - Details: Luxury Yellow Silk Handbag for Women – Premium Embroidered Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Golden Bead & Pearl Embellished Potli
 - **Bag 13** (ब्याग १३)
@@ -274,7 +274,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 500
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-101
+  - URL: https://sujanstore.com.np/products/SS25-101/
   - Image: https://sujanstore.com.np/images/SS25-101_1.jpg
   - Details: Luxury Makhmali Handbag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Maroon Mirror Embroidered Potli Bag / Potli
 - **Bag 14** (ब्याग १४)
@@ -282,7 +282,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 500
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-103
+  - URL: https://sujanstore.com.np/products/SS25-103/
   - Image: https://sujanstore.com.np/images/SS25-103_1.jpg
   - Details: Luxury Velvet Potli Bag for Women – Premium Red Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag with Mirror & Beads | Traditional Potli Bag
 - **Bag 17** (ब्याग १७)
@@ -290,7 +290,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 750
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-173
+  - URL: https://sujanstore.com.np/products/SS25-173/
   - Image: https://sujanstore.com.np/images/SS25-173_1.jpg
   - Details: Luxury Makhmali Handbag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Ethnic Grace Velvet Collection | White / Potli
 - **Bag 18** (ब्याग १८)
@@ -298,7 +298,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 750
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-175
+  - URL: https://sujanstore.com.np/products/SS25-175/
   - Image: https://sujanstore.com.np/images/SS25-175_1.jpg
   - Details: Luxury Makhmali Handbag – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Elegant Empress Velvet Handbag / Potli
 - **Bag 19** (ब्याग १९)
@@ -306,7 +306,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 750
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-177
+  - URL: https://sujanstore.com.np/products/SS25-177/
   - Image: https://sujanstore.com.np/images/SS25-177_1.jpg
   - Details: Luxury Makhmali Handbag – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Gift of Grace Handbag / Potli
 - **Bag 20** (ब्याग २०)
@@ -314,7 +314,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 750
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-179
+  - URL: https://sujanstore.com.np/products/SS25-179/
   - Image: https://sujanstore.com.np/images/SS25-179_1.jpg
   - Details: Luxury Makhmali Handbag for Women – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Velvet Love Bag / Potli
 - **Bag 21** (ब्याग २१)
@@ -322,7 +322,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 750
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-229
+  - URL: https://sujanstore.com.np/products/SS25-229/
   - Image: https://sujanstore.com.np/images/SS25-229_1.jpg
   - Details: Luxury Makhmali Handbag – Premium Velvet Clutch | Party, Wedding & Festive Collection | Handcrafted Ethnic Bag | Gift of Grace Handbag / Potli
 - **Bag 22** (ब्याग २२)
@@ -330,7 +330,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 750
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-231
+  - URL: https://sujanstore.com.np/products/SS25-231/
   - Image: https://sujanstore.com.np/images/SS25-231_1.jpg
   - Details: Velvet Royale Handbag – Luxury Makhmali Clutch | Bridal, Party & Occasion Wear | Elegant Handcrafted Bag / Potli
 - **Bag 23** (ब्याग २३)
@@ -338,7 +338,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 750
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-233
+  - URL: https://sujanstore.com.np/products/SS25-233/
   - Image: https://sujanstore.com.np/images/SS25-233_1.jpg
   - Details: Opulent Velvet Handbag – Luxury Makhmali Clutch | Ethnic Festive Collection | Handcrafted Elegance | Festive, Party & Bridal Wear / Potli
 - **Bag 24** (ब्याग २४)
@@ -346,7 +346,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 750
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-235
+  - URL: https://sujanstore.com.np/products/SS25-235/
   - Image: https://sujanstore.com.np/images/SS25-235_1.jpg
   - Details: Heritage Velvet Clutch – Premium Makhmali Handbag | Ethnic Wedding Collection | Classic Designer Bag | Pink | Handcrafted Ethnic Style / Potli
 - **Bag 25** (ब्याग २५)
@@ -354,7 +354,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 750
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-237
+  - URL: https://sujanstore.com.np/products/SS25-237/
   - Image: https://sujanstore.com.np/images/SS25-237_1.jpg
   - Details: Makhmali Handbag - Premium Velvet Potli Clutch | Wedding & Festive Special | Ethnic Designer Bag | Wedding, Party & Special Occasion Bag / Potli
 - **Bag 26** (ब्याग २६)
@@ -362,7 +362,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 2,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-253
+  - URL: https://sujanstore.com.np/products/SS25-253/
   - Image: https://sujanstore.com.np/images/SS25-253_1.jpg
   - Details: Red Embroidered Potli Bag with Golden Beads & Pearl Work | Bridal Party Potli Bag – Red Embroidered Handbag with Gold Beads | 2. Premium Red Beaded Potli Handbag with Golden Embroidery & Pearl Fringe |
 - **Makhmal Bag 27** (मखमली ब्याग २७)
@@ -370,7 +370,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 2,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-265
+  - URL: https://sujanstore.com.np/products/SS25-265/
   - Image: https://sujanstore.com.np/images/SS25-265_1.jpg
   - Details: Luxury Golden Pearl Embellished Potli Bag for Women | Elegant Embroidered Wedding Handbag / Designer Golden Ethnic Potli Bag | Pearl & Bead Work Traditional Wedding Party Handbag / Designer Ethnic Handbag
 - **Makhmal Bag 28** (मखमली ब्याग २८)
@@ -378,7 +378,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 2,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-267
+  - URL: https://sujanstore.com.np/products/SS25-267/
   - Image: https://sujanstore.com.np/images/SS25-267_1.jpg
   - Details: Luxury Red Pearl Embellished Potli Bag for Women | Floral Embroidered Ethnic Wedding & Party Wear Handbag / Perfect for Weddings & Festive Occasions / Premium Pearl & Bead Embellishments
 - **Makhmali Bag 29** (मखमली ब्याग २९)
@@ -386,7 +386,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bags & Makhmal Clutches / Bag
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-271
+  - URL: https://sujanstore.com.np/products/SS25-271/
   - Image: https://sujanstore.com.np/images/SS25-271_1.jpg
   - Details: Luxury Velvet Handbag for Women – Premium Embellished Potli | Wedding & Festive Collection | Handcrafted Ethnic Bag | Red Pearl, Bead & Golden Tassel Work Potli
 
@@ -396,7 +396,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Nariwol & Bridal Sets / Ghumto
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-013
+  - URL: https://sujanstore.com.np/products/SS25-013/
   - Image: https://sujanstore.com.np/images/SS25-013_1.jpg
   - Details: Elegant Red Bridal Ghumto for Wedding / Traditional Bride Veil Dupatta for Marriage Ceremony, Engagement, Reception & Cultural Celebrations
 - **Ghumto 2** (घुम्टो २)
@@ -404,7 +404,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Nariwol & Bridal Sets / Ghumto
   - Price: NPR 1,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-016
+  - URL: https://sujanstore.com.np/products/SS25-016/
   - Image: https://sujanstore.com.np/images/SS25-016_1.jpg
   - Details: Elegant Red Bridal Ghumto for Wedding / Traditional Bride Veil Dupatta for Marriage Ceremony, Engagement, Reception & Cultural Celebrations
 - **Nariwol Set 1** (नरिवल सेट १)
@@ -412,7 +412,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Nariwol & Bridal Sets / Nariwol set
   - Price: NPR 2,500
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-139
+  - URL: https://sujanstore.com.np/products/SS25-139/
   - Image: https://sujanstore.com.np/images/SS25-139_1.jpg
   - Details: Nariwal Supari Set for Wedding & Engagement / Decorative Coconut & Betel Nut Set for Marriage Ceremony, Sagun, Puja & Traditional Rituals
 - **Nariwol Set 2** (नरिवल सेट २)
@@ -420,7 +420,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Nariwol & Bridal Sets / Nariwol set
   - Price: NPR 2,500
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-141
+  - URL: https://sujanstore.com.np/products/SS25-141/
   - Image: https://sujanstore.com.np/images/SS25-141_1.jpg
   - Details: Nariwal Supari Set for Wedding & Engagement / Decorative Coconut & Betel Nut Set for Marriage Ceremony, Sagun, Puja & Traditional Rituals / Decorative Misri
 - **Nariwol Set 4** (नरिवल सेट ४)
@@ -428,7 +428,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Nariwol & Bridal Sets / Nariwol set
   - Price: NPR 1,500
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-159
+  - URL: https://sujanstore.com.np/products/SS25-159/
   - Image: https://sujanstore.com.np/images/SS25-159_1.jpg
   - Details: Nariwal Supari Set for Wedding & Engagement / Decorative Coconut & Betel Nut Set for Marriage Ceremony, Sagun, Puja & Traditional Rituals / Decorative Misri / Velvet Padded Kalash
 - **Nariwol Set 5** (नरिवल सेट ५)
@@ -436,7 +436,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Nariwol & Bridal Sets / Nariwol set
   - Price: NPR 1,600
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-255
+  - URL: https://sujanstore.com.np/products/SS25-255/
   - Image: https://sujanstore.com.np/images/SS25-255_1.jpg
   - Details: Premium Nepali Wedding Shubh Vivah Tray & Drape-Style Decorated Coconut (Nariwal) Set - Red Velvet Sagun Platter with Supari & Sindoor Holders for Engagement & Marriage / Nepali Marriage Sagun Platter / Swayambar Thali
 - **Nariwol Set 6** (नरिवल सेट ६)
@@ -444,7 +444,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Nariwol & Bridal Sets / Nariwol set
   - Price: NPR 2,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-257
+  - URL: https://sujanstore.com.np/products/SS25-257/
   - Image: https://sujanstore.com.np/images/SS25-257_1.jpg
   - Details: Premium Traditional Nepali "Shubh Vivah" Wedding Sagun Tray & Pointed-Drape Nariwal Set - Red Velvet & Gold Handmade Puja Platter/Thali for Marriage, Swayambar & Engagement ceremonies. (शुभ विवाह सगुन थाल सेट) /Exclusive Pointed-Drape Coconuts (Nariwal)
 - **Ganesh Ghumto** (गणेश घुम्टो)
@@ -452,7 +452,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Nariwol & Bridal Sets / Ghumto
   - Price: NPR 1,500
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-269
+  - URL: https://sujanstore.com.np/products/SS25-269/
   - Image: https://sujanstore.com.np/images/SS25-269_1.jpg
   - Details: Exclusive Ganesh Embroidered Bridal Ghumto for Wedding / Red Traditional Bride Veil Dupatta for Marriage Ceremony, Engagement, Reception & Cultural Celebrations
 
@@ -462,7 +462,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Traditional Dhago / Dhago
   - Price: NPR 225
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-009
+  - URL: https://sujanstore.com.np/products/SS25-009/
   - Image: https://sujanstore.com.np/images/SS25-009_1.jpg
   - Details: Lachha Dori | Dhago | Traditional Red & Gold Decorative Sachika | Handmade Multi-color Sequin & Bead Work | Sacred Hindu Worship Thread | Festive Wrist Bracelet for Women & Girls | Religious Accessory for Pooja & Rituals
 - **Simple Dhago 11** (साधारण धागो ११)
@@ -470,7 +470,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Traditional Dhago / Dhago
   - Price: NPR 350
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-239
+  - URL: https://sujanstore.com.np/products/SS25-239/
   - Image: https://sujanstore.com.np/images/SS25-239_1.jpg
   - Details: Lachha Dori | Dhago | Soft Cotton Lachha Dori Rope | Premium Twisted Cotton Dori | Traditional Sachika | Handmade Cotton | Shrawan Holy Green Thread | Decorative Cotton Cord
 - **Simple Dhago 12** (साधारण धागो १२)
@@ -478,7 +478,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Traditional Dhago / Dhago
   - Price: NPR 330
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-241
+  - URL: https://sujanstore.com.np/products/SS25-241/
   - Image: https://sujanstore.com.np/images/SS25-241_1.jpg
   - Details: Premium Quality Decorative Lachha Dori | Perfect for fashion and craft | Premium Quality Multipurpose Lachha Dori | Shrawan Lachha Dori for Girls | Traditional Festival Wrist Thread
 - **Simple Dhago 13** (साधारण धागो १३)
@@ -486,7 +486,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Traditional Dhago / Dhago
   - Price: NPR 450
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-243
+  - URL: https://sujanstore.com.np/products/SS25-243/
   - Image: https://sujanstore.com.np/images/SS25-243_1.jpg
   - Details: Traditional Festival Lachha Dori for Women & Girls | Shrawan Special Multicolor | Handmade Shrawan Lachha Dori | Lucky Festival Thread for Girls | Traditional Festival Wrist Thread | Fashionable Lachha Dori Wrist Band for Shrawan Festival & Daily Wear
 - **Simple Dhago 14** (साधारण धागो १४)
@@ -494,7 +494,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Traditional Dhago / Dhago
   - Price: NPR 225
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-245
+  - URL: https://sujanstore.com.np/products/SS25-245/
   - Image: https://sujanstore.com.np/images/SS25-245_1.jpg
   - Details: Lachha Dori | Dhago | Premium Shrawan Green Wrist Thread | Traditional Sachika | Handmade Cotton | Religious Wrist Thread | Sacred Hindu Worship Thread | Shrawan Holy Green Thread
 - **Simple Dhago 15** (साधारण धागो १५)
@@ -502,7 +502,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Traditional Dhago / Dhago
   - Price: NPR 225
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-247
+  - URL: https://sujanstore.com.np/products/SS25-247/
   - Image: https://sujanstore.com.np/images/SS25-247_1.jpg
   - Details: Lachha Dori | Dhago | Traditional Green Lachha Dori for Shrawan | Sacred Hindu Worship Thread | Shrawan Special Green Lachha Dori (Sachika) | Sacred Hindu Religious Thread | Cotton Wrist Bracelet for Women and Girls
 
@@ -512,7 +512,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Bangles & Traditional Jewelry / Natthi
   - Price: NPR 300
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-251
+  - URL: https://sujanstore.com.np/products/SS25-251/
   - Image: https://sujanstore.com.np/images/SS25-251_1.jpg
   - Details: Traditional Nepali Short Naththi (नथ्थी) with Multicolor Beaded Decorative Hair Accessory | Colorful Beads | Traditional Religious & Festival Naththi | Red, Green & golden beads for Puja, Ceremony & Cultural Events | Hair Accessories
 
@@ -522,7 +522,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Essentials / Sindur Chopne
   - Price: NPR 150
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-049
+  - URL: https://sujanstore.com.np/products/SS25-049/
   - Image: https://sujanstore.com.np/images/SS25-049_1.jpg
   - Details: Sindoor Chopne (सिन्दूर चोप्ने) / Traditional Nepali Marriage / Nepali Makhamali / Handcraft / Head Cover
 - **Sindur Chopne 2** (सिन्दूर चोप्ने २)
@@ -530,7 +530,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Essentials / Sindur Chopne
   - Price: NPR 150
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-051
+  - URL: https://sujanstore.com.np/products/SS25-051/
   - Image: https://sujanstore.com.np/images/SS25-051_1.jpg
   - Details: Sindoor Chopne (सिन्दूर चोप्ने) / Traditional Nepali Marriage / Nepali Makhamali / Handcraft / Head Cover
 - **Sindur Chopne 3** (सिन्दूर चोप्ने ३)
@@ -538,7 +538,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Essentials / Sindur Chopne
   - Price: NPR 150
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-053
+  - URL: https://sujanstore.com.np/products/SS25-053/
   - Image: https://sujanstore.com.np/images/SS25-053_1.jpg
   - Details: Sindoor Chopne (सिन्दूर चोप्ने) / Traditional Nepali Marriage / Nepali Makhamali / Handcraft / Head Cover
 - **Ala 1** (आला १)
@@ -546,7 +546,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Essentials / Ala
   - Price: NPR 200
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-181
+  - URL: https://sujanstore.com.np/products/SS25-181/
   - Image: https://sujanstore.com.np/images/SS25-181_1.jpg
   - Details: Taral Alta – Traditional Newari Cultural Red Liquid Alta for Hands & Feet | Bhaitika | Wedding | Festivals | Festival & Wedding Essential Alta – Red Liquid | Hand & Foot Red Color
 - **Saptarangi Tika 1** (सप्तरङ्गी टीका १)
@@ -554,7 +554,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Essentials / Saptarangi Tika
   - Price: NPR 280
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-183
+  - URL: https://sujanstore.com.np/products/SS25-183/
   - Image: https://sujanstore.com.np/images/SS25-183_1.jpg
   - Details: Saptarangi Bhaitika Set | 11 Rangi Tika Set for Bhaitika – Complete Bhai Tika Puja Set with Akshyata, Diyo & Garland | Traditional Tihar Special | Celebrate Bhai Tika with Love | Tihar
 - **Sindur Chopne 6** (सिन्दूर चोप्ने ६)
@@ -562,21 +562,21 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Ceremonial Essentials / Sindur Chopne
   - Price: NPR 150
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-279
+  - URL: https://sujanstore.com.np/products/SS25-279/
   - Image: https://sujanstore.com.np/images/SS25-279_1.jpg
 - **Sindur Chopne 7** (सिन्दूर चोप्ने ७)
   - SKU: SS25-281
   - Category: Ceremonial Essentials / Sindur Chopne
   - Price: NPR 150
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-281
+  - URL: https://sujanstore.com.np/products/SS25-281/
   - Image: https://sujanstore.com.np/images/SS25-281_1.jpg
 - **Sindur Chopne 8** (सिन्दूर चोप्ने ८)
   - SKU: SS25-283
   - Category: Ceremonial Essentials / Sindur Chopne
   - Price: NPR 150
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-283
+  - URL: https://sujanstore.com.np/products/SS25-283/
   - Image: https://sujanstore.com.np/images/SS25-283_1.jpg
 
 ### Footwear
@@ -585,7 +585,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Footwear / Shoes
   - Price: NPR 1,700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-273
+  - URL: https://sujanstore.com.np/products/SS25-273/
   - Image: https://sujanstore.com.np/images/SS25-273_1.jpg
   - Details: New Sujan Elegant Red Bridal Shoes for Wedding / Traditional Nepali Footwear for Marriage Ceremony & Engagement | Floral Embellished Velvet Jutti with High Heel
 - **Makhmal Shoes with Medium Heel** (मखमली मध्यम हिल जुत्ता)
@@ -593,7 +593,7 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Footwear / Shoes
   - Price: NPR 1,000
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-275
+  - URL: https://sujanstore.com.np/products/SS25-275/
   - Image: https://sujanstore.com.np/images/SS25-275_1.jpg
   - Details: Premium Red Velvet Shoes for Wedding / Bride Ethnic Footwear with Golden Starburst Embroidery for Puja, Festival & Cultural Celebrations | Elegant Medium Heel Jutti
 - **Makhmal Shoes with low Heel** (मखमली कम हिल जुत्ता)
@@ -601,6 +601,6 @@ Add items to your shopping bag on https://sujanstore.com.np/, enter your deliver
   - Category: Footwear / Shoes
   - Price: NPR 700
   - Availability: In Stock
-  - URL: https://sujanstore.com.np/?product=SS25-277
+  - URL: https://sujanstore.com.np/products/SS25-277/
   - Image: https://sujanstore.com.np/images/SS25-277_1.jpg
   - Details: Classy Red Velvet Slip-on Shoes for Women / Traditional Ethnic Footwear with Golden Paisley Embroidery for Puja, Wedding & Festivals | Comfortable Low Heel Jutti
