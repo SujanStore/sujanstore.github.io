@@ -313,7 +313,7 @@ export function AdminDashboard({
   };
 
   return (
-    <div className="admin-dashboard-root mx-auto max-w-[1360px] px-4 pb-24 pt-8 sm:px-6">
+    <div className="admin-dashboard-root mx-auto max-w-[1440px] px-4 pb-24 pt-8 sm:px-6">
       {/* Admin Verification Header */}
       <div className="admin-no-print flex flex-col justify-between gap-4 rounded-2xl border border-[#C9A24D]/40 bg-[#4B0E1E] p-6 text-white sm:flex-row sm:items-center">
         <div className="flex items-center gap-3.5">

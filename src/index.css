@@ -64,6 +64,10 @@
     margin: 0 !important;
   }
 
+  body.admin-printing .admin-print-col {
+    position: static !important;
+  }
+
   body.admin-printing #admin-print-area {
     border: none !important;
     border-radius: 0 !important;

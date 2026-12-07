@@ -546,9 +546,9 @@ export function AdminSalesTab() {
       </div>
 
       {/* Main Split Grid */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,480px)_1fr] items-start">
-        {/* Left Column: Entry Form & History */}
-        <div className="admin-no-print space-y-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] xl:grid-cols-[minmax(0,640px)_minmax(0,1fr)] items-start">
+        {/* Left Column: Entry Form */}
+        <div className="admin-no-print min-w-0 space-y-5">
           <div className="rounded-2xl border border-[#E6DFD6] bg-white p-4 sm:p-5 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFEAE2] pb-3">
               <h3 className="text-sm font-bold text-[#181314]">
@@ -575,7 +575,7 @@ export function AdminSalesTab() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               <div>
                 <label className="block text-[11px] font-semibold text-[#61585A]">
                   Bill / Invoice No
@@ -619,12 +619,16 @@ export function AdminSalesTab() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#61585A]">
-                  Settle Date (Blank = Receivable)
+                <label
+                  className="block text-[11px] font-semibold text-[#61585A]"
+                  title="Leave blank if Receivable"
+                >
+                  Settle Date
                 </label>
                 <input
                   type="date"
                   value={settleDate}
+                  title="Blank = Receivable"
                   onChange={(e) => setSettleDate(e.target.value)}
                   className="mt-1 h-9 w-full rounded-lg border border-[#E6DFD6] bg-[#FAF8F5] px-2.5 text-base sm:text-xs"
                 />
@@ -780,27 +784,32 @@ export function AdminSalesTab() {
 
             {/* Product Picker */}
             <div className="space-y-2 rounded-xl border border-[#E6DFD6] bg-[#FAF8F5] p-3">
-              <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-[170px_minmax(0,1fr)]">
                 <input
                   type="text"
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
                   placeholder="Filter products..."
-                  className="h-9 flex-1 rounded-lg border border-[#E6DFD6] bg-white px-2.5 text-base sm:text-xs"
+                  className="h-9 min-w-0 w-full rounded-lg border border-[#E6DFD6] bg-white px-2.5 text-base sm:text-xs"
                 />
                 <select
                   value={selectedCode}
                   onChange={(e) => setSelectedCode(e.target.value)}
-                  className="h-9 flex-[2] rounded-lg border border-[#E6DFD6] bg-white px-2.5 text-base sm:text-xs"
+                  className="h-9 min-w-0 w-full max-w-full truncate rounded-lg border border-[#E6DFD6] bg-white px-2.5 text-base sm:text-xs"
                 >
                   <option value="">
                     -- Select Product ({filteredPickerProducts.length}) --
                   </option>
-                  {filteredPickerProducts.map((p) => (
-                    <option key={`${p.row}-${p.code}`} value={p.code}>
-                      {p.code} — {p.name || p.group} (Rs. {p.daraz_sp || p.price || 0})
-                    </option>
-                  ))}
+                  {filteredPickerProducts.map((p) => {
+                    const rawLbl = p.name || p.group;
+                    const shortLbl =
+                      rawLbl.length > 52 ? `${rawLbl.slice(0, 52)}…` : rawLbl;
+                    return (
+                      <option key={`${p.row}-${p.code}`} value={p.code}>
+                        {p.code} — {shortLbl} (Rs. {p.daraz_sp || p.price || 0})
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -823,7 +832,7 @@ export function AdminSalesTab() {
               </div>
             </div>
 
-            {/* Line Items Editor (Responsive stacked cards on mobile, table on desktop) */}
+            {/* Line Items Editor (Single row on desktop, stacked card on mobile) */}
             <div className="space-y-2">
               {lineItems.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[#E6DFD6] py-6 text-center text-xs text-[#61585A]">
@@ -833,25 +842,22 @@ export function AdminSalesTab() {
                 lineItems.map((it, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-[#E6DFD6] bg-[#FAF8F5] p-2.5 space-y-2"
+                    className="grid grid-cols-3 gap-2 rounded-xl border border-[#E6DFD6] bg-[#FAF8F5] p-2.5 md:grid-cols-[92px_minmax(0,1fr)_64px_92px_96px_36px] md:items-end"
                   >
-                    <div className="grid grid-cols-[1fr_auto] gap-2 items-center">
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[100px_1fr]">
-                        <input
-                          type="text"
-                          value={it.code}
-                          onChange={(e) => updateLine(idx, 'code', e.target.value)}
-                          placeholder="Code"
-                          className="h-8 rounded-lg border border-[#E6DFD6] bg-white px-2 text-base sm:text-xs font-semibold"
-                        />
-                        <input
-                          type="text"
-                          value={it.name}
-                          onChange={(e) => updateLine(idx, 'name', e.target.value)}
-                          placeholder="Item Name (on Bill)"
-                          className="h-8 rounded-lg border border-[#E6DFD6] bg-white px-2 text-base sm:text-xs"
-                        />
-                      </div>
+                    <div className="col-span-2 md:col-span-1">
+                      <label className="block text-[10px] font-semibold text-[#61585A]">
+                        Code
+                      </label>
+                      <input
+                        type="text"
+                        value={it.code}
+                        onChange={(e) => updateLine(idx, 'code', e.target.value)}
+                        placeholder="Code"
+                        className="mt-0.5 h-8 w-full rounded-lg border border-[#E6DFD6] bg-white px-2 text-base md:text-xs font-semibold"
+                      />
+                    </div>
+
+                    <div className="flex items-end justify-end md:order-last">
                       <button
                         type="button"
                         onClick={() => removeLine(idx)}
@@ -861,41 +867,55 @@ export function AdminSalesTab() {
                         <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      <div>
-                        <label className="block text-[10px] font-semibold text-[#61585A]">
-                          Qty
-                        </label>
-                        <input
-                          type="number"
-                          min={1}
-                          value={it.qty}
-                          onChange={(e) => updateLine(idx, 'qty', e.target.value)}
-                          className="mt-0.5 h-8 w-full rounded-lg border border-[#E6DFD6] bg-white px-2 text-base sm:text-xs tabular-nums"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] font-semibold text-[#61585A]">
-                          Unit Rs
-                        </label>
-                        <input
-                          type="number"
-                          value={it.unitPrice}
-                          onChange={(e) => updateLine(idx, 'unitPrice', e.target.value)}
-                          className="mt-0.5 h-8 w-full rounded-lg border border-[#E6DFD6] bg-white px-2 text-base sm:text-xs tabular-nums"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] font-semibold text-[#61585A]">
-                          Actual SP
-                        </label>
-                        <input
-                          type="number"
-                          value={it.sp}
-                          onChange={(e) => updateLine(idx, 'sp', e.target.value)}
-                          className="mt-0.5 h-8 w-full rounded-lg border border-[#E6DFD6] bg-white px-2 text-base sm:text-xs tabular-nums"
-                        />
-                      </div>
+
+                    <div className="col-span-3 md:col-span-1">
+                      <label className="block text-[10px] font-semibold text-[#61585A]">
+                        Item Name (on Bill)
+                      </label>
+                      <input
+                        type="text"
+                        value={it.name}
+                        onChange={(e) => updateLine(idx, 'name', e.target.value)}
+                        placeholder="Item Name (on Bill)"
+                        className="mt-0.5 h-8 w-full rounded-lg border border-[#E6DFD6] bg-white px-2 text-base md:text-xs"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#61585A]">
+                        Qty
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={it.qty}
+                        onChange={(e) => updateLine(idx, 'qty', e.target.value)}
+                        className="mt-0.5 h-8 w-full rounded-lg border border-[#E6DFD6] bg-white px-2 text-base md:text-xs tabular-nums"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#61585A]">
+                        Unit Rs
+                      </label>
+                      <input
+                        type="number"
+                        value={it.unitPrice}
+                        onChange={(e) => updateLine(idx, 'unitPrice', e.target.value)}
+                        className="mt-0.5 h-8 w-full rounded-lg border border-[#E6DFD6] bg-white px-2 text-base md:text-xs tabular-nums"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#61585A]">
+                        Actual SP
+                      </label>
+                      <input
+                        type="number"
+                        value={it.sp}
+                        onChange={(e) => updateLine(idx, 'sp', e.target.value)}
+                        className="mt-0.5 h-8 w-full rounded-lg border border-[#E6DFD6] bg-white px-2 text-base md:text-xs tabular-nums"
+                      />
                     </div>
                   </div>
                 ))
@@ -976,95 +996,14 @@ export function AdminSalesTab() {
               </button>
             </div>
           </div>
-
-          {/* Recent Sales History */}
-          <div className="rounded-2xl border border-[#E6DFD6] bg-white p-4 sm:p-5 shadow-xs space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-[#181314]">
-                Recent Sales (<code>Sold</code> Tab)
-              </h3>
-              <div className="relative flex-1 max-w-[220px]">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#61585A]" />
-                <input
-                  type="search"
-                  value={historySearch}
-                  onChange={(e) => setHistorySearch(e.target.value)}
-                  placeholder="Search bill, code, party..."
-                  className="h-8 w-full rounded-lg border border-[#E6DFD6] bg-[#FAF8F5] pl-8 pr-2.5 text-base sm:text-xs"
-                />
-              </div>
-            </div>
-
-            <div className="max-h-80 overflow-auto">
-              <table className="w-full border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#E6DFD6] text-[11px] text-[#61585A]">
-                    <th className="py-1.5 pr-2">Bill</th>
-                    <th className="py-1.5 pr-2">Date</th>
-                    <th className="py-1.5 pr-2">Item</th>
-                    <th className="py-1.5 pr-2 text-right">SP</th>
-                    <th className="py-1.5 pr-2">Platform</th>
-                    <th className="py-1.5 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredSalesHistory.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="py-6 text-center text-[#61585A]">
-                        No sales recorded yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredSalesHistory.map((s) => (
-                      <tr key={s.row} className="border-b border-[#EFEAE2]">
-                        <td className="py-1.5 pr-2 font-bold tabular-nums">
-                          #{s.bill_no}
-                        </td>
-                        <td className="py-1.5 pr-2 whitespace-nowrap tabular-nums">
-                          {s.sold_date}
-                        </td>
-                        <td className="py-1.5 pr-2 max-w-[130px] truncate" title={s.name}>
-                          {s.code ? `${s.code} · ` : ''}
-                          {s.name} (×{s.qty})
-                        </td>
-                        <td className="py-1.5 pr-2 text-right tabular-nums font-medium">
-                          {s.sp}
-                        </td>
-                        <td className="py-1.5 pr-2">{s.platform}</td>
-                        <td className="py-1.5 text-right whitespace-nowrap space-x-1">
-                          <button
-                            type="button"
-                            onClick={() => loadBillToPreview(s.bill_no, s.row, false)}
-                            title="Load into editor (updates in place)"
-                            className="inline-flex items-center gap-0.5 rounded border border-[#E6DFD6] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#181314] hover:border-[#6B182C]"
-                          >
-                            <Pencil className="h-3 w-3" />
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => loadBillToPreview(s.bill_no, s.row, true)}
-                            title="Print without re-saving"
-                            className="inline-flex items-center gap-0.5 rounded border border-[#E6DFD6] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#6B182C] hover:border-[#6B182C]"
-                          >
-                            <Printer className="h-3 w-3" />
-                            <span>Reprint</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
         </div>
 
-        {/* Right Column: Live Printable A4 Invoice */}
-        <div
-          id="admin-print-area"
-          className="rounded-2xl border border-[#E6DFD6] bg-white p-5 sm:p-8 shadow-sm text-[#181314] flex flex-col min-h-[680px]"
-        >
+        {/* Right Column: Sticky Live Printable A4 Invoice */}
+        <div className="admin-print-col min-w-0 lg:sticky lg:top-20">
+          <div
+            id="admin-print-area"
+            className="rounded-2xl border border-[#E6DFD6] bg-white p-5 sm:p-8 shadow-sm text-[#181314] flex flex-col min-h-[680px]"
+          >
           <div className="flex flex-col gap-4 border-b-[2.5px] border-[#B8860B] pb-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-center gap-3.5">
               <img
@@ -1241,6 +1180,117 @@ export function AdminSalesTab() {
           <p className="mt-3 text-center text-[11px] text-[#64748B]">
             Thank you for your business! • Free delivery inside Kathmandu Valley
           </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Full-Width Recent Sales History */}
+      <div className="admin-no-print rounded-2xl border border-[#E6DFD6] bg-white p-4 sm:p-5 shadow-xs space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-sm font-bold text-[#181314]">
+              Recent Sales (<code>Sold</code> Tab)
+            </h3>
+            <p className="text-xs text-[#61585A]">
+              Showing latest {filteredSalesHistory.length} recorded sale lines — click{' '}
+              <strong>Edit</strong> to update in place or <strong>Reprint</strong> without saving.
+            </p>
+          </div>
+          <div className="relative w-full sm:max-w-[260px]">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#61585A]" />
+            <input
+              type="search"
+              value={historySearch}
+              onChange={(e) => setHistorySearch(e.target.value)}
+              placeholder="Search bill, code, item, party..."
+              className="h-9 w-full rounded-lg border border-[#E6DFD6] bg-[#FAF8F5] pl-8 pr-2.5 text-base sm:text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="max-h-96 overflow-auto">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="sticky top-0 border-b border-[#E6DFD6] bg-[#FAF8F5] text-[11px] font-semibold text-[#61585A]">
+                <th className="px-2.5 py-2">Bill</th>
+                <th className="px-2.5 py-2">Date</th>
+                <th className="px-2.5 py-2">Code</th>
+                <th className="px-2.5 py-2">Item</th>
+                <th className="px-2.5 py-2">Customer / Party</th>
+                <th className="px-2.5 py-2 text-right">Qty</th>
+                <th className="px-2.5 py-2 text-right">Actual SP</th>
+                <th className="px-2.5 py-2">Mode</th>
+                <th className="px-2.5 py-2">Platform</th>
+                <th className="px-2.5 py-2 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSalesHistory.length === 0 ? (
+                <tr>
+                  <td colSpan={10} className="py-8 text-center text-[#61585A]">
+                    No sales recorded yet.
+                  </td>
+                </tr>
+              ) : (
+                filteredSalesHistory.map((s) => {
+                  const partyLabel =
+                    s.customer_name ||
+                    (s.party_details ? s.party_details.split(' | ')[0] : '') ||
+                    '—';
+                  const modeLabel =
+                    s.payment_mode || (s.settle_date ? 'Settled' : 'Receivable');
+                  return (
+                    <tr key={s.row} className="border-b border-[#EFEAE2] hover:bg-[#FAF8F5]">
+                      <td className="px-2.5 py-2 font-bold tabular-nums whitespace-nowrap">
+                        #{s.bill_no}
+                      </td>
+                      <td className="px-2.5 py-2 whitespace-nowrap tabular-nums">
+                        {s.sold_date}
+                      </td>
+                      <td className="px-2.5 py-2 whitespace-nowrap font-medium tabular-nums">
+                        {s.code || '—'}
+                      </td>
+                      <td className="px-2.5 py-2 max-w-[200px] truncate" title={s.name}>
+                        {s.name}
+                      </td>
+                      <td
+                        className="px-2.5 py-2 max-w-[160px] truncate text-[#61585A]"
+                        title={partyLabel}
+                      >
+                        {partyLabel}
+                      </td>
+                      <td className="px-2.5 py-2 text-right tabular-nums">{s.qty}</td>
+                      <td className="px-2.5 py-2 text-right tabular-nums font-semibold">
+                        {s.sp}
+                      </td>
+                      <td className="px-2.5 py-2 whitespace-nowrap">{modeLabel}</td>
+                      <td className="px-2.5 py-2 whitespace-nowrap">{s.platform}</td>
+                      <td className="px-2.5 py-2 text-right whitespace-nowrap space-x-1.5">
+                        <button
+                          type="button"
+                          onClick={() => loadBillToPreview(s.bill_no, s.row, false)}
+                          title="Load into editor (updates in place)"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E6DFD6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#181314] hover:border-[#6B182C]"
+                        >
+                          <Pencil className="h-3 w-3" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => loadBillToPreview(s.bill_no, s.row, true)}
+                          title="Print without re-saving"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E6DFD6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#6B182C] hover:border-[#6B182C]"
+                        >
+                          <Printer className="h-3 w-3" />
+                          <span>Reprint</span>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
 
