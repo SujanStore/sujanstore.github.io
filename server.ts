@@ -27,6 +27,17 @@ async function startServer() {
     next();
   });
 
+  app.use(express.json());
+
+  // Dev & Server Order Notification Route
+  app.post('/api/orders/notify-email', (req, res) => {
+    const { orderId, customerName, phone, address, totalPieces, estimatedTotal } = req.body || {};
+    console.log(
+      `[ORDER NOTIFICATION] Order ${orderId} received: ${customerName} (${phone}), Address: ${address}, Total: ${estimatedTotal} (${totalPieces} pcs)`
+    );
+    res.json({ ok: true, status: 'received', orderId });
+  });
+
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

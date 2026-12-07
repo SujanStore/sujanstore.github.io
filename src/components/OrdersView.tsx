@@ -5,6 +5,7 @@ import {
   ExternalLink,
   LogIn,
   LogOut,
+  Mail,
   MessageCircle,
   Package,
   RotateCcw,
@@ -92,6 +93,44 @@ function buildStoredOrderWhatsAppUrl(order: StoredOrder): string {
     `Delivery: ${order.customerName} · ${order.customerPhone} · ${order.deliveryAddress}`,
   ];
   return buildWhatsAppUrl(lines.join('\n'));
+}
+
+function buildStoredOrderMailtoUrl(order: StoredOrder): string {
+  const subject = `Order Inquiry: ${order.orderId} — ${order.customerName}`;
+  const to = STORE_CONFIG.ORDER_EMAIL;
+  const cc = STORE_CONFIG.ORDER_CC_EMAILS;
+  const body = [
+    `Namaste New Sujan Store Team,`,
+    ``,
+    `I am following up regarding Order Reference: ${order.orderId}`,
+    `Order Date: ${formatOrderDate(order.createdAtMs)}`,
+    `Status: ${order.status}`,
+    ``,
+    `Delivery To: ${order.customerName} (${order.customerPhone})`,
+    `Address: ${order.deliveryAddress}`,
+    ``,
+    `Order Items:`,
+    ...order.items.map(
+      (item, i) =>
+        `${i + 1}. ${item.name} (${item.code}) × ${item.quantity} — ${
+          item.price > 0 ? formatNpr(item.subtotal) : 'Price on Inquiry'
+        }`
+    ),
+    ``,
+    `Estimated Total: ${formatNpr(order.totalNpr)}`,
+    ``,
+    `Store: ${STORE_CONFIG.SITE_BASE_URL}`,
+  ].join('\n');
+
+  const queryParts = [
+    cc ? `cc=${encodeURIComponent(cc)}` : '',
+    `subject=${encodeURIComponent(subject)}`,
+    `body=${encodeURIComponent(body)}`,
+  ]
+    .filter(Boolean)
+    .join('&');
+
+  return `mailto:${to}?${queryParts}`;
 }
 
 export function OrdersView({
@@ -396,6 +435,14 @@ export function OrdersView({
                           <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>WhatsApp</span>
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+
+                        <a
+                          href={buildStoredOrderMailtoUrl(order)}
+                          className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#6B182C]/30 bg-[#FAF8F5] px-3.5 text-xs font-semibold text-[#6B182C] transition-colors hover:bg-[#F9EFF1] whitespace-nowrap"
+                        >
+                          <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Email Store</span>
                         </a>
                       </div>
 

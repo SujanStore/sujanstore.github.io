@@ -61,32 +61,126 @@ export function buildQuickProductWhatsAppUrl(product: Product, quantity = 1): st
   return buildWhatsAppUrl(msg);
 }
 
+export function buildOrderMailtoUrl(
+  receipt: Omit<OrderReceipt, 'emailSent'> | OrderReceipt
+): string {
+  const subject = `New Sujan Store Order ${receipt.orderId} — ${receipt.customer.fullName.trim()}`;
+  const to = STORE_CONFIG.ORDER_EMAIL;
+  const cc = STORE_CONFIG.ORDER_CC_EMAILS;
+  const body = [
+    `Namaste New Sujan Store Team,`,
+    ``,
+    `New Order Notification:`,
+    `Order Reference: ${receipt.orderId}`,
+    ``,
+    `CUSTOMER DETAILS:`,
+    `Name: ${receipt.customer.fullName.trim()}`,
+    `Phone: ${receipt.customer.phone.trim()}`,
+    `Delivery Address: ${receipt.customer.address.trim()}`,
+    receipt.customer.notes?.trim() ? `Customer Notes: ${receipt.customer.notes.trim()}` : null,
+    ``,
+    `ORDER SUMMARY:`,
+    ...receipt.entries.map(
+      (entry, i) =>
+        `${i + 1}. ${entry.product.name} (${entry.product.code}) × ${entry.quantity} — ${
+          entry.product.price > 0 ? formatNpr(entry.subtotal) : 'Price on Inquiry'
+        }`
+    ),
+    ``,
+    `Total Pieces: ${receipt.totalPieces}`,
+    `Estimated Total: ${formatNpr(receipt.totalNpr)}`,
+    ``,
+    `Catalog: ${STORE_CONFIG.SITE_BASE_URL}`,
+  ]
+    .filter((line): line is string => line !== null)
+    .join('\n');
+
+  const queryParts: string[] = [];
+  if (cc) {
+    queryParts.push(`cc=${encodeURIComponent(cc)}`);
+  }
+  queryParts.push(`subject=${encodeURIComponent(subject)}`);
+  queryParts.push(`body=${encodeURIComponent(body)}`);
+
+  return `mailto:${to}?${queryParts.join('&')}`;
+}
+
 export async function submitOrderEmailNotification(
   receipt: Omit<OrderReceipt, 'emailSent'>
 ): Promise<boolean> {
-  try {
-    const response = await fetch(`https://formsubmit.co/ajax/${STORE_CONFIG.ORDER_EMAIL}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        _subject: `New Sujan Store Order ${receipt.orderId} — ${receipt.customer.fullName}`,
-        _cc: STORE_CONFIG.ORDER_CC_EMAILS,
-        _template: 'table',
-        orderId: receipt.orderId,
-        customerName: receipt.customer.fullName,
-        phone: receipt.customer.phone,
-        address: receipt.customer.address,
-        notes: receipt.customer.notes || 'None',
-        totalPieces: String(receipt.totalPieces),
-        estimatedTotal: formatNpr(receipt.totalNpr),
-        orderSummary: receipt.message,
-      }),
-    });
-    return response.ok;
-  } catch {
-    return false;
+  const payload = {
+    _subject: `New Sujan Store Order ${receipt.orderId} — ${receipt.customer.fullName}`,
+    _cc: STORE_CONFIG.ORDER_CC_EMAILS,
+    orderId: receipt.orderId,
+    customerName: receipt.customer.fullName,
+    phone: receipt.customer.phone,
+    address: receipt.customer.address,
+    notes: receipt.customer.notes || 'None',
+    totalPieces: String(receipt.totalPieces),
+    estimatedTotal: formatNpr(receipt.totalNpr),
+    orderSummary: receipt.message,
+    itemsList: receipt.entries
+      .map(
+        (e) =>
+          `${e.product.name} (${e.product.code}) × ${e.quantity} = ${
+            e.product.price > 0 ? formatNpr(e.subtotal) : 'Inquiry'
+          }`
+      )
+      .join('; '),
+  };
+
+  const postWithTimeout = async (url: string, bodyObj: unknown, timeoutMs = 4500) => {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(bodyObj),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      return res.ok;
+    } catch {
+      return false;
+    }
+  };
+
+  // 1. Primary: Instant zero-config ShipMyForm relay (active & verified CORS support)
+  const primaryOk = await postWithTimeout(
+    `https://shipmyform.com/to/${STORE_CONFIG.ORDER_EMAIL}`,
+    payload,
+    4500
+  );
+  if (primaryOk) {
+    return true;
   }
+
+  // 2. Secondary fallback: FormSubmit relay (with 3s abort in case Cloudflare 521 persists)
+  const secondaryOk = await postWithTimeout(
+    `https://formsubmit.co/ajax/${STORE_CONFIG.ORDER_EMAIL}`,
+    {
+      ...payload,
+      _template: 'table',
+    },
+    3000
+  );
+  if (secondaryOk) {
+    return true;
+  }
+
+  // 3. Tertiary fallback: Local/Fullstack dev backend proxy route if available
+  try {
+    const devProxyOk = await postWithTimeout('/api/orders/notify-email', payload, 2500);
+    if (devProxyOk) {
+      return true;
+    }
+  } catch {
+    // Ignore in static hosting
+  }
+
+  return false;
 }

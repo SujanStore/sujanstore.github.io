@@ -47,6 +47,7 @@ export interface OrderReceipt {
   message: string;
   whatsAppUrl: string;
   emailSent: boolean;
+  mailtoUrl?: string;
 }
 
 export type OrderStatus = 'pending' | 'confirmed' | 'delivered' | 'cancelled';

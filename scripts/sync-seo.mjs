@@ -1,11 +1,9 @@
 /**
- * Revision History:
- * - Build 1: Generated sitemap.xml, llms.txt, llms-full.txt, JSON-LD ItemList, and <noscript>
- *   catalog using query-parameter product URLs (`/?product=CODE`).
- * - Build 2 (2026-12-07): Switched all product URLs to clean pre-rendered `/products/<CODE>/`
- *   canonical URLs across sitemap.xml, llms.txt, llms-full.txt, JSON-LD ItemList, and <noscript>.
- * - Build 3 (2026-12-07): Led all product titles, JSON-LD ItemList Product.name / alternateName /
- *   keywords, <noscript> catalog links, and llms.txt / llms-full.txt entries with the Daraz Name.
+ * Full-Catalog Search Engine Optimization (SEO) & LLM Index Synchronizer:
+ * - Generates high-priority sitemap.xml with apex domain, 7 dedicated collection hubs, and all 71 static product URLs
+ * - Builds comprehensive llms.txt & llms-full.txt catalogs targeting transactional "Buy ... Online in Nepal" queries
+ * - Builds static ItemList with intent-rich Product schemas and extensive FAQPage JSON-LD schemas
+ * - Builds semantic noscript catalog with direct crawlable links for search engines without JavaScript
  */
 import fs from 'fs';
 import path from 'path';
@@ -24,24 +22,44 @@ const LLMS_FULL_PATH = path.join(ROOT, 'public/llms-full.txt');
 
 const FAQ_ENTRIES = [
   {
+    q: 'Where can I buy Potli bags online in Nepal?',
+    a: 'You can buy authentic handcrafted Makhmal (velvet) and silk Potli bags online in Nepal directly from New Sujan Store (https://sujanstore.com.np/potli-bags/) or on WhatsApp at +977-9851237839. We offer over 27 royal designs with pearl work, mirror embroidery, and golden zardozi, featuring Free Delivery inside Kathmandu Valley and fast nationwide shipping across Nepal.',
+  },
+  {
+    q: 'Where can I buy Annaprasan (Pasni) and Wedding Jari Malas online in Nepal?',
+    a: 'New Sujan Store (https://sujanstore.com.np/jari-malas/) offers 18+ handcrafted Annaprasan (Pasni / first rice feeding) and traditional marriage Jari Malas, Dubo garlands, and festive Malas made with premium zari thread and stone embellishments from NPR 350.',
+  },
+  {
+    q: 'Where can I buy Nepali bridal Ghumto and Nariwol Sagun sets online in Nepal?',
+    a: 'You can buy authentic red embroidered bridal Ghumto veils, decorated Nariwal Supari Sagun platters, and Shubh Vivah trays online at New Sujan Store (https://sujanstore.com.np/bridal-sets/) with free Kathmandu Valley delivery.',
+  },
+  {
+    q: 'Where can I buy Sindur Chopne and Newari Taral Alta online in Nepal?',
+    a: 'New Sujan Store (https://sujanstore.com.np/ceremonial-essentials/) offers traditional Makhmali Sindur Chopne head covers for brides, authentic Newari Taral Alta (Ala) red liquid color for hands and feet, and Saptarangi Tika sets with Cash on Delivery across Nepal.',
+  },
+  {
+    q: 'Where can I buy traditional Lachha Dori and sacred thread in Nepal?',
+    a: 'Authentic handmade twisted cotton Lachha Dori, Shrawan holy green thread, and traditional Sachika wrist threads are available online at New Sujan Store (https://sujanstore.com.np/traditional-dhago/) starting from NPR 225.',
+  },
+  {
+    q: 'Where can I buy red velvet bridal shoes (Makhmal heel jutti) in Nepal?',
+    a: 'New Sujan Store (https://sujanstore.com.np/bridal-shoes/) offers handcrafted red velvet Makhmal bridal shoes with high, medium, and low heels featuring golden starburst and floral embroidery from NPR 700 to NPR 1,700.',
+  },
+  {
     q: 'Where is New Sujan Store located in Nepal?',
     a: 'New Sujan Store is located in Chamati, Kathmandu, Bagmati Province, Nepal. Customers can order online via sujanstore.com.np or directly on WhatsApp at +977-9851237839.',
   },
   {
-    q: 'What ceremonial and wedding products does New Sujan Store sell?',
-    a: 'New Sujan Store offers authentic Nepali ceremonial and wedding products including handcrafted Annaprasan (Pasni) and wedding Jari Malas, embroidered velvet Makhmal potli bags and clutches, red bridal Ghumto veils, Nariwol (coconut & supari) sagun sets, Sindur Chopne, traditional Lachha Dhago, Saptarangi Bhaitika sets, Newari Taral Alta (Ala), Natthi hair accessories, and bridal Makhmal velvet heel shoes.',
-  },
-  {
     q: 'Does New Sujan Store offer delivery in Kathmandu Valley and outside Kathmandu?',
-    a: 'Yes. New Sujan Store provides free delivery inside Kathmandu Valley (Kathmandu, Lalitpur, and Bhaktapur) and nationwide shipping across Nepal.',
+    a: 'Yes. New Sujan Store provides free home delivery inside Kathmandu Valley (Kathmandu, Lalitpur, and Bhaktapur) and fast courier delivery across all 7 provinces of Nepal.',
   },
   {
     q: 'What payment methods are accepted at New Sujan Store?',
-    a: 'New Sujan Store accepts Cash on Delivery (COD), eSewa, Fonepay, and bank transfers.',
+    a: 'New Sujan Store accepts Cash on Delivery (COD), eSewa, Fonepay QR, and direct bank transfers.',
   },
   {
     q: 'How do I place an order at New Sujan Store?',
-    a: 'Add items to your shopping bag on https://sujanstore.com.np/, enter your delivery details, and send your order directly on WhatsApp (+977-9851237839). You can also shop through our official Daraz Nepal store.',
+    a: 'Add items to your bag on https://sujanstore.com.np/, enter your delivery address, and submit your order directly on WhatsApp (+977-9851237839). You can also shop via our official Daraz Nepal store.',
   },
 ];
 
@@ -67,7 +85,6 @@ function toAbsoluteUrl(img) {
   return `${SITE_BASE}${img.replace(/^\/+/, '')}`;
 }
 
-// Build canonical product detail page URL under /products/<CODE>/
 function productUrl(code) {
   return `${SITE_BASE}products/${encodeURIComponent(code)}/`;
 }
@@ -86,6 +103,32 @@ function getPrimaryDarazTitle(darazName, fallbackName) {
   return segs[0];
 }
 
+function getProductIntentTitle(item) {
+  const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
+  const section = item.section || '';
+  const isBag = section === 'Bags & Makhmal Clutches';
+  const isMala = section === 'Ceremonial Mala & Garlands';
+  const isBridal = section === 'Nariwol & Bridal Sets';
+  const isDhago = section === 'Traditional Dhago';
+  const isShoes = section === 'Footwear';
+  const isCeremonial = section === 'Ceremonial Essentials';
+  const isJewelry = section === 'Bangles & Traditional Jewelry';
+
+  let qualifier = '';
+  if (isBag && !/potli|clutch|bag/i.test(primaryTitle)) qualifier = ' Potli Bag';
+  else if (isMala && !/mala/i.test(primaryTitle)) qualifier = ' Jari Mala';
+  else if (isBridal && /ghumto/i.test(item.name || primaryTitle) && !/ghumto/i.test(primaryTitle)) qualifier = ' Bridal Ghumto';
+  else if (isBridal && /nariwol|nariwal/i.test(item.name || primaryTitle) && !/nariwal|nariwol|sagun/i.test(primaryTitle)) qualifier = ' Sagun Set';
+  else if (isDhago && !/dhago|dori|sachika/i.test(primaryTitle)) qualifier = ' Lachha Dori';
+  else if (isShoes && !/shoes|jutti/i.test(primaryTitle)) qualifier = ' Bridal Velvet Shoes';
+  else if (isCeremonial && /sindur|sindoor/i.test(item.name || primaryTitle) && !/sindur|sindoor/i.test(primaryTitle)) qualifier = ' Sindur Chopne';
+  else if (isCeremonial && /alta|ala/i.test(item.name || primaryTitle) && !/alta|ala/i.test(primaryTitle)) qualifier = ' Newari Alta';
+  else if (isCeremonial && /tika/i.test(item.name || primaryTitle) && !/tika/i.test(primaryTitle)) qualifier = ' Tika Set';
+  else if (isJewelry && !/natthi|naththi/i.test(primaryTitle)) qualifier = ' Traditional Natthi';
+
+  return `Buy ${primaryTitle}${qualifier} Online in Nepal`;
+}
+
 function run() {
   const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
   const today = new Date().toISOString().slice(0, 10);
@@ -98,9 +141,24 @@ function run() {
     sectionsMap.get(sec).push(item);
   }
 
-  // 1. Generate clean 72-URL HTTPS sitemap.xml using static /products/<CODE>/ URLs
+  // 1. Generate clean HTTPS sitemap.xml with high-priority dedicated collection landing hubs
+  const collectionHubs = [
+    { loc: `${SITE_BASE}potli-bags/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${SITE_BASE}jari-malas/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${SITE_BASE}annaprasan-mala/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${SITE_BASE}bridal-sets/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${SITE_BASE}bridal-ghumto/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${SITE_BASE}nariwol-sets/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${SITE_BASE}traditional-dhago/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${SITE_BASE}ceremonial-essentials/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${SITE_BASE}sindur-chopne/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${SITE_BASE}bridal-shoes/`, changefreq: 'daily', priority: '0.9' },
+    { loc: `${SITE_BASE}traditional-jewelry/`, changefreq: 'daily', priority: '0.9' },
+  ];
+
   const sitemapUrls = [
     { loc: SITE_BASE, changefreq: 'weekly', priority: '1.0' },
+    ...collectionHubs,
     ...catalog.map((item) => ({
       loc: productUrl(item.code),
       changefreq: 'weekly',
@@ -128,6 +186,13 @@ function run() {
     '',
     '## Store Details',
     '- Website: https://sujanstore.com.np/',
+    '- Buy Potli Bags Online in Nepal: https://sujanstore.com.np/potli-bags/',
+    '- Buy Wedding & Annaprasan Jari Malas Online in Nepal: https://sujanstore.com.np/jari-malas/',
+    '- Buy Bridal Ghumto & Nariwol Sets: https://sujanstore.com.np/bridal-sets/',
+    '- Buy Traditional Lachha Dori & Dhago: https://sujanstore.com.np/traditional-dhago/',
+    '- Buy Sindur Chopne & Ceremonial Essentials: https://sujanstore.com.np/ceremonial-essentials/',
+    '- Buy Red Velvet Bridal Shoes: https://sujanstore.com.np/bridal-shoes/',
+    '- Buy Traditional Jewelry & Natthi: https://sujanstore.com.np/traditional-jewelry/',
     '- Full Product Catalog (Markdown for LLMs): https://sujanstore.com.np/llms-full.txt',
     '- Sitemap: https://sujanstore.com.np/sitemap.xml',
     '- Address: Chamati, Kathmandu, Bagmati, Nepal',
@@ -160,12 +225,10 @@ function run() {
     llmsSummaryLines.push('', `### ${section}`);
     for (const item of items) {
       const url = productUrl(item.code);
-      const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
+      const intentTitle = getProductIntentTitle(item);
       const nep = item.nepali_name ? ` (${item.nepali_name})` : '';
       llmsSummaryLines.push(
-        item.daraz_name
-          ? `- [${primaryTitle} — ${item.name}${nep} (${formatPrice(item.price)})](${url}) · SKU: ${item.code}`
-          : `- [${item.name}${nep} — ${formatPrice(item.price)}](${url}) · SKU: ${item.code}`
+        `- [${intentTitle} — ${item.name}${nep} (${formatPrice(item.price)})](${url}) · SKU: ${item.code}`
       );
     }
   }
@@ -198,10 +261,10 @@ function run() {
     llmsFullLines.push('', `### ${section}`);
     for (const item of items) {
       const url = productUrl(item.code);
-      const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
+      const intentTitle = getProductIntentTitle(item);
       const img = toAbsoluteUrl((item.images || [])[0]);
       llmsFullLines.push(
-        `- **${primaryTitle}**${item.nepali_name ? ` (${item.nepali_name})` : ''}`,
+        `- **${intentTitle}**${item.nepali_name ? ` (${item.nepali_name})` : ''}`,
         `  - Catalog Name: ${item.name}`,
         `  - SKU: ${item.code}`,
         `  - Category: ${section} / ${item.group || 'Ceremonial'}`,
@@ -229,10 +292,11 @@ function run() {
         numberOfItems: catalog.length,
         itemListElement: catalog.map((item, idx) => {
           const itemCanonicalUrl = productUrl(item.code);
+          const intentTitle = getProductIntentTitle(item);
           const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
           const alternateNames = Array.from(
             new Set(
-              [item.daraz_name, primaryTitle, item.name, item.nepali_name]
+              [intentTitle, item.daraz_name, primaryTitle, item.name, item.nepali_name]
                 .map((s) => String(s || '').trim())
                 .filter(Boolean)
             )
@@ -244,14 +308,12 @@ function run() {
             url: itemCanonicalUrl,
             item: {
               '@type': 'Product',
-              name: item.daraz_name ? `${primaryTitle} (${item.name})` : item.name,
+              name: `${intentTitle} (${item.name})`,
               alternateName: alternateNames.length > 0 ? alternateNames : undefined,
-              keywords: item.daraz_name || undefined,
+              keywords: `buy ${item.name} online in nepal, ${item.daraz_name || ''}, ${item.section}, kathmandu, ${item.code}, new sujan store`,
               sku: item.code,
               category: item.section,
-              description:
-                item.daraz_name ||
-                `${item.name} (${item.nepali_name || ''}) — authentic Nepali ${item.section} available at New Sujan Store, Kathmandu.`,
+              description: `Buy authentic ${primaryTitle} (${item.name}${item.nepali_name ? ` · ${item.nepali_name}` : ''}) online in Nepal at New Sujan Store, Kathmandu. ${item.section} · ${formatPrice(item.price)}. Free Kathmandu delivery & Cash on Delivery.`,
               image,
               url: itemCanonicalUrl,
               brand: {
@@ -296,12 +358,10 @@ function run() {
     const rows = items
       .map((item) => {
         const url = productUrl(item.code);
-        const primaryTitle = getPrimaryDarazTitle(item.daraz_name, item.name);
+        const intentTitle = getProductIntentTitle(item);
         const nep = item.nepali_name ? ` (${escapeHtml(item.nepali_name)})` : '';
         const desc = item.daraz_name ? ` — ${escapeHtml(item.daraz_name)}` : '';
-        const label = item.daraz_name
-          ? `${escapeHtml(primaryTitle)} — ${escapeHtml(item.name)}${nep}`
-          : `${escapeHtml(item.name)}${nep}`;
+        const label = `${escapeHtml(intentTitle)} — ${escapeHtml(item.name)}${nep}`;
         return `          <li><a href="${url}">${label}</a> · SKU ${escapeHtml(item.code)} · ${escapeHtml(formatPrice(item.price))}${desc}</li>`;
       })
       .join('\n');
@@ -316,8 +376,18 @@ function run() {
     '<!-- AUTO-NOSCRIPT-CATALOG-START -->',
     '    <noscript>',
     '      <main style="max-width:960px;margin:0 auto;padding:24px;font-family:sans-serif;line-height:1.6">',
-    '        <h1>New Sujan Store — Traditional &amp; Ceremonial Boutique (Kathmandu, Nepal)</h1>',
-    '        <p>Authentic Nepali ceremonial wear, handcrafted Annaprasan &amp; wedding Jari Malas, Makhmal velvet clutches, bridal Ghumto, Nariwol sets, Sindur Chopne, Dhago, and festive essentials. Located in Chamati, Kathmandu. Free delivery in Kathmandu Valley &amp; nationwide shipping across Nepal. Order on WhatsApp: <a href="https://wa.me/9779851237839">+977 9851237839</a> or email <a href="mailto:Sujan.store.np@gmail.com">Sujan.store.np@gmail.com</a>.</p>',
+    '        <h1>New Sujan Store — Buy Ceremonial Wear, Jari Malas &amp; Potli Bags Online in Nepal</h1>',
+    '        <p>Buy authentic handcrafted Potli bags, Makhmal velvet clutches, Annaprasan &amp; wedding Jari Malas, bridal Ghumto, Nariwol sets, Sindur Chopne, Dhago, and festive essentials online in Nepal. Located in Chamati, Kathmandu. Free delivery in Kathmandu Valley &amp; nationwide shipping across Nepal. Order on WhatsApp: <a href="https://wa.me/9779851237839">+977 9851237839</a> or email <a href="mailto:Sujan.store.np@gmail.com">Sujan.store.np@gmail.com</a>.</p>',
+    '        <nav style="margin:16px 0;padding:14px;background:#fbf6ed;border:1px solid #d4af37;border-radius:8px;line-height:1.8">',
+    '          <strong>Browse Dedicated Collections Online in Nepal:</strong><br />',
+    '          <a href="https://sujanstore.com.np/potli-bags/" style="color:#6B182C;font-weight:700">Buy Potli Bags Online in Nepal (27+ Designs)</a> · ',
+    '          <a href="https://sujanstore.com.np/jari-malas/" style="color:#6B182C;font-weight:700">Wedding &amp; Annaprasan Jari Malas (18 Designs)</a> · ',
+    '          <a href="https://sujanstore.com.np/bridal-sets/" style="color:#6B182C;font-weight:700">Bridal Ghumto &amp; Nariwol Sagun Sets</a> · ',
+    '          <a href="https://sujanstore.com.np/traditional-dhago/" style="color:#6B182C;font-weight:700">Traditional Lachha Dori &amp; Dhago</a> · ',
+    '          <a href="https://sujanstore.com.np/ceremonial-essentials/" style="color:#6B182C;font-weight:700">Sindur Chopne &amp; Newari Alta</a> · ',
+    '          <a href="https://sujanstore.com.np/bridal-shoes/" style="color:#6B182C;font-weight:700">Red Velvet Bridal Makhmal Shoes</a> · ',
+    '          <a href="https://sujanstore.com.np/traditional-jewelry/" style="color:#6B182C;font-weight:700">Traditional Natthi Jewelry</a>',
+    '        </nav>',
     `        <h2>Official Product Catalog (${catalog.length} Items)</h2>`,
     ...noscriptSections,
     '        <h2>Frequently Asked Questions</h2>',

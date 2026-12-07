@@ -180,8 +180,8 @@ export const CATEGORY_TRANSLATIONS: Record<string, { en: string; ne: string }> =
     ne: 'पूजा तथा विवाह माला',
   },
   'Bags & Makhmal Clutches': {
-    en: 'Bags & Makhmal Clutches',
-    ne: 'मखमली ब्याग तथा क्लच',
+    en: 'Potli Bags & Makhmal Clutches',
+    ne: 'पोटली तथा मखमली ब्याग',
   },
   'Nariwol & Bridal Sets': {
     en: 'Nariwol & Bridal Sets',

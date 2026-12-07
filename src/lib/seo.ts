@@ -4,10 +4,95 @@ import { formatPrice, getPrimaryDarazTitle, toAbsoluteImageUrl } from './catalog
 
 const PRODUCT_JSONLD_ID = 'sujan-product-jsonld';
 
-const DEFAULT_TITLE = 'New Sujan Store — Traditional & Ceremonial Boutique';
+const DEFAULT_TITLE = 'New Sujan Store — Buy Ceremonial Wear, Jari Malas & Potli Bags Online in Nepal';
 const DEFAULT_DESCRIPTION =
-  'Shop authentic Nepali ceremonial wear at New Sujan Store, Kathmandu: handcrafted Annaprasan Jari Malas, Makhmal bags, bridal Ghumto, Nariwol sets, and festive essentials.';
+  'Buy authentic handcrafted Potli Bags, velvet Makhmal clutches, bridal Ghumto, Annaprasan & wedding Jari Malas online in Nepal at New Sujan Store, Kathmandu. Free delivery inside Kathmandu Valley & nationwide shipping.';
 const DEFAULT_IMAGE = `${STORE_CONFIG.SITE_BASE_URL}preview.png`;
+
+export function getProductIntentTitle(product: {
+  darazName?: string;
+  name: string;
+  section?: string;
+}): string {
+  const primaryTitle = getPrimaryDarazTitle(product.darazName || '', product.name);
+  const section = product.section || '';
+  const isBag = section === 'Bags & Makhmal Clutches';
+  const isMala = section === 'Ceremonial Mala & Garlands';
+  const isBridal = section === 'Nariwol & Bridal Sets';
+  const isDhago = section === 'Traditional Dhago';
+  const isShoes = section === 'Footwear';
+  const isCeremonial = section === 'Ceremonial Essentials';
+  const isJewelry = section === 'Bangles & Traditional Jewelry';
+
+  let qualifier = '';
+  if (isBag && !/potli|clutch|bag/i.test(primaryTitle)) qualifier = ' Potli Bag';
+  else if (isMala && !/mala/i.test(primaryTitle)) qualifier = ' Jari Mala';
+  else if (isBridal && /ghumto/i.test(product.name || primaryTitle) && !/ghumto/i.test(primaryTitle))
+    qualifier = ' Bridal Ghumto';
+  else if (
+    isBridal &&
+    /nariwol|nariwal/i.test(product.name || primaryTitle) &&
+    !/nariwal|nariwol|sagun/i.test(primaryTitle)
+  )
+    qualifier = ' Sagun Set';
+  else if (isDhago && !/dhago|dori|sachika/i.test(primaryTitle)) qualifier = ' Lachha Dori';
+  else if (isShoes && !/shoes|jutti/i.test(primaryTitle)) qualifier = ' Bridal Velvet Shoes';
+  else if (
+    isCeremonial &&
+    /sindur|sindoor/i.test(product.name || primaryTitle) &&
+    !/sindur|sindoor/i.test(primaryTitle)
+  )
+    qualifier = ' Sindur Chopne';
+  else if (
+    isCeremonial &&
+    /alta|ala/i.test(product.name || primaryTitle) &&
+    !/alta|ala/i.test(primaryTitle)
+  )
+    qualifier = ' Newari Alta';
+  else if (
+    isCeremonial &&
+    /tika/i.test(product.name || primaryTitle) &&
+    !/tika/i.test(primaryTitle)
+  )
+    qualifier = ' Tika Set';
+  else if (isJewelry && !/natthi|naththi/i.test(primaryTitle)) qualifier = ' Traditional Natthi';
+
+  return `Buy ${primaryTitle}${qualifier} Online in Nepal`;
+}
+
+export function readCollectionSlugFromUrl(): string | null {
+  try {
+    const path = window.location.pathname.toLowerCase();
+    if (path.startsWith('/potli-bags') || path.startsWith('/collections/potli-bags')) {
+      return 'potli-bags';
+    }
+    if (path.startsWith('/jari-malas') || path.startsWith('/annaprasan-mala')) {
+      return 'jari-malas';
+    }
+    if (
+      path.startsWith('/bridal-sets') ||
+      path.startsWith('/bridal-ghumto') ||
+      path.startsWith('/nariwol-sets')
+    ) {
+      return 'bridal-sets';
+    }
+    if (path.startsWith('/traditional-dhago') || path.startsWith('/lachha-dori')) {
+      return 'traditional-dhago';
+    }
+    if (path.startsWith('/ceremonial-essentials') || path.startsWith('/sindur-chopne')) {
+      return 'ceremonial-essentials';
+    }
+    if (path.startsWith('/bridal-shoes') || path.startsWith('/makhmal-shoes')) {
+      return 'bridal-shoes';
+    }
+    if (path.startsWith('/traditional-jewelry')) {
+      return 'traditional-jewelry';
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Reads product code from `/products/CODE/`, canonical `?product=CODE`, or legacy
@@ -41,14 +126,26 @@ export function readSearchQueryFromUrl(): string {
  * Normalizes the browser URL to `/products/CODE/` (or `/` when closed) and strips
  * legacy `?product=` / `?item=` parameters while preserving history when `push` is requested.
  */
-export function syncUrlToProduct(code: string | null, push = false): void {
+export function syncUrlToProduct(
+  code: string | null,
+  push = false,
+  fallbackCollection?: string | null
+): void {
   try {
     const url = new URL(window.location.href);
     const hadLegacyQuery = url.searchParams.has('product') || url.searchParams.has('item');
 
     url.searchParams.delete('product');
     url.searchParams.delete('item');
-    url.pathname = code ? `/products/${encodeURIComponent(code)}/` : '/';
+
+    if (code) {
+      url.pathname = `/products/${encodeURIComponent(code)}/`;
+    } else if (fallbackCollection) {
+      url.pathname = `/${fallbackCollection}/`;
+    } else {
+      const currentCollection = readCollectionSlugFromUrl();
+      url.pathname = currentCollection ? `/${currentCollection}/` : '/';
+    }
 
     const currentUrl = window.location.pathname + window.location.search + window.location.hash;
     const nextUrl = url.pathname + url.search + url.hash;
@@ -95,10 +192,11 @@ function removeProductJsonLd(): void {
 
 function upsertProductJsonLd(product: Product): void {
   const canonicalUrl = getCanonicalProductUrl(product.code);
+  const intentTitle = getProductIntentTitle(product);
   const primaryTitle = getPrimaryDarazTitle(product.darazName, product.name);
   const alternateNames = Array.from(
     new Set(
-      [product.darazName, primaryTitle, product.name, product.nepaliName]
+      [intentTitle, product.darazName, primaryTitle, product.name, product.nepaliName]
         .map((s) => (s || '').trim())
         .filter(Boolean)
     )
@@ -108,16 +206,16 @@ function upsertProductJsonLd(product: Product): void {
       ? product.images.map(toAbsoluteImageUrl)
       : [DEFAULT_IMAGE];
 
-  const description =
-    product.darazName ||
-    `${product.name} (${product.nepaliName}) — authentic Nepali ${product.section.toLowerCase()} available at New Sujan Store, Kathmandu.`;
+  const description = `Buy authentic ${primaryTitle} (${product.name}${product.nepaliName ? ` · ${product.nepaliName}` : ''}) online in Nepal at New Sujan Store, Kathmandu. ${product.section} · ${formatPrice(product.price)}. Free delivery in Kathmandu Valley & Cash on Delivery.`;
+
+  const keywords = `buy ${product.name} online in nepal, ${product.darazName || ''}, ${product.section}, kathmandu, ${product.code}, new sujan store`;
 
   const payload: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.darazName ? `${primaryTitle} (${product.name})` : product.name,
+    name: `${intentTitle} (${product.name})`,
     alternateName: alternateNames.length > 0 ? alternateNames : undefined,
-    keywords: product.darazName || undefined,
+    keywords,
     sku: product.code,
     mpn: product.code,
     category: product.section,
@@ -157,8 +255,139 @@ function upsertProductJsonLd(product: Product): void {
  * Dynamically synchronizes page title, description, canonical URL, OpenGraph,
  * Twitter Card metadata, and Product JSON-LD structured data.
  */
-export function applyPageSeo(product?: Product): void {
+export function applyPageSeo(product?: Product, collectionSlug?: string | null): void {
   if (!product) {
+    const activeCollection = collectionSlug ?? readCollectionSlugFromUrl();
+    if (activeCollection === 'potli-bags') {
+      const potliTitle = 'Buy Potli Bags Online in Nepal — Handcrafted Velvet & Silk Collection | New Sujan Store';
+      const potliDesc =
+        'Buy authentic handcrafted velvet Makhmal potli bags & bridal clutches online in Nepal. 27+ royal designs from NPR 500 with free delivery in Kathmandu & COD.';
+      const potliUrl = `${STORE_CONFIG.SITE_BASE_URL}potli-bags/`;
+      document.title = potliTitle;
+      upsertCanonical(potliUrl);
+      upsertMeta('name', 'description', potliDesc);
+      upsertMeta('property', 'og:type', 'website');
+      upsertMeta('property', 'og:url', potliUrl);
+      upsertMeta('property', 'og:title', potliTitle);
+      upsertMeta('property', 'og:description', potliDesc);
+      upsertMeta('property', 'og:image', `${STORE_CONFIG.SITE_BASE_URL}images/SS25-025_1.jpg`);
+      upsertMeta('name', 'twitter:title', potliTitle);
+      upsertMeta('name', 'twitter:description', potliDesc);
+      upsertMeta('name', 'twitter:image', `${STORE_CONFIG.SITE_BASE_URL}images/SS25-025_1.jpg`);
+      removeProductJsonLd();
+      return;
+    }
+
+    if (activeCollection === 'jari-malas') {
+      const jariTitle = 'Buy Wedding & Annaprasan Jari Malas Online in Nepal | New Sujan Store';
+      const jariDesc =
+        'Buy authentic handcrafted Annaprasan (Pasni) & traditional wedding Jari Malas online in Nepal. 18+ designs from NPR 350 with free delivery in Kathmandu.';
+      const jariUrl = `${STORE_CONFIG.SITE_BASE_URL}jari-malas/`;
+      document.title = jariTitle;
+      upsertCanonical(jariUrl);
+      upsertMeta('name', 'description', jariDesc);
+      upsertMeta('property', 'og:type', 'website');
+      upsertMeta('property', 'og:url', jariUrl);
+      upsertMeta('property', 'og:title', jariTitle);
+      upsertMeta('property', 'og:description', jariDesc);
+      upsertMeta('name', 'twitter:title', jariTitle);
+      upsertMeta('name', 'twitter:description', jariDesc);
+      removeProductJsonLd();
+      return;
+    }
+
+    if (activeCollection === 'bridal-sets') {
+      const bridalTitle = 'Buy Nepali Bridal Ghumto, Nariwol & Sagun Sets Online in Nepal | New Sujan Store';
+      const bridalDesc =
+        'Buy authentic Nepali bridal Ghumto veils, decorative Nariwol & Supari Sagun sets, and wedding platters online in Nepal with free Kathmandu delivery.';
+      const bridalUrl = `${STORE_CONFIG.SITE_BASE_URL}bridal-sets/`;
+      document.title = bridalTitle;
+      upsertCanonical(bridalUrl);
+      upsertMeta('name', 'description', bridalDesc);
+      upsertMeta('property', 'og:type', 'website');
+      upsertMeta('property', 'og:url', bridalUrl);
+      upsertMeta('property', 'og:title', bridalTitle);
+      upsertMeta('property', 'og:description', bridalDesc);
+      upsertMeta('name', 'twitter:title', bridalTitle);
+      upsertMeta('name', 'twitter:description', bridalDesc);
+      removeProductJsonLd();
+      return;
+    }
+
+    if (activeCollection === 'traditional-dhago') {
+      const dhagoTitle = 'Buy Traditional Lachha Dori & Sacred Dhago Online in Nepal | New Sujan Store';
+      const dhagoDesc =
+        'Buy authentic handmade Lachha Dori, Shrawan holy green thread, and traditional Sachika wrist threads online in Nepal with free Kathmandu delivery.';
+      const dhagoUrl = `${STORE_CONFIG.SITE_BASE_URL}traditional-dhago/`;
+      document.title = dhagoTitle;
+      upsertCanonical(dhagoUrl);
+      upsertMeta('name', 'description', dhagoDesc);
+      upsertMeta('property', 'og:type', 'website');
+      upsertMeta('property', 'og:url', dhagoUrl);
+      upsertMeta('property', 'og:title', dhagoTitle);
+      upsertMeta('property', 'og:description', dhagoDesc);
+      upsertMeta('name', 'twitter:title', dhagoTitle);
+      upsertMeta('name', 'twitter:description', dhagoDesc);
+      removeProductJsonLd();
+      return;
+    }
+
+    if (activeCollection === 'ceremonial-essentials') {
+      const ceremonialTitle =
+        'Buy Sindur Chopne, Newari Alta & Ceremonial Essentials Online in Nepal | New Sujan Store';
+      const ceremonialDesc =
+        'Buy authentic Nepali Sindur Chopne head covers, Newari Taral Alta red liquid color, and Saptarangi Bhaitika sets online in Nepal with COD.';
+      const ceremonialUrl = `${STORE_CONFIG.SITE_BASE_URL}ceremonial-essentials/`;
+      document.title = ceremonialTitle;
+      upsertCanonical(ceremonialUrl);
+      upsertMeta('name', 'description', ceremonialDesc);
+      upsertMeta('property', 'og:type', 'website');
+      upsertMeta('property', 'og:url', ceremonialUrl);
+      upsertMeta('property', 'og:title', ceremonialTitle);
+      upsertMeta('property', 'og:description', ceremonialDesc);
+      upsertMeta('name', 'twitter:title', ceremonialTitle);
+      upsertMeta('name', 'twitter:description', ceremonialDesc);
+      removeProductJsonLd();
+      return;
+    }
+
+    if (activeCollection === 'bridal-shoes') {
+      const shoesTitle = 'Buy Red Velvet Bridal Makhmal Shoes Online in Nepal | New Sujan Store';
+      const shoesDesc =
+        'Buy authentic red velvet bridal Makhmal shoes with high, medium, and low heels online in Nepal. Golden starburst and floral embroidery for weddings.';
+      const shoesUrl = `${STORE_CONFIG.SITE_BASE_URL}bridal-shoes/`;
+      document.title = shoesTitle;
+      upsertCanonical(shoesUrl);
+      upsertMeta('name', 'description', shoesDesc);
+      upsertMeta('property', 'og:type', 'website');
+      upsertMeta('property', 'og:url', shoesUrl);
+      upsertMeta('property', 'og:title', shoesTitle);
+      upsertMeta('property', 'og:description', shoesDesc);
+      upsertMeta('name', 'twitter:title', shoesTitle);
+      upsertMeta('name', 'twitter:description', shoesDesc);
+      removeProductJsonLd();
+      return;
+    }
+
+    if (activeCollection === 'traditional-jewelry') {
+      const jewelryTitle =
+        'Buy Traditional Nepali Natthi & Bridal Jewelry Online in Nepal | New Sujan Store';
+      const jewelryDesc =
+        'Buy authentic Nepali short Natthi hair accessories with multicolor beads online in Nepal for weddings, pujas, and cultural ceremonies.';
+      const jewelryUrl = `${STORE_CONFIG.SITE_BASE_URL}traditional-jewelry/`;
+      document.title = jewelryTitle;
+      upsertCanonical(jewelryUrl);
+      upsertMeta('name', 'description', jewelryDesc);
+      upsertMeta('property', 'og:type', 'website');
+      upsertMeta('property', 'og:url', jewelryUrl);
+      upsertMeta('property', 'og:title', jewelryTitle);
+      upsertMeta('property', 'og:description', jewelryDesc);
+      upsertMeta('name', 'twitter:title', jewelryTitle);
+      upsertMeta('name', 'twitter:description', jewelryDesc);
+      removeProductJsonLd();
+      return;
+    }
+
     document.title = DEFAULT_TITLE;
     upsertCanonical(STORE_CONFIG.SITE_BASE_URL);
     upsertMeta('name', 'description', DEFAULT_DESCRIPTION);
@@ -176,14 +405,13 @@ export function applyPageSeo(product?: Product): void {
 
   const canonicalUrl = getCanonicalProductUrl(product.code);
   const priceLabel = formatPrice(product.price);
+  const intentTitle = getProductIntentTitle(product);
   const primaryTitle = getPrimaryDarazTitle(product.darazName, product.name);
-  const title = product.darazName
-    ? `${primaryTitle} — ${product.name} (${product.code}) | ${priceLabel} | New Sujan Store`
-    : `${product.name} (${product.code}) — ${priceLabel} | New Sujan Store`;
-  const description = (
-    product.darazName ||
-    `Buy ${product.name} (${product.nepaliName}) in Kathmandu at New Sujan Store. ${product.section} · ${priceLabel}. Free Kathmandu Valley delivery.`
-  ).slice(0, 160);
+
+  const title = `${intentTitle} (${product.code}) — ${priceLabel} | New Sujan Store`;
+
+  const description = `Buy authentic ${primaryTitle} (${product.name}${product.nepaliName ? ` · ${product.nepaliName}` : ''}) online in Nepal at New Sujan Store, Kathmandu. ${product.section} · ${priceLabel}. Free Kathmandu delivery & Cash on Delivery (COD).`;
+
   const primaryImage = toAbsoluteImageUrl(product.images[0] ?? '');
 
   document.title = title;

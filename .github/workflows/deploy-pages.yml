@@ -38,6 +38,12 @@ jobs:
           test -f dist/CNAME
           test -f dist/sitemap.xml
           test -f dist/products/SS25-061/index.html
+          test -f dist/potli-bags/index.html
+          test -f dist/jari-malas/index.html
+          test -f dist/bridal-sets/index.html
+          test -f dist/traditional-dhago/index.html
+          test -f dist/ceremonial-essentials/index.html
+          test -f dist/bridal-shoes/index.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

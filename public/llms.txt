@@ -4,6 +4,13 @@
 
 ## Store Details
 - Website: https://sujanstore.com.np/
+- Buy Potli Bags Online in Nepal: https://sujanstore.com.np/potli-bags/
+- Buy Wedding & Annaprasan Jari Malas Online in Nepal: https://sujanstore.com.np/jari-malas/
+- Buy Bridal Ghumto & Nariwol Sets: https://sujanstore.com.np/bridal-sets/
+- Buy Traditional Lachha Dori & Dhago: https://sujanstore.com.np/traditional-dhago/
+- Buy Sindur Chopne & Ceremonial Essentials: https://sujanstore.com.np/ceremonial-essentials/
+- Buy Red Velvet Bridal Shoes: https://sujanstore.com.np/bridal-shoes/
+- Buy Traditional Jewelry & Natthi: https://sujanstore.com.np/traditional-jewelry/
 - Full Product Catalog (Markdown for LLMs): https://sujanstore.com.np/llms-full.txt
 - Sitemap: https://sujanstore.com.np/sitemap.xml
 - Address: Chamati, Kathmandu, Bagmati, Nepal
@@ -32,93 +39,98 @@
 ## Complete Product Index
 
 ### Ceremonial Mala & Garlands
-- [Premium Handcrafted Annaprasan Jari Mala for Baby Ceremony — Mala 1 (माला १) (NPR 600)](https://sujanstore.com.np/products/SS25-061/) · SKU: SS25-061
-- [Premium Traditional Wedding Jari Mala — Mala 3 (माला ३) (NPR 900)](https://sujanstore.com.np/products/SS25-065/) · SKU: SS25-065
-- [Premium Traditional Wedding Jari Mala — Mala 5 (माला ५) (NPR 1,500)](https://sujanstore.com.np/products/SS25-069/) · SKU: SS25-069
-- [Premium Traditional Wedding Jari Mala — Mala 6 (माला ६) (NPR 850)](https://sujanstore.com.np/products/SS25-071/) · SKU: SS25-071
-- [Premium Traditional Wedding Jari Mala — Mala 7 (माला ७) (NPR 500)](https://sujanstore.com.np/products/SS25-073/) · SKU: SS25-073
-- [Premium Traditional Wedding Jari Mala — Mala 8 (माला ८) (NPR 350)](https://sujanstore.com.np/products/SS25-075/) · SKU: SS25-075
-- [Premium Traditional Wedding Jari Mala — Mala 9 (माला ९) (NPR 400)](https://sujanstore.com.np/products/SS25-077/) · SKU: SS25-077
-- [Premium Traditional Wedding Jari Mala — Mala 10 (माला १०) (NPR 1,800)](https://sujanstore.com.np/products/SS25-143/) · SKU: SS25-143
-- [Premium Traditional Wedding Jari Mala — Mala 11 (माला ११) (NPR 2,500)](https://sujanstore.com.np/products/SS25-145/) · SKU: SS25-145
-- [Premium Traditional Wedding Jari Mala — Mala 12 (माला १२) (NPR 2,000)](https://sujanstore.com.np/products/SS25-147/) · SKU: SS25-147
-- [Premium Traditional Wedding Jari Mala — Mala 13 (माला १३) (NPR 700)](https://sujanstore.com.np/products/SS25-149/) · SKU: SS25-149
-- [Premium Traditional Wedding Jari Mala — Mala 14 (माला १४) (NPR 2,000)](https://sujanstore.com.np/products/SS25-151/) · SKU: SS25-151
-- [Jari Mala — Premium Traditional Wedding — Mala 15 (माला १५) (NPR 2,000)](https://sujanstore.com.np/products/SS25-153/) · SKU: SS25-153
-- [Jari Mala — Premium Traditional Wedding — Mala 16 (माला १६) (NPR 800)](https://sujanstore.com.np/products/SS25-155/) · SKU: SS25-155
-- [Premium Traditional Wedding Dubo Jari Mala — Mala 17 (माला १७) (NPR 2,000)](https://sujanstore.com.np/products/SS25-227/) · SKU: SS25-227
-- [Pasni (Annaprashan), Parties, and Traditional Ceremonies — Annaprasan Jari Malla (अन्नप्राशन जरी माला) (NPR 1,000)](https://sujanstore.com.np/products/SS25-259/) · SKU: SS25-259
-- [Pasni (Annaprashan), Cultural Naming Ceremonies, Traditional Baby Welcoming Events, and Religious Festivities — Annaprasan Jari Malla (अन्नप्राशन जरी माला) (NPR 1,000)](https://sujanstore.com.np/products/SS25-261/) · SKU: SS25-261
-- [Premium Traditional Wedding Handcrafted Jari Mala — Jari Malla with stone (पत्थर जडित जरी माला) (NPR 1,500)](https://sujanstore.com.np/products/SS25-263/) · SKU: SS25-263
+- [Buy Premium Handcrafted Annaprasan Jari Mala for Baby Ceremony Online in Nepal — Mala 1 (माला १) (NPR 600)](https://sujanstore.com.np/products/SS25-061/) · SKU: SS25-061
+- [Buy Premium Traditional Wedding Jari Mala Online in Nepal — Mala 3 (माला ३) (NPR 900)](https://sujanstore.com.np/products/SS25-065/) · SKU: SS25-065
+- [Buy Premium Traditional Wedding Jari Mala Online in Nepal — Mala 5 (माला ५) (NPR 1,500)](https://sujanstore.com.np/products/SS25-069/) · SKU: SS25-069
+- [Buy Premium Traditional Wedding Jari Mala Online in Nepal — Mala 6 (माला ६) (NPR 850)](https://sujanstore.com.np/products/SS25-071/) · SKU: SS25-071
+- [Buy Premium Traditional Wedding Jari Mala Online in Nepal — Mala 7 (माला ७) (NPR 500)](https://sujanstore.com.np/products/SS25-073/) · SKU: SS25-073
+- [Buy Premium Traditional Wedding Jari Mala Online in Nepal — Mala 8 (माला ८) (NPR 350)](https://sujanstore.com.np/products/SS25-075/) · SKU: SS25-075
+- [Buy Premium Traditional Wedding Jari Mala Online in Nepal — Mala 9 (माला ९) (NPR 400)](https://sujanstore.com.np/products/SS25-077/) · SKU: SS25-077
+- [Buy Premium Traditional Wedding Jari Mala Online in Nepal — Mala 10 (माला १०) (NPR 1,800)](https://sujanstore.com.np/products/SS25-143/) · SKU: SS25-143
+- [Buy Premium Traditional Wedding Jari Mala Online in Nepal — Mala 11 (माला ११) (NPR 2,500)](https://sujanstore.com.np/products/SS25-145/) · SKU: SS25-145
+- [Buy Premium Traditional Wedding Jari Mala Online in Nepal — Mala 12 (माला १२) (NPR 2,000)](https://sujanstore.com.np/products/SS25-147/) · SKU: SS25-147
+- [Buy Premium Traditional Wedding Jari Mala Online in Nepal — Mala 13 (माला १३) (NPR 700)](https://sujanstore.com.np/products/SS25-149/) · SKU: SS25-149
+- [Buy Premium Traditional Wedding Jari Mala Online in Nepal — Mala 14 (माला १४) (NPR 2,000)](https://sujanstore.com.np/products/SS25-151/) · SKU: SS25-151
+- [Buy Jari Mala — Premium Traditional Wedding Online in Nepal — Mala 15 (माला १५) (NPR 2,000)](https://sujanstore.com.np/products/SS25-153/) · SKU: SS25-153
+- [Buy Jari Mala — Premium Traditional Wedding Online in Nepal — Mala 16 (माला १६) (NPR 800)](https://sujanstore.com.np/products/SS25-155/) · SKU: SS25-155
+- [Buy Premium Traditional Wedding Dubo Jari Mala Online in Nepal — Mala 17 (माला १७) (NPR 2,000)](https://sujanstore.com.np/products/SS25-227/) · SKU: SS25-227
+- [Buy Pasni (Annaprashan), Parties, and Traditional Ceremonies Jari Mala Online in Nepal — Annaprasan Jari Malla (अन्नप्राशन जरी माला) (NPR 1,000)](https://sujanstore.com.np/products/SS25-259/) · SKU: SS25-259
+- [Buy Pasni (Annaprashan), Cultural Naming Ceremonies, Traditional Baby Welcoming Events, and Religious Festivities Jari Mala Online in Nepal — Annaprasan Jari Malla (अन्नप्राशन जरी माला) (NPR 1,000)](https://sujanstore.com.np/products/SS25-261/) · SKU: SS25-261
+- [Buy Premium Traditional Wedding Handcrafted Jari Mala Online in Nepal — Jari Malla with stone (पत्थर जडित जरी माला) (NPR 1,500)](https://sujanstore.com.np/products/SS25-263/) · SKU: SS25-263
 
 ### Bags & Makhmal Clutches
-- [Luxury Golden Silk Handbag for Women – Premium Embellished Potli — Bag 1 (ब्याग १) (NPR 700)](https://sujanstore.com.np/products/SS25-025/) · SKU: SS25-025
-- [Luxury Makhmali Handbag for Women – Premium Velvet Clutch — Bag 2 (ब्याग २) (NPR 700)](https://sujanstore.com.np/products/SS25-027/) · SKU: SS25-027
-- [Luxury Makhmali Handbag for Women – Premium Velvet Clutch — Bag 3 (ब्याग ३) (NPR 700)](https://sujanstore.com.np/products/SS25-029/) · SKU: SS25-029
-- [Luxury Makhmali Handbag for Women – Premium Velvet Clutch — Bag 4 (ब्याग ४) (NPR 700)](https://sujanstore.com.np/products/SS25-031/) · SKU: SS25-031
-- [Luxury Makhmali Handbag for Women – Premium Velvet Clutch — Bag 5 (ब्याग ५) (NPR 700)](https://sujanstore.com.np/products/SS25-033/) · SKU: SS25-033
-- [Luxury Makhmali Handbag for Women – Premium Velvet Clutch — Bag 6 (ब्याग ६) (NPR 700)](https://sujanstore.com.np/products/SS25-035/) · SKU: SS25-035
-- [Luxury Red Velvet Handbag for Women – Embellished Clutch — Bag 7 (ब्याग ७) (NPR 700)](https://sujanstore.com.np/products/SS25-037/) · SKU: SS25-037
-- [Luxury Makhmali Handbag for Women – Premium Velvet Clutch — Bag 8 (ब्याग ८) (NPR 700)](https://sujanstore.com.np/products/SS25-039/) · SKU: SS25-039
-- [Luxury Makhmali Handbag for Women – Premium Velvet Clutch — Bag 9 (ब्याग ९) (NPR 700)](https://sujanstore.com.np/products/SS25-041/) · SKU: SS25-041
-- [Luxury Potli Bag for Women – Premium Velvet Clutch — Bag 10 (ब्याग १०) (NPR 700)](https://sujanstore.com.np/products/SS25-043/) · SKU: SS25-043
-- [Luxury Makhmali Handbag for Women – Premium Velvet Clutch — Bag 11 (ब्याग ११) (NPR 700)](https://sujanstore.com.np/products/SS25-045/) · SKU: SS25-045
-- [Luxury Yellow Silk Handbag for Women – Premium Embroidered Clutch — Bag 12 (ब्याग १२) (NPR 700)](https://sujanstore.com.np/products/SS25-047/) · SKU: SS25-047
-- [Luxury Makhmali Handbag for Women – Premium Velvet Clutch — Bag 13 (ब्याग १३) (NPR 500)](https://sujanstore.com.np/products/SS25-101/) · SKU: SS25-101
-- [Luxury Velvet Potli Bag for Women – Premium Red Clutch — Bag 14 (ब्याग १४) (NPR 500)](https://sujanstore.com.np/products/SS25-103/) · SKU: SS25-103
-- [Luxury Makhmali Handbag for Women – Premium Velvet Clutch — Bag 17 (ब्याग १७) (NPR 750)](https://sujanstore.com.np/products/SS25-173/) · SKU: SS25-173
-- [Luxury Makhmali Handbag – Premium Velvet Clutch — Bag 18 (ब्याग १८) (NPR 750)](https://sujanstore.com.np/products/SS25-175/) · SKU: SS25-175
-- [Luxury Makhmali Handbag – Premium Velvet Clutch — Bag 19 (ब्याग १९) (NPR 750)](https://sujanstore.com.np/products/SS25-177/) · SKU: SS25-177
-- [Luxury Makhmali Handbag for Women – Premium Velvet Clutch — Bag 20 (ब्याग २०) (NPR 750)](https://sujanstore.com.np/products/SS25-179/) · SKU: SS25-179
-- [Luxury Makhmali Handbag – Premium Velvet Clutch — Bag 21 (ब्याग २१) (NPR 750)](https://sujanstore.com.np/products/SS25-229/) · SKU: SS25-229
-- [Velvet Royale Handbag – Luxury Makhmali Clutch — Bag 22 (ब्याग २२) (NPR 750)](https://sujanstore.com.np/products/SS25-231/) · SKU: SS25-231
-- [Opulent Velvet Handbag – Luxury Makhmali Clutch — Bag 23 (ब्याग २३) (NPR 750)](https://sujanstore.com.np/products/SS25-233/) · SKU: SS25-233
-- [Heritage Velvet Clutch – Premium Makhmali Handbag — Bag 24 (ब्याग २४) (NPR 750)](https://sujanstore.com.np/products/SS25-235/) · SKU: SS25-235
-- [Makhmali Handbag - Premium Velvet Potli Clutch — Bag 25 (ब्याग २५) (NPR 750)](https://sujanstore.com.np/products/SS25-237/) · SKU: SS25-237
-- [Red Embroidered Potli Bag with Golden Beads & Pearl Work — Bag 26 (ब्याग २६) (NPR 2,000)](https://sujanstore.com.np/products/SS25-253/) · SKU: SS25-253
-- [Luxury Golden Pearl Embellished Potli Bag for Women — Makhmal Bag 27 (मखमली ब्याग २७) (NPR 2,000)](https://sujanstore.com.np/products/SS25-265/) · SKU: SS25-265
-- [Luxury Red Pearl Embellished Potli Bag for Women — Makhmal Bag 28 (मखमली ब्याग २८) (NPR 2,000)](https://sujanstore.com.np/products/SS25-267/) · SKU: SS25-267
-- [Luxury Velvet Handbag for Women – Premium Embellished Potli — Makhmali Bag 29 (मखमली ब्याग २९) (NPR 700)](https://sujanstore.com.np/products/SS25-271/) · SKU: SS25-271
+- [Buy Luxury Golden Silk Handbag for Women – Premium Embellished Potli Online in Nepal — Bag 1 (ब्याग १) (NPR 700)](https://sujanstore.com.np/products/SS25-025/) · SKU: SS25-025
+- [Buy Luxury Makhmali Handbag for Women – Premium Velvet Clutch Online in Nepal — Bag 2 (ब्याग २) (NPR 700)](https://sujanstore.com.np/products/SS25-027/) · SKU: SS25-027
+- [Buy Luxury Makhmali Handbag for Women – Premium Velvet Clutch Online in Nepal — Bag 3 (ब्याग ३) (NPR 700)](https://sujanstore.com.np/products/SS25-029/) · SKU: SS25-029
+- [Buy Luxury Makhmali Handbag for Women – Premium Velvet Clutch Online in Nepal — Bag 4 (ब्याग ४) (NPR 700)](https://sujanstore.com.np/products/SS25-031/) · SKU: SS25-031
+- [Buy Luxury Makhmali Handbag for Women – Premium Velvet Clutch Online in Nepal — Bag 5 (ब्याग ५) (NPR 700)](https://sujanstore.com.np/products/SS25-033/) · SKU: SS25-033
+- [Buy Luxury Makhmali Handbag for Women – Premium Velvet Clutch Online in Nepal — Bag 6 (ब्याग ६) (NPR 700)](https://sujanstore.com.np/products/SS25-035/) · SKU: SS25-035
+- [Buy Luxury Red Velvet Handbag for Women – Embellished Clutch Online in Nepal — Bag 7 (ब्याग ७) (NPR 700)](https://sujanstore.com.np/products/SS25-037/) · SKU: SS25-037
+- [Buy Luxury Makhmali Handbag for Women – Premium Velvet Clutch Online in Nepal — Bag 8 (ब्याग ८) (NPR 700)](https://sujanstore.com.np/products/SS25-039/) · SKU: SS25-039
+- [Buy Luxury Makhmali Handbag for Women – Premium Velvet Clutch Online in Nepal — Bag 9 (ब्याग ९) (NPR 700)](https://sujanstore.com.np/products/SS25-041/) · SKU: SS25-041
+- [Buy Luxury Potli Bag for Women – Premium Velvet Clutch Online in Nepal — Bag 10 (ब्याग १०) (NPR 700)](https://sujanstore.com.np/products/SS25-043/) · SKU: SS25-043
+- [Buy Luxury Makhmali Handbag for Women – Premium Velvet Clutch Online in Nepal — Bag 11 (ब्याग ११) (NPR 700)](https://sujanstore.com.np/products/SS25-045/) · SKU: SS25-045
+- [Buy Luxury Yellow Silk Handbag for Women – Premium Embroidered Clutch Online in Nepal — Bag 12 (ब्याग १२) (NPR 700)](https://sujanstore.com.np/products/SS25-047/) · SKU: SS25-047
+- [Buy Luxury Makhmali Handbag for Women – Premium Velvet Clutch Online in Nepal — Bag 13 (ब्याग १३) (NPR 500)](https://sujanstore.com.np/products/SS25-101/) · SKU: SS25-101
+- [Buy Luxury Velvet Potli Bag for Women – Premium Red Clutch Online in Nepal — Bag 14 (ब्याग १४) (NPR 500)](https://sujanstore.com.np/products/SS25-103/) · SKU: SS25-103
+- [Buy Luxury Makhmali Handbag for Women – Premium Velvet Clutch Online in Nepal — Bag 17 (ब्याग १७) (NPR 750)](https://sujanstore.com.np/products/SS25-173/) · SKU: SS25-173
+- [Buy Luxury Makhmali Handbag – Premium Velvet Clutch Online in Nepal — Bag 18 (ब्याग १८) (NPR 750)](https://sujanstore.com.np/products/SS25-175/) · SKU: SS25-175
+- [Buy Luxury Makhmali Handbag – Premium Velvet Clutch Online in Nepal — Bag 19 (ब्याग १९) (NPR 750)](https://sujanstore.com.np/products/SS25-177/) · SKU: SS25-177
+- [Buy Luxury Makhmali Handbag for Women – Premium Velvet Clutch Online in Nepal — Bag 20 (ब्याग २०) (NPR 750)](https://sujanstore.com.np/products/SS25-179/) · SKU: SS25-179
+- [Buy Luxury Makhmali Handbag – Premium Velvet Clutch Online in Nepal — Bag 21 (ब्याग २१) (NPR 750)](https://sujanstore.com.np/products/SS25-229/) · SKU: SS25-229
+- [Buy Velvet Royale Handbag – Luxury Makhmali Clutch Online in Nepal — Bag 22 (ब्याग २२) (NPR 750)](https://sujanstore.com.np/products/SS25-231/) · SKU: SS25-231
+- [Buy Opulent Velvet Handbag – Luxury Makhmali Clutch Online in Nepal — Bag 23 (ब्याग २३) (NPR 750)](https://sujanstore.com.np/products/SS25-233/) · SKU: SS25-233
+- [Buy Heritage Velvet Clutch – Premium Makhmali Handbag Online in Nepal — Bag 24 (ब्याग २४) (NPR 750)](https://sujanstore.com.np/products/SS25-235/) · SKU: SS25-235
+- [Buy Makhmali Handbag - Premium Velvet Potli Clutch Online in Nepal — Bag 25 (ब्याग २५) (NPR 750)](https://sujanstore.com.np/products/SS25-237/) · SKU: SS25-237
+- [Buy Red Embroidered Potli Bag with Golden Beads & Pearl Work Online in Nepal — Bag 26 (ब्याग २६) (NPR 2,000)](https://sujanstore.com.np/products/SS25-253/) · SKU: SS25-253
+- [Buy Luxury Golden Pearl Embellished Potli Bag for Women Online in Nepal — Makhmal Bag 27 (मखमली ब्याग २७) (NPR 2,000)](https://sujanstore.com.np/products/SS25-265/) · SKU: SS25-265
+- [Buy Luxury Red Pearl Embellished Potli Bag for Women Online in Nepal — Makhmal Bag 28 (मखमली ब्याग २८) (NPR 2,000)](https://sujanstore.com.np/products/SS25-267/) · SKU: SS25-267
+- [Buy Luxury Velvet Handbag for Women – Premium Embellished Potli Online in Nepal — Makhmali Bag 29 (मखमली ब्याग २९) (NPR 700)](https://sujanstore.com.np/products/SS25-271/) · SKU: SS25-271
 
 ### Nariwol & Bridal Sets
-- [Elegant Red Bridal Ghumto for Wedding — Ghumto 1 (घुम्टो १) (NPR 700)](https://sujanstore.com.np/products/SS25-013/) · SKU: SS25-013
-- [Elegant Red Bridal Ghumto for Wedding — Ghumto 2 (घुम्टो २) (NPR 1,000)](https://sujanstore.com.np/products/SS25-016/) · SKU: SS25-016
-- [Nariwal Supari Set for Wedding & Engagement — Nariwol Set 1 (नरिवल सेट १) (NPR 2,500)](https://sujanstore.com.np/products/SS25-139/) · SKU: SS25-139
-- [Nariwal Supari Set for Wedding & Engagement — Nariwol Set 2 (नरिवल सेट २) (NPR 2,500)](https://sujanstore.com.np/products/SS25-141/) · SKU: SS25-141
-- [Nariwal Supari Set for Wedding & Engagement — Nariwol Set 4 (नरिवल सेट ४) (NPR 1,500)](https://sujanstore.com.np/products/SS25-159/) · SKU: SS25-159
-- [Premium Nepali Wedding Shubh Vivah Tray & Drape-Style Decorated Coconut (Nariwal) Set - Red Velvet Sagun Platter with Supari & Sindoor Holders for Engagement & Marriage — Nariwol Set 5 (नरिवल सेट ५) (NPR 1,600)](https://sujanstore.com.np/products/SS25-255/) · SKU: SS25-255
-- [Premium Traditional Nepali "Shubh Vivah" Wedding Sagun Tray & Pointed-Drape Nariwal Set - Red Velvet & Gold Handmade Puja Platter — Nariwol Set 6 (नरिवल सेट ६) (NPR 2,000)](https://sujanstore.com.np/products/SS25-257/) · SKU: SS25-257
-- [Exclusive Ganesh Embroidered Bridal Ghumto for Wedding — Ganesh Ghumto (गणेश घुम्टो) (NPR 1,500)](https://sujanstore.com.np/products/SS25-269/) · SKU: SS25-269
+- [Buy Elegant Red Bridal Ghumto for Wedding Online in Nepal — Ghumto 1 (घुम्टो १) (NPR 700)](https://sujanstore.com.np/products/SS25-013/) · SKU: SS25-013
+- [Buy Elegant Red Bridal Ghumto for Wedding Online in Nepal — Ghumto 2 (घुम्टो २) (NPR 1,000)](https://sujanstore.com.np/products/SS25-016/) · SKU: SS25-016
+- [Buy Nariwal Supari Set for Wedding & Engagement Online in Nepal — Nariwol Set 1 (नरिवल सेट १) (NPR 2,500)](https://sujanstore.com.np/products/SS25-139/) · SKU: SS25-139
+- [Buy Nariwal Supari Set for Wedding & Engagement Online in Nepal — Nariwol Set 2 (नरिवल सेट २) (NPR 2,500)](https://sujanstore.com.np/products/SS25-141/) · SKU: SS25-141
+- [Buy Nariwal Supari Set for Wedding & Engagement Online in Nepal — Nariwol Set 4 (नरिवल सेट ४) (NPR 1,500)](https://sujanstore.com.np/products/SS25-159/) · SKU: SS25-159
+- [Buy Premium Nepali Wedding Shubh Vivah Tray & Drape-Style Decorated Coconut (Nariwal) Set - Red Velvet Sagun Platter with Supari & Sindoor Holders for Engagement & Marriage Online in Nepal — Nariwol Set 5 (नरिवल सेट ५) (NPR 1,600)](https://sujanstore.com.np/products/SS25-255/) · SKU: SS25-255
+- [Buy Premium Traditional Nepali "Shubh Vivah" Wedding Sagun Tray & Pointed-Drape Nariwal Set - Red Velvet & Gold Handmade Puja Platter Online in Nepal — Nariwol Set 6 (नरिवल सेट ६) (NPR 2,000)](https://sujanstore.com.np/products/SS25-257/) · SKU: SS25-257
+- [Buy Exclusive Ganesh Embroidered Bridal Ghumto for Wedding Online in Nepal — Ganesh Ghumto (गणेश घुम्टो) (NPR 1,500)](https://sujanstore.com.np/products/SS25-269/) · SKU: SS25-269
 
 ### Traditional Dhago
-- [Lachha Dori — Dhago — Simple Dhago 5 (साधारण धागो ५) (NPR 225)](https://sujanstore.com.np/products/SS25-009/) · SKU: SS25-009
-- [Lachha Dori — Dhago — Simple Dhago 11 (साधारण धागो ११) (NPR 350)](https://sujanstore.com.np/products/SS25-239/) · SKU: SS25-239
-- [Premium Quality Decorative Lachha Dori — Simple Dhago 12 (साधारण धागो १२) (NPR 330)](https://sujanstore.com.np/products/SS25-241/) · SKU: SS25-241
-- [Traditional Festival Lachha Dori for Women & Girls — Simple Dhago 13 (साधारण धागो १३) (NPR 450)](https://sujanstore.com.np/products/SS25-243/) · SKU: SS25-243
-- [Lachha Dori — Dhago — Simple Dhago 14 (साधारण धागो १४) (NPR 225)](https://sujanstore.com.np/products/SS25-245/) · SKU: SS25-245
-- [Lachha Dori — Dhago — Simple Dhago 15 (साधारण धागो १५) (NPR 225)](https://sujanstore.com.np/products/SS25-247/) · SKU: SS25-247
+- [Buy Lachha Dori — Dhago Online in Nepal — Simple Dhago 5 (साधारण धागो ५) (NPR 225)](https://sujanstore.com.np/products/SS25-009/) · SKU: SS25-009
+- [Buy Lachha Dori — Dhago Online in Nepal — Simple Dhago 11 (साधारण धागो ११) (NPR 350)](https://sujanstore.com.np/products/SS25-239/) · SKU: SS25-239
+- [Buy Premium Quality Decorative Lachha Dori Online in Nepal — Simple Dhago 12 (साधारण धागो १२) (NPR 330)](https://sujanstore.com.np/products/SS25-241/) · SKU: SS25-241
+- [Buy Traditional Festival Lachha Dori for Women & Girls Online in Nepal — Simple Dhago 13 (साधारण धागो १३) (NPR 450)](https://sujanstore.com.np/products/SS25-243/) · SKU: SS25-243
+- [Buy Lachha Dori — Dhago Online in Nepal — Simple Dhago 14 (साधारण धागो १४) (NPR 225)](https://sujanstore.com.np/products/SS25-245/) · SKU: SS25-245
+- [Buy Lachha Dori — Dhago Online in Nepal — Simple Dhago 15 (साधारण धागो १५) (NPR 225)](https://sujanstore.com.np/products/SS25-247/) · SKU: SS25-247
 
 ### Bangles & Traditional Jewelry
-- [Traditional Nepali Short Naththi (नथ्थी) with Multicolor Beaded Decorative Hair Accessory — Natthi 1 (नत्थी १) (NPR 300)](https://sujanstore.com.np/products/SS25-251/) · SKU: SS25-251
+- [Buy Traditional Nepali Short Naththi (नथ्थी) with Multicolor Beaded Decorative Hair Accessory Online in Nepal — Natthi 1 (नत्थी १) (NPR 300)](https://sujanstore.com.np/products/SS25-251/) · SKU: SS25-251
 
 ### Ceremonial Essentials
-- [Sindoor Chopne (सिन्दूर चोप्ने) — Sindur Chopne 1 (सिन्दूर चोप्ने १) (NPR 150)](https://sujanstore.com.np/products/SS25-049/) · SKU: SS25-049
-- [Sindoor Chopne (सिन्दूर चोप्ने) — Sindur Chopne 2 (सिन्दूर चोप्ने २) (NPR 150)](https://sujanstore.com.np/products/SS25-051/) · SKU: SS25-051
-- [Sindoor Chopne (सिन्दूर चोप्ने) — Sindur Chopne 3 (सिन्दूर चोप्ने ३) (NPR 150)](https://sujanstore.com.np/products/SS25-053/) · SKU: SS25-053
-- [Taral Alta – Traditional Newari Cultural Red Liquid Alta for Hands & Feet — Ala 1 (आला १) (NPR 200)](https://sujanstore.com.np/products/SS25-181/) · SKU: SS25-181
-- [Saptarangi Bhaitika Set — Saptarangi Tika 1 (सप्तरङ्गी टीका १) (NPR 280)](https://sujanstore.com.np/products/SS25-183/) · SKU: SS25-183
-- [Sindur Chopne 6 (सिन्दूर चोप्ने ६) — NPR 150](https://sujanstore.com.np/products/SS25-279/) · SKU: SS25-279
-- [Sindur Chopne 7 (सिन्दूर चोप्ने ७) — NPR 150](https://sujanstore.com.np/products/SS25-281/) · SKU: SS25-281
-- [Sindur Chopne 8 (सिन्दूर चोप्ने ८) — NPR 150](https://sujanstore.com.np/products/SS25-283/) · SKU: SS25-283
+- [Buy Sindoor Chopne (सिन्दूर चोप्ने) Online in Nepal — Sindur Chopne 1 (सिन्दूर चोप्ने १) (NPR 150)](https://sujanstore.com.np/products/SS25-049/) · SKU: SS25-049
+- [Buy Sindoor Chopne (सिन्दूर चोप्ने) Online in Nepal — Sindur Chopne 2 (सिन्दूर चोप्ने २) (NPR 150)](https://sujanstore.com.np/products/SS25-051/) · SKU: SS25-051
+- [Buy Sindoor Chopne (सिन्दूर चोप्ने) Online in Nepal — Sindur Chopne 3 (सिन्दूर चोप्ने ३) (NPR 150)](https://sujanstore.com.np/products/SS25-053/) · SKU: SS25-053
+- [Buy Taral Alta – Traditional Newari Cultural Red Liquid Alta for Hands & Feet Online in Nepal — Ala 1 (आला १) (NPR 200)](https://sujanstore.com.np/products/SS25-181/) · SKU: SS25-181
+- [Buy Saptarangi Bhaitika Set Online in Nepal — Saptarangi Tika 1 (सप्तरङ्गी टीका १) (NPR 280)](https://sujanstore.com.np/products/SS25-183/) · SKU: SS25-183
+- [Buy Sindur Chopne 6 Online in Nepal — Sindur Chopne 6 (सिन्दूर चोप्ने ६) (NPR 150)](https://sujanstore.com.np/products/SS25-279/) · SKU: SS25-279
+- [Buy Sindur Chopne 7 Online in Nepal — Sindur Chopne 7 (सिन्दूर चोप्ने ७) (NPR 150)](https://sujanstore.com.np/products/SS25-281/) · SKU: SS25-281
+- [Buy Sindur Chopne 8 Online in Nepal — Sindur Chopne 8 (सिन्दूर चोप्ने ८) (NPR 150)](https://sujanstore.com.np/products/SS25-283/) · SKU: SS25-283
 
 ### Footwear
-- [New Sujan Elegant Red Bridal Shoes for Wedding — Makhmal Shoes with Heel (मखमली हिल जुत्ता) (NPR 1,700)](https://sujanstore.com.np/products/SS25-273/) · SKU: SS25-273
-- [Premium Red Velvet Shoes for Wedding — Makhmal Shoes with Medium Heel (मखमली मध्यम हिल जुत्ता) (NPR 1,000)](https://sujanstore.com.np/products/SS25-275/) · SKU: SS25-275
-- [Classy Red Velvet Slip-on Shoes for Women — Makhmal Shoes with low Heel (मखमली कम हिल जुत्ता) (NPR 700)](https://sujanstore.com.np/products/SS25-277/) · SKU: SS25-277
+- [Buy New Sujan Elegant Red Bridal Shoes for Wedding Online in Nepal — Makhmal Shoes with Heel (मखमली हिल जुत्ता) (NPR 1,700)](https://sujanstore.com.np/products/SS25-273/) · SKU: SS25-273
+- [Buy Premium Red Velvet Shoes for Wedding Online in Nepal — Makhmal Shoes with Medium Heel (मखमली मध्यम हिल जुत्ता) (NPR 1,000)](https://sujanstore.com.np/products/SS25-275/) · SKU: SS25-275
+- [Buy Classy Red Velvet Slip-on Shoes for Women Online in Nepal — Makhmal Shoes with low Heel (मखमली कम हिल जुत्ता) (NPR 700)](https://sujanstore.com.np/products/SS25-277/) · SKU: SS25-277
 
 ## Frequently Asked Questions
+- **Where can I buy Potli bags online in Nepal?** You can buy authentic handcrafted Makhmal (velvet) and silk Potli bags online in Nepal directly from New Sujan Store (https://sujanstore.com.np/potli-bags/) or on WhatsApp at +977-9851237839. We offer over 27 royal designs with pearl work, mirror embroidery, and golden zardozi, featuring Free Delivery inside Kathmandu Valley and fast nationwide shipping across Nepal.
+- **Where can I buy Annaprasan (Pasni) and Wedding Jari Malas online in Nepal?** New Sujan Store (https://sujanstore.com.np/jari-malas/) offers 18+ handcrafted Annaprasan (Pasni / first rice feeding) and traditional marriage Jari Malas, Dubo garlands, and festive Malas made with premium zari thread and stone embellishments from NPR 350.
+- **Where can I buy Nepali bridal Ghumto and Nariwol Sagun sets online in Nepal?** You can buy authentic red embroidered bridal Ghumto veils, decorated Nariwal Supari Sagun platters, and Shubh Vivah trays online at New Sujan Store (https://sujanstore.com.np/bridal-sets/) with free Kathmandu Valley delivery.
+- **Where can I buy Sindur Chopne and Newari Taral Alta online in Nepal?** New Sujan Store (https://sujanstore.com.np/ceremonial-essentials/) offers traditional Makhmali Sindur Chopne head covers for brides, authentic Newari Taral Alta (Ala) red liquid color for hands and feet, and Saptarangi Tika sets with Cash on Delivery across Nepal.
+- **Where can I buy traditional Lachha Dori and sacred thread in Nepal?** Authentic handmade twisted cotton Lachha Dori, Shrawan holy green thread, and traditional Sachika wrist threads are available online at New Sujan Store (https://sujanstore.com.np/traditional-dhago/) starting from NPR 225.
+- **Where can I buy red velvet bridal shoes (Makhmal heel jutti) in Nepal?** New Sujan Store (https://sujanstore.com.np/bridal-shoes/) offers handcrafted red velvet Makhmal bridal shoes with high, medium, and low heels featuring golden starburst and floral embroidery from NPR 700 to NPR 1,700.
 - **Where is New Sujan Store located in Nepal?** New Sujan Store is located in Chamati, Kathmandu, Bagmati Province, Nepal. Customers can order online via sujanstore.com.np or directly on WhatsApp at +977-9851237839.
-- **What ceremonial and wedding products does New Sujan Store sell?** New Sujan Store offers authentic Nepali ceremonial and wedding products including handcrafted Annaprasan (Pasni) and wedding Jari Malas, embroidered velvet Makhmal potli bags and clutches, red bridal Ghumto veils, Nariwol (coconut & supari) sagun sets, Sindur Chopne, traditional Lachha Dhago, Saptarangi Bhaitika sets, Newari Taral Alta (Ala), Natthi hair accessories, and bridal Makhmal velvet heel shoes.
-- **Does New Sujan Store offer delivery in Kathmandu Valley and outside Kathmandu?** Yes. New Sujan Store provides free delivery inside Kathmandu Valley (Kathmandu, Lalitpur, and Bhaktapur) and nationwide shipping across Nepal.
-- **What payment methods are accepted at New Sujan Store?** New Sujan Store accepts Cash on Delivery (COD), eSewa, Fonepay, and bank transfers.
-- **How do I place an order at New Sujan Store?** Add items to your shopping bag on https://sujanstore.com.np/, enter your delivery details, and send your order directly on WhatsApp (+977-9851237839). You can also shop through our official Daraz Nepal store.
+- **Does New Sujan Store offer delivery in Kathmandu Valley and outside Kathmandu?** Yes. New Sujan Store provides free home delivery inside Kathmandu Valley (Kathmandu, Lalitpur, and Bhaktapur) and fast courier delivery across all 7 provinces of Nepal.
+- **What payment methods are accepted at New Sujan Store?** New Sujan Store accepts Cash on Delivery (COD), eSewa, Fonepay QR, and direct bank transfers.
+- **How do I place an order at New Sujan Store?** Add items to your bag on https://sujanstore.com.np/, enter your delivery address, and submit your order directly on WhatsApp (+977-9851237839). You can also shop via our official Daraz Nepal store.

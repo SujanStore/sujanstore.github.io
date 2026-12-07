@@ -52,6 +52,7 @@ import {
 import { type Language, TRANSLATIONS } from './lib/i18n';
 import {
   buildOrderMessage,
+  buildOrderMailtoUrl,
   buildOrderReference,
   buildWhatsAppUrl,
   submitOrderEmailNotification,
@@ -100,7 +101,37 @@ function StoreApp() {
   const [syncState, setSyncState] = useState<SyncState>('idle');
 
   const [activeView, setActiveView] = useState<NavView>(NavView.COLLECTION);
-  const [activeSection, setActiveSection] = useState<string>(FilterTab.ALL);
+  const [activeSection, setActiveSection] = useState<string>(() => {
+    try {
+      const path = window.location.pathname.toLowerCase();
+      if (path.startsWith('/potli-bags') || path.startsWith('/collections/potli-bags')) {
+        return 'Bags & Makhmal Clutches';
+      }
+      if (path.startsWith('/jari-malas') || path.startsWith('/annaprasan-mala')) {
+        return 'Ceremonial Mala & Garlands';
+      }
+      if (
+        path.startsWith('/bridal-sets') ||
+        path.startsWith('/bridal-ghumto') ||
+        path.startsWith('/nariwol-sets')
+      ) {
+        return 'Nariwol & Bridal Sets';
+      }
+      if (path.startsWith('/traditional-dhago') || path.startsWith('/lachha-dori')) {
+        return 'Traditional Dhago';
+      }
+      if (path.startsWith('/ceremonial-essentials') || path.startsWith('/sindur-chopne')) {
+        return 'Ceremonial Essentials';
+      }
+      if (path.startsWith('/bridal-shoes') || path.startsWith('/makhmal-shoes')) {
+        return 'Footwear';
+      }
+      if (path.startsWith('/traditional-jewelry')) {
+        return 'Bangles & Traditional Jewelry';
+      }
+    } catch {}
+    return FilterTab.ALL;
+  });
   const [searchQuery, setSearchQuery] = useState<string>(() => readSearchQueryFromUrl());
   const [sortOption, setSortOption] = useState<SortOption>(SortOption.FEATURED);
 
@@ -893,7 +924,7 @@ function StoreApp() {
           customer
         );
         const whatsAppUrl = buildWhatsAppUrl(message);
-        const draftReceipt = {
+        const draftBase = {
           orderId,
           createdAt: new Date().toISOString(),
           customer: { ...customer },
@@ -903,6 +934,8 @@ function StoreApp() {
           message,
           whatsAppUrl,
         };
+        const mailtoUrl = buildOrderMailtoUrl(draftBase);
+        const draftReceipt = { ...draftBase, mailtoUrl };
 
         const emailSent = await submitOrderEmailNotification(draftReceipt);
         const fullReceipt: OrderReceipt = { ...draftReceipt, emailSent };

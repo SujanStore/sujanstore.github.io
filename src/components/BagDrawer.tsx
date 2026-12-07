@@ -1,7 +1,9 @@
 import {
+  AlertCircle,
   CheckCircle2,
   Copy,
   ExternalLink,
+  Mail,
   MessageCircle,
   Minus,
   Plus,
@@ -11,7 +13,9 @@ import {
   X,
 } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
+import { STORE_CONFIG } from '../config/store';
 import { formatNpr, formatPrice } from '../lib/catalog';
+import { buildOrderMailtoUrl } from '../lib/order';
 import type { CartEntry, CustomerDetails, OrderReceipt } from '../types';
 import { ProductImage } from './ProductImage';
 
@@ -167,6 +171,43 @@ export function BagDrawer({
                 </div>
               </div>
 
+              {/* Email Notification Status */}
+              <div
+                className={`mt-3.5 flex items-start gap-2.5 rounded-xl p-3 text-xs leading-relaxed ${
+                  orderReceipt.emailSent
+                    ? 'border border-[#1B8A4B]/20 bg-[#F0FDF4] text-[#146C3A]'
+                    : 'border border-[#D97706]/20 bg-[#FFFBEB] text-[#92400E]'
+                }`}
+              >
+                {orderReceipt.emailSent ? (
+                  <>
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#1B8A4B]"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <span className="font-semibold">Automatic email notification dispatched</span>
+                      <p className="mt-0.5 text-[11px] opacity-90">
+                        Notification routed to store owner ({STORE_CONFIG.ORDER_EMAIL}) and CC team.
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <AlertCircle
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <span className="font-semibold">Email backup ready</span>
+                      <p className="mt-0.5 text-[11px] opacity-90">
+                        Tap &ldquo;Email Order to Store&rdquo; below or send on WhatsApp to confirm delivery.
+                      </p>
+                    </div>
+                  </>
+                )}
+              </div>
+
               <div className="mt-5 space-y-2.5">
                 <a
                   href={orderReceipt.whatsAppUrl}
@@ -177,6 +218,14 @@ export function BagDrawer({
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Open WhatsApp to Send Order</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={orderReceipt.mailtoUrl || buildOrderMailtoUrl(orderReceipt)}
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#6B182C]/30 bg-[#FAF8F5] px-5 text-sm font-semibold text-[#6B182C] transition-colors hover:bg-[#F9EFF1]"
+                >
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  <span>Email Order to Store</span>
                 </a>
 
                 <button
