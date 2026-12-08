@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Mail, MapPin, MessageCircle, QrCode } from 'lucide-react';
 import { STORE_CONFIG } from '../config/store';
 
 interface AboutSectionProps {
@@ -112,6 +112,21 @@ export function AboutSection({ productCount, onBrowseCollection }: AboutSectionP
                 <p className="text-xs text-[#61585A]">Boutique &amp; Delivery</p>
                 <p className="text-sm font-semibold text-[#181314]">
                   Chamati, Kathmandu · All Nepal Delivery
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl bg-[#FAF8F5] p-3.5 border border-[#E6DFD6]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#C4161C] border border-[#E6DFD6]">
+                <QrCode className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-[#181314]">Fonepay Digital Payments</span>
+                  <span className="rounded bg-[#C4161C] px-1.5 py-0.2 text-[9px] font-bold text-white uppercase">NRB</span>
+                </div>
+                <p className="text-[11px] text-[#61585A] mt-0.5">
+                  Terminal: <span className="font-mono text-[#181314] font-semibold">2222110019624167</span> · Nayabazar
                 </p>
               </div>
             </div>

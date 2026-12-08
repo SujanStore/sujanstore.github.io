@@ -117,6 +117,38 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    // --- Validation Blueprint: StoreOrder (Centralized Queue & Public Tracking) ---
+    function isValidStoreOrder(data, orderId) {
+      return data.keys().hasAll([
+          'orderId', 'customerName', 'customerPhone', 'deliveryAddress',
+          'notes', 'channel', 'status', 'paymentMethod', 'paymentStatus',
+          'items', 'totalPieces', 'totalNpr', 'emailSent', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'customerName', 'customerPhone', 'deliveryAddress',
+          'notes', 'channel', 'status', 'paymentMethod', 'paymentStatus',
+          'paymentTxnId', 'items', 'totalPieces', 'totalNpr', 'emailSent',
+          'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.orderId is string && data.orderId == orderId && data.orderId.size() >= 4 && data.orderId.size() <= 64 && isValidId(data.orderId)
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.customerPhone is string && data.customerPhone.size() >= 7 && data.customerPhone.size() <= 40
+        && data.deliveryAddress is string && data.deliveryAddress.size() >= 3 && data.deliveryAddress.size() <= 300
+        && data.notes is string && data.notes.size() <= 500
+        && data.channel in ['whatsapp', 'copy', 'email', 'web']
+        && data.status in ['pending', 'confirmed', 'delivered', 'cancelled']
+        && data.paymentMethod in ['cod', 'fonepay_qr', 'esewa_qr']
+        && data.paymentStatus in ['pending', 'paid', 'cod']
+        && (!('paymentTxnId' in data) || (data.paymentTxnId is string && data.paymentTxnId.size() <= 100))
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 500))
+        && isValidOrderItems(data.items)
+        && data.totalPieces is int && data.totalPieces >= 1 && data.totalPieces <= 500
+        && data.totalNpr is number && data.totalNpr >= 0 && data.totalNpr <= 5000000
+        && data.emailSent is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // --- Validation Blueprint: Review ---
     function isValidReview(data, reviewId) {
       return data.keys().hasAll([
@@ -223,6 +255,34 @@ service cloud.firestore {
     // --- Collection Group: orders (Store Admin Oversight) ---
     match /{path=**}/orders/{orderId} {
       allow read: if isAdmin();
+    }
+
+    // --- Collection: /store_orders/{orderId} (Centralized Admin Queue & Public Tracking) ---
+    match /store_orders/{orderId} {
+      // Public single-order status lookup (customer enters exact order reference)
+      allow get: if isValidId(orderId);
+      // Only admins can list/browse all customer orders (protects PII)
+      allow list: if isAdmin();
+
+      // Any customer can submit a new order with pending status
+      allow create: if isValidId(orderId)
+        && isValidStoreOrder(incoming(), orderId)
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Only admins can update status/paymentStatus/adminNotes
+      allow update: if isValidId(orderId)
+        && isValidStoreOrder(incoming(), orderId)
+        && incoming().orderId == existing().orderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'paymentStatus', 'adminNotes', 'updatedAt'
+        ]);
+
+      allow delete: if false;
     }
 
     // --- Collection: /reviews/{reviewId} (Community Reviews) ---

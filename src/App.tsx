@@ -18,6 +18,7 @@ import { BundlesView } from './components/BundlesView';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
+import { OrderTrackerModal } from './components/OrderTrackerModal';
 import { OrdersView } from './components/OrdersView';
 import { ProductCard } from './components/ProductCard';
 import { ProductDetailView } from './components/ProductDetailView';
@@ -39,6 +40,7 @@ import {
   removeAdminMember,
   saveCustomerReview,
   savePurchaseOrder,
+  saveStoreOrder,
   signInWithGoogle,
   signInWithGoogleRedirect,
   signOutUser,
@@ -53,6 +55,7 @@ import { type Language, TRANSLATIONS } from './lib/i18n';
 import {
   buildOrderMessage,
   buildOrderMailtoUrl,
+  buildGmailComposeUrl,
   buildOrderReference,
   buildWhatsAppUrl,
   submitOrderEmailNotification,
@@ -73,6 +76,8 @@ import {
   NavView,
   type OrderReceipt,
   type OrderStatus,
+  type PaymentMethod,
+  type PaymentStatus,
   type Product,
   type ReviewItem,
   SortOption,
@@ -155,9 +160,16 @@ function StoreApp() {
   );
 
   const [bagOpen, setBagOpen] = useState(false);
+  const [trackerOpen, setTrackerOpen] = useState(false);
+  const [trackerInitialId, setTrackerInitialId] = useState('');
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const [orderReceipt, setOrderReceipt] = useState<OrderReceipt | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const handleOpenTracker = useCallback((orderId?: string) => {
+    setTrackerInitialId(orderId || '');
+    setTrackerOpen(true);
+  }, []);
 
   // Bilingual Locale state
   const [locale, setLocale] = useState<Language>(() => {
@@ -837,6 +849,18 @@ function StoreApp() {
     [locale, showToast]
   );
 
+  const handleUpdatePaymentStatusAdmin = useCallback(
+    async (targetUserId: string, orderId: string, nextPaymentStatus: PaymentStatus) => {
+      await updateOrderStatusAdmin(targetUserId, orderId, undefined, nextPaymentStatus);
+      showToast(
+        locale === 'ne'
+          ? `अर्डर ${orderId} भुक्तानी: "${nextPaymentStatus === 'paid' ? 'सम्पन्न' : 'बाँकी'}"`
+          : `Order ${orderId} payment set to ${nextPaymentStatus === 'paid' ? 'Paid' : 'Unpaid'}.`
+      );
+    },
+    [locale, showToast]
+  );
+
   const handleAddAdmin = useCallback(
     async (params: { email: string; name: string; role: AdminRole }) => {
       if (!user?.email) return;
@@ -911,17 +935,26 @@ function StoreApp() {
   }, [allProducts, showToast]);
 
   const handlePlaceOrder = useCallback(
-    async (mode: 'whatsapp' | 'copy') => {
+    async (
+      mode: 'whatsapp' | 'copy',
+      paymentMethod: PaymentMethod = 'cod',
+      paymentTxnId?: string
+    ) => {
       if (cartEntries.length === 0) return;
       setIsSubmittingOrder(true);
       try {
         const orderId = buildOrderReference();
+        const paymentStatus: PaymentStatus =
+          paymentMethod === 'cod' ? 'cod' : paymentTxnId ? 'paid' : 'pending';
+
         const message = buildOrderMessage(
           orderId,
           cartEntries,
           cartTotalPieces,
           cartTotalNpr,
-          customer
+          customer,
+          paymentMethod,
+          paymentTxnId
         );
         const whatsAppUrl = buildWhatsAppUrl(message);
         const draftBase = {
@@ -931,17 +964,29 @@ function StoreApp() {
           entries: cartEntries,
           totalPieces: cartTotalPieces,
           totalNpr: cartTotalNpr,
+          paymentMethod,
+          paymentStatus,
+          paymentTxnId,
           message,
           whatsAppUrl,
         };
         const mailtoUrl = buildOrderMailtoUrl(draftBase);
-        const draftReceipt = { ...draftBase, mailtoUrl };
+        const gmailUrl = buildGmailComposeUrl(draftBase);
+        const draftReceipt = { ...draftBase, mailtoUrl, gmailUrl };
 
         const emailSent = await submitOrderEmailNotification(draftReceipt);
         const fullReceipt: OrderReceipt = { ...draftReceipt, emailSent };
         setOrderReceipt(fullReceipt);
         setCart({});
 
+        // 1. Centralized Store Order Queue (Firestore store_orders)
+        try {
+          await saveStoreOrder(fullReceipt, mode, paymentMethod, paymentStatus, paymentTxnId);
+        } catch (err) {
+          console.error('Could not save to centralized store_orders:', err);
+        }
+
+        // 2. Shopper Purchase History (if signed in)
         if (user) {
           try {
             await savePurchaseOrder(user, fullReceipt, mode);
@@ -999,6 +1044,7 @@ function StoreApp() {
         onToggleLocale={handleToggleLocale}
         onNavigate={handleNavigate}
         onOpenBag={() => setBagOpen(true)}
+        onOpenTracker={() => handleOpenTracker()}
       />
 
       <main className="flex-1">
@@ -1044,6 +1090,7 @@ function StoreApp() {
             adminsLoading={adminsLoading}
             locale={locale}
             onUpdateOrderStatus={handleUpdateOrderStatusAdmin}
+            onUpdatePaymentStatus={handleUpdatePaymentStatusAdmin}
             onAddAdmin={handleAddAdmin}
             onRemoveAdmin={handleRemoveAdmin}
             onOpenProduct={handleOpenProduct}
@@ -1360,6 +1407,7 @@ function StoreApp() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onOpenAbout={() => handleNavigate(NavView.ABOUT, false)}
+        onOpenTracker={() => handleOpenTracker()}
       />
 
       {/* Compact Floating Bag Summary Bar when Bag has items and Drawer is closed */}
@@ -1404,8 +1452,17 @@ function StoreApp() {
         onUpdateCustomer={setCustomer}
         onSignInWithGoogle={handleSignInWithGoogle}
         onOpenOrders={() => handleNavigate(NavView.ORDERS, false)}
+        onOpenTracker={handleOpenTracker}
         onPlaceOrder={handlePlaceOrder}
         onCopyText={(text, fb) => void handleCopyText(text, fb)}
+      />
+
+      {/* Public Order Status Tracker Modal */}
+      <OrderTrackerModal
+        open={trackerOpen}
+        initialOrderId={trackerInitialId}
+        onClose={() => setTrackerOpen(false)}
+        onOpenProduct={handleOpenProduct}
       />
 
       {/* Subtle Toast Notification */}

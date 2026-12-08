@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  Banknote,
   CheckCircle2,
   Copy,
   ExternalLink,
@@ -7,16 +8,19 @@ import {
   MessageCircle,
   Minus,
   Plus,
+  QrCode,
+  Search,
   ShoppingBag,
   Trash2,
   Truck,
   X,
 } from 'lucide-react';
+import QRCode from 'qrcode';
 import { type FormEvent, useEffect, useState } from 'react';
 import { STORE_CONFIG } from '../config/store';
 import { formatNpr, formatPrice } from '../lib/catalog';
-import { buildOrderMailtoUrl } from '../lib/order';
-import type { CartEntry, CustomerDetails, OrderReceipt } from '../types';
+import { buildGmailComposeUrl, buildOrderMailtoUrl } from '../lib/order';
+import type { CartEntry, CustomerDetails, OrderReceipt, PaymentMethod } from '../types';
 import { ProductImage } from './ProductImage';
 
 interface BagDrawerProps {
@@ -37,7 +41,12 @@ interface BagDrawerProps {
   onUpdateCustomer: (next: CustomerDetails) => void;
   onSignInWithGoogle: () => Promise<void>;
   onOpenOrders: () => void;
-  onPlaceOrder: (mode: 'whatsapp' | 'copy') => Promise<void>;
+  onOpenTracker?: (orderId?: string) => void;
+  onPlaceOrder: (
+    mode: 'whatsapp' | 'copy',
+    paymentMethod: PaymentMethod,
+    paymentTxnId?: string
+  ) => Promise<void>;
   onCopyText: (text: string, feedback: string) => void;
 }
 
@@ -59,10 +68,29 @@ export function BagDrawer({
   onUpdateCustomer,
   onSignInWithGoogle,
   onOpenOrders,
+  onOpenTracker,
   onPlaceOrder,
   onCopyText,
 }: BagDrawerProps) {
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
+  const [paymentTxnId, setPaymentTxnId] = useState('');
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [showFullQrModal, setShowFullQrModal] = useState(false);
+
+  useEffect(() => {
+    if (paymentMethod === 'fonepay_qr' || paymentMethod === 'esewa_qr') {
+      const qrPayload = `fonepay://pay?pa=${STORE_CONFIG.PAYMENT_CONFIG.PHONE_PAYMENT}&pn=NewSujanStore&am=${totalNpr}&cu=NPR`;
+      void QRCode.toDataURL(qrPayload, {
+        width: 180,
+        margin: 1,
+        color: {
+          dark: '#6B182C',
+          light: '#FFFFFF',
+        },
+      }).then(setQrDataUrl);
+    }
+  }, [paymentMethod, totalNpr]);
 
   useEffect(() => {
     if (!open) return;
@@ -89,7 +117,7 @@ export function BagDrawer({
       return;
     }
     setValidationError(null);
-    await onPlaceOrder(mode);
+    await onPlaceOrder(mode, paymentMethod, paymentTxnId.trim() || undefined);
   };
 
   const handleFormSubmit = (e: FormEvent) => {
@@ -171,9 +199,47 @@ export function BagDrawer({
                 </div>
               </div>
 
+              {/* Payment Mode Badge */}
+              <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#E6DFD6] bg-[#FAF8F5] px-3.5 py-2 text-xs">
+                <span className="text-[#61585A]">Payment Mode</span>
+                <span className="font-semibold text-[#181314]">
+                  {orderReceipt.paymentMethod === 'fonepay_qr' || orderReceipt.paymentMethod === 'esewa_qr'
+                    ? 'Fonepay / eSewa QR (Prepaid)'
+                    : 'Cash on Delivery (COD)'}
+                  {orderReceipt.paymentTxnId ? ` · Ref: ${orderReceipt.paymentTxnId}` : ''}
+                </span>
+              </div>
+
+              {/* Fonepay Official Standee QR Quick Action on Receipt */}
+              {(orderReceipt.paymentMethod === 'fonepay_qr' || orderReceipt.paymentMethod === 'esewa_qr') && (
+                <div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl border border-[#C4161C]/30 bg-[#FFF5F5] p-3 text-xs">
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src="/fonepay_qr.png"
+                      alt="Official Fonepay QR"
+                      className="h-11 w-9 rounded-md border border-[#E6DFD6] object-cover"
+                    />
+                    <div>
+                      <span className="font-bold text-[#C4161C]">Official Fonepay Standee QR</span>
+                      <p className="text-[11px] text-[#61585A]">
+                        Terminal: <strong className="font-mono text-[#181314]">2222110019624167</strong>
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowFullQrModal(true)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#C4161C] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#9E1015]"
+                  >
+                    <QrCode className="h-3.5 w-3.5" />
+                    <span>View QR</span>
+                  </button>
+                </div>
+              )}
+
               {/* Email Notification Status */}
               <div
-                className={`mt-3.5 flex items-start gap-2.5 rounded-xl p-3 text-xs leading-relaxed ${
+                className={`mt-3 flex items-start gap-2.5 rounded-xl p-3 text-xs leading-relaxed ${
                   orderReceipt.emailSent
                     ? 'border border-[#1B8A4B]/20 bg-[#F0FDF4] text-[#146C3A]'
                     : 'border border-[#D97706]/20 bg-[#FFFBEB] text-[#92400E]'
@@ -188,7 +254,10 @@ export function BagDrawer({
                     <div>
                       <span className="font-semibold">Automatic email notification dispatched</span>
                       <p className="mt-0.5 text-[11px] opacity-90">
-                        Notification routed to store owner ({STORE_CONFIG.ORDER_EMAIL}) and CC team.
+                        Dispatched to store owner (<strong>{STORE_CONFIG.ORDER_EMAIL}</strong>).
+                      </p>
+                      <p className="mt-1 text-[11px] opacity-80">
+                        <em>Tip: If not yet in your primary inbox, check your Gmail <strong>Spam / Junk</strong> folder for an activation email from <strong>ShipMyForm</strong> to enable instant delivery.</em>
                       </p>
                     </div>
                   </>
@@ -199,9 +268,9 @@ export function BagDrawer({
                       aria-hidden="true"
                     />
                     <div>
-                      <span className="font-semibold">Email backup ready</span>
+                      <span className="font-semibold">Direct email options ready</span>
                       <p className="mt-0.5 text-[11px] opacity-90">
-                        Tap &ldquo;Email Order to Store&rdquo; below or send on WhatsApp to confirm delivery.
+                        Tap &ldquo;Email App&rdquo; or &ldquo;Open in Gmail&rdquo; below to send directly from your account, or confirm on WhatsApp.
                       </p>
                     </div>
                   </>
@@ -220,13 +289,40 @@ export function BagDrawer({
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
 
-                <a
-                  href={orderReceipt.mailtoUrl || buildOrderMailtoUrl(orderReceipt)}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#6B182C]/30 bg-[#FAF8F5] px-5 text-sm font-semibold text-[#6B182C] transition-colors hover:bg-[#F9EFF1]"
-                >
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  <span>Email Order to Store</span>
-                </a>
+                {onOpenTracker && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onDismissReceipt();
+                      onClose();
+                      onOpenTracker(orderReceipt.orderId);
+                    }}
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#181314]/20 bg-white px-5 text-sm font-semibold text-[#181314] transition-colors hover:border-[#6B182C] hover:text-[#6B182C]"
+                  >
+                    <Search className="h-4 w-4 text-[#6B182C]" aria-hidden="true" />
+                    <span>Track Order Status ({orderReceipt.orderId})</span>
+                  </button>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
+                  <a
+                    href={orderReceipt.mailtoUrl || buildOrderMailtoUrl(orderReceipt)}
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#6B182C]/30 bg-[#FAF8F5] px-2.5 text-xs font-semibold text-[#6B182C] transition-colors hover:bg-[#F9EFF1]"
+                  >
+                    <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Email App</span>
+                  </a>
+
+                  <a
+                    href={orderReceipt.gmailUrl || buildGmailComposeUrl(orderReceipt)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#6B182C]/30 bg-[#FAF8F5] px-2.5 text-xs font-semibold text-[#6B182C] transition-colors hover:bg-[#F9EFF1]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Open in Gmail</span>
+                  </a>
+                </div>
 
                 <button
                   type="button"
@@ -453,6 +549,119 @@ export function BagDrawer({
                     />
                   </div>
 
+                  {/* Payment Method Option */}
+                  <div>
+                    <label className="block text-xs font-semibold text-[#181314]">
+                      Payment Option *
+                    </label>
+                    <div className="mt-1.5 grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod('cod')}
+                        className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition-all ${
+                          paymentMethod === 'cod'
+                            ? 'border-[#6B182C] bg-[#F9EFF1] text-[#6B182C]'
+                            : 'border-[#E6DFD6] bg-[#FAF8F5] text-[#181314] hover:border-[#6B182C]/40'
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5 font-semibold text-xs">
+                          <Banknote className="h-3.5 w-3.5 shrink-0" />
+                          <span>Cash on Delivery</span>
+                        </div>
+                        <span className="mt-0.5 text-[10px] text-[#61585A]">
+                          Pay at doorstep in Kathmandu
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod('fonepay_qr')}
+                        className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition-all ${
+                          paymentMethod === 'fonepay_qr' || paymentMethod === 'esewa_qr'
+                            ? 'border-[#6B182C] bg-[#F9EFF1] text-[#6B182C]'
+                            : 'border-[#E6DFD6] bg-[#FAF8F5] text-[#181314] hover:border-[#6B182C]/40'
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5 font-semibold text-xs">
+                          <QrCode className="h-3.5 w-3.5 shrink-0" />
+                          <span>Fonepay / eSewa QR</span>
+                        </div>
+                        <span className="mt-0.5 text-[10px] text-[#61585A]">
+                          Scan &amp; prepay via mobile app
+                        </span>
+                      </button>
+                    </div>
+
+                    {(paymentMethod === 'fonepay_qr' || paymentMethod === 'esewa_qr') && (
+                      <div className="mt-2.5 rounded-xl border border-[#C4161C]/25 bg-[#FAF8F5] p-3 text-xs">
+                        <div className="flex items-start gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setShowFullQrModal(true)}
+                            className="group relative h-24 w-18 shrink-0 overflow-hidden rounded-xl border border-[#E6DFD6] bg-white p-1 shadow-xs transition-transform hover:scale-105"
+                            title="Click to enlarge official Fonepay QR"
+                          >
+                            <img
+                              src="/fonepay_qr.png"
+                              alt="New Sujan Store Official Fonepay QR Code"
+                              className="h-full w-full object-cover rounded-lg"
+                            />
+                            <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg text-[10px] font-bold text-white">
+                              Enlarge
+                            </span>
+                          </button>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="rounded bg-[#C4161C] px-1.5 py-0.5 text-[10px] font-bold text-white tracking-wider">
+                                FONEPAY
+                              </span>
+                              <span className="text-[10px] text-[#61585A]">
+                                NRB Approved · Nayabazar
+                              </span>
+                            </div>
+                            <p className="mt-1 font-semibold text-[#181314] text-xs">
+                              NEW SUJAN STORE
+                            </p>
+                            <p className="text-[11px] text-[#61585A]">
+                              Terminal: <strong className="font-mono text-[#181314]">2222110019624167</strong>
+                            </p>
+                            <div className="mt-1 flex items-baseline justify-between border-t border-[#E6DFD6] pt-1">
+                              <span className="text-[11px] text-[#61585A]">Total:</span>
+                              <span className="font-bold text-[#6B182C] text-sm tabular-nums">
+                                {formatNpr(totalNpr)}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setShowFullQrModal(true)}
+                              className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#C4161C] hover:underline"
+                            >
+                              <QrCode className="h-3.5 w-3.5" />
+                              <span>Enlarge &amp; Scan Official QR</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="mt-2.5 border-t border-[#E6DFD6] pt-2">
+                          <label
+                            htmlFor="bag-payment-txn"
+                            className="block text-[11px] font-semibold text-[#181314]"
+                          >
+                            Transaction ID / Reference (Optional)
+                          </label>
+                          <input
+                            id="bag-payment-txn"
+                            type="text"
+                            value={paymentTxnId}
+                            onChange={(e) => setPaymentTxnId(e.target.value)}
+                            placeholder="e.g. 12345678 (or send screenshot on WhatsApp)"
+                            className="mt-1 h-8 w-full rounded-md border border-[#E6DFD6] bg-white px-2.5 text-xs text-[#181314] focus:border-[#6B182C] focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   <div>
                     <label
                       htmlFor="bag-notes"
@@ -509,6 +718,87 @@ export function BagDrawer({
           )}
         </div>
       </aside>
+
+      {/* Official Fonepay Merchant Standee Modal */}
+      {showFullQrModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="New Sujan Store Official Fonepay QR Code"
+          className="fixed inset-0 z-60 flex items-center justify-center p-4"
+        >
+          <div
+            className="fixed inset-0 bg-[#181314]/75 backdrop-blur-xs transition-opacity"
+            onClick={() => setShowFullQrModal(false)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl border border-[#E6DFD6] text-center overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-[#E6DFD6] pb-3 text-left">
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="rounded bg-[#C4161C] px-1.5 py-0.5 text-[10px] font-bold text-white tracking-wider">
+                    FONEPAY
+                  </span>
+                  <span className="text-[10px] text-[#61585A]">NRB Approved</span>
+                </div>
+                <h3 className="font-display font-semibold text-base text-[#181314] mt-0.5">
+                  NEW SUJAN STORE
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowFullQrModal(false)}
+                aria-label="Close QR modal"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6DFD6] text-[#61585A] hover:bg-[#FAF8F5] hover:text-[#181314]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="my-3 overflow-hidden rounded-xl border border-[#E6DFD6] bg-white p-2">
+              <img
+                src="/fonepay_qr.png"
+                alt="New Sujan Store Official Fonepay QR"
+                className="mx-auto max-h-[380px] w-full object-contain rounded-lg shadow-xs"
+              />
+            </div>
+
+            <div className="rounded-xl bg-[#FAF8F5] p-3 text-xs text-[#181314] space-y-1">
+              <div className="flex items-baseline justify-between border-b border-[#E6DFD6] pb-1.5">
+                <span className="text-[#61585A]">Terminal ID:</span>
+                <span className="font-mono font-bold text-[#181314]">2222110019624167</span>
+              </div>
+              <div className="flex items-baseline justify-between pt-1">
+                <span className="text-[#61585A]">Payable Total:</span>
+                <span className="font-bold text-[#6B182C] text-sm tabular-nums">
+                  {formatNpr(orderReceipt ? orderReceipt.totalNpr : totalNpr)}
+                </span>
+              </div>
+              <p className="text-[10px] text-[#61585A] pt-1 leading-relaxed">
+                Scan with any Nepali Mobile Banking app (NIC Asia, Global IME, Nabil, Prabhu, Sanima, etc.), eSewa, Khalti, or Fonepay.
+              </p>
+            </div>
+
+            <div className="mt-4 flex gap-2">
+              <a
+                href="/fonepay_qr.png"
+                download="New-Sujan-Store-Fonepay-QR.png"
+                className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#6B182C] text-xs font-semibold text-white hover:bg-[#4D0F1E] transition-colors"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Save QR Image</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setShowFullQrModal(false)}
+                className="flex-1 inline-flex h-10 items-center justify-center rounded-xl border border-[#E6DFD6] bg-white text-xs font-semibold text-[#181314] hover:bg-[#FAF8F5]"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

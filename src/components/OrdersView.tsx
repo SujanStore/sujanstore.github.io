@@ -360,6 +360,23 @@ export function OrdersView({
                             <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>{statusInfo.label}</span>
                           </span>
+                          <span aria-hidden="true" className="text-[#D4C7B8]">
+                            ·
+                          </span>
+                          <span className="rounded bg-[#FAF8F5] border border-[#E6DFD6] px-2 py-0.5 text-[11px] font-medium text-[#181314]">
+                            {order.paymentMethod === 'fonepay_qr' || order.paymentMethod === 'esewa_qr'
+                              ? '📱 Fonepay QR'
+                              : '💵 Cash on Delivery'}
+                          </span>
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                              order.paymentStatus === 'paid'
+                                ? 'bg-[#ECFDF5] text-[#047857]'
+                                : 'bg-[#FFFBEB] text-[#B45309]'
+                            }`}
+                          >
+                            {order.paymentStatus === 'paid' ? '✓ Paid' : 'Unpaid'}
+                          </span>
                         </div>
                         <p className="mt-1 text-xs text-[#61585A] tabular-nums">
                           {formatOrderDate(order.createdAtMs)} · {order.totalPieces}{' '}

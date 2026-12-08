@@ -262,6 +262,114 @@
         }
       },
       "required": ["adminId", "email", "name", "role", "addedBy", "addedAt", "updatedAt"]
+    },
+    "StoreOrder": {
+      "title": "StoreOrder",
+      "description": "Centralized store order stored under /store_orders/{orderId} accessible by admins and individually trackable by customer with orderId.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique order reference matching the document ID (e.g., SS-1207-9911)."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Customer full name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 40,
+          "description": "Customer phone number."
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300,
+          "description": "Delivery address."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Customer order instructions."
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["whatsapp", "copy", "email", "web"],
+          "description": "Submission channel."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "delivered", "cancelled"],
+          "description": "Order lifecycle status."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cod", "fonepay_qr", "esewa_qr"],
+          "description": "Customer selected payment method."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["pending", "paid", "cod"],
+          "description": "Current payment verification status."
+        },
+        "paymentTxnId": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional customer digital payment transaction reference."
+        },
+        "items": {
+          "type": "array",
+          "description": "List of ordered items (1-50)."
+        },
+        "totalPieces": {
+          "type": "integer",
+          "description": "Total piece count."
+        },
+        "totalNpr": {
+          "type": "number",
+          "description": "Total order amount in NPR."
+        },
+        "emailSent": {
+          "type": "boolean",
+          "description": "Whether automated email notification was attempted/sent."
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Internal store fulfillment notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "customerName",
+        "customerPhone",
+        "deliveryAddress",
+        "notes",
+        "channel",
+        "status",
+        "paymentMethod",
+        "paymentStatus",
+        "items",
+        "totalPieces",
+        "totalNpr",
+        "emailSent",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -272,6 +380,10 @@
     "/users/{userId}/orders/{orderId}": {
       "schema": { "$ref": "#/entities/PurchaseOrder" },
       "description": "Customer product purchase history orders scoped under each verified shopper."
+    },
+    "/store_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/StoreOrder" },
+      "description": "Centralized store orders for admin fulfillment queue and public customer order tracking."
     },
     "/reviews/{reviewId}": {
       "schema": { "$ref": "#/entities/ReviewRecord" },

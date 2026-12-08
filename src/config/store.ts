@@ -9,6 +9,17 @@ export const STORE_CONFIG = {
   CONTACT_EMAIL: 'Sujan.store.np@gmail.com',
   ORDER_CC_EMAILS: 'Sujan.store.np@gmail.com,unisha.karanjit@gmail.com',
   SITE_BASE_URL: 'https://sujanstore.com.np/',
+  PAYMENT_CONFIG: {
+    MERCHANT_NAME: 'New Sujan Store',
+    TERMINAL_ID: '2222110019624167',
+    BRANCH: 'Nayabazar Branch',
+    PHONE_PAYMENT: '9851237839',
+    ESEWA_ID: '9851237839',
+    FONEPAY_ID: '9851237839',
+    QR_IMAGE_URL: '/fonepay_qr.png',
+    PAYMENT_INSTRUCTIONS:
+      'Scan using any Nepali Mobile Banking app (Global IME, NIC Asia, Nabil, etc.), eSewa, Khalti, or Fonepay to pay New Sujan Store.',
+  },
   LIVE_SHEET_CSV_URL:
     'https://docs.google.com/spreadsheets/d/1Oghzph9BTPKGlJ-YbD9wvcZWHJtdoj4fU5Rlc9QTsio/export?format=csv&gid=0',
   CATEGORY_ORDER: [

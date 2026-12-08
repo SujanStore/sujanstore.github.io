@@ -16,6 +16,7 @@ interface HeaderProps {
   onToggleLocale: () => void;
   onNavigate: (view: NavView, presetFeatured?: boolean) => void;
   onOpenBag: () => void;
+  onOpenTracker?: () => void;
 }
 
 export function Header({
@@ -30,6 +31,7 @@ export function Header({
   onToggleLocale,
   onNavigate,
   onOpenBag,
+  onOpenTracker,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const t = TRANSLATIONS[locale];
@@ -70,6 +72,14 @@ export function Header({
       active: activeView === NavView.SAVED,
       onClick: () => {
         onNavigate(NavView.SAVED, false);
+        setMobileMenuOpen(false);
+      },
+    },
+    {
+      label: t.navTrackOrder,
+      active: false,
+      onClick: () => {
+        onOpenTracker?.();
         setMobileMenuOpen(false);
       },
     },

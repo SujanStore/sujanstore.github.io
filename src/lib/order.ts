@@ -1,5 +1,5 @@
 import { STORE_CONFIG } from '../config/store';
-import type { CartEntry, CustomerDetails, OrderReceipt, Product } from '../types';
+import type { CartEntry, CustomerDetails, OrderReceipt, PaymentMethod, Product } from '../types';
 import { formatNpr, formatPrice } from './catalog';
 import { getCanonicalProductUrl } from './seo';
 
@@ -15,8 +15,17 @@ export function buildOrderMessage(
   entries: CartEntry[],
   totalPieces: number,
   totalNpr: number,
-  customer: CustomerDetails
+  customer: CustomerDetails,
+  paymentMethod: PaymentMethod = 'cod',
+  paymentTxnId?: string
 ): string {
+  const paymentLabel =
+    paymentMethod === 'fonepay_qr'
+      ? 'Fonepay QR (Terminal: 2222110019624167)'
+      : paymentMethod === 'esewa_qr'
+      ? 'eSewa QR (Phone: 9851237839)'
+      : 'Cash on Delivery (COD)';
+
   const lines = [
     `Namaste ${STORE_CONFIG.STORE_NAME},`,
     `New Order Request (${orderId})`,
@@ -31,12 +40,20 @@ export function buildOrderMessage(
     '',
     `Total Pieces: ${totalPieces}`,
     `Estimated Total: ${formatNpr(totalNpr)}`,
+    `Payment: ${paymentLabel}`,
+  ];
+
+  if (paymentTxnId && paymentTxnId.trim()) {
+    lines.push(`Txn / Ref: ${paymentTxnId.trim()}`);
+  }
+
+  lines.push(
     '',
     'Delivery Details:',
     `Name: ${customer.fullName.trim()}`,
     `Phone: ${customer.phone.trim()}`,
-    `Address: ${customer.address.trim()}`,
-  ];
+    `Address: ${customer.address.trim()}`
+  );
 
   if (customer.notes.trim()) {
     lines.push(`Notes: ${customer.notes.trim()}`);
@@ -105,6 +122,52 @@ export function buildOrderMailtoUrl(
   return `mailto:${to}?${queryParts.join('&')}`;
 }
 
+export function buildGmailComposeUrl(
+  receipt: Omit<OrderReceipt, 'emailSent'> | OrderReceipt
+): string {
+  const subject = `New Sujan Store Order ${receipt.orderId} — ${receipt.customer.fullName.trim()}`;
+  const to = STORE_CONFIG.ORDER_EMAIL;
+  const cc = STORE_CONFIG.ORDER_CC_EMAILS;
+  const body = [
+    `Namaste New Sujan Store Team,`,
+    ``,
+    `New Order Notification:`,
+    `Order Reference: ${receipt.orderId}`,
+    ``,
+    `CUSTOMER DETAILS:`,
+    `Name: ${receipt.customer.fullName.trim()}`,
+    `Phone: ${receipt.customer.phone.trim()}`,
+    `Delivery Address: ${receipt.customer.address.trim()}`,
+    receipt.customer.notes?.trim() ? `Customer Notes: ${receipt.customer.notes.trim()}` : null,
+    ``,
+    `ORDER SUMMARY:`,
+    ...receipt.entries.map(
+      (entry, i) =>
+        `${i + 1}. ${entry.product.name} (${entry.product.code}) × ${entry.quantity} — ${
+          entry.product.price > 0 ? formatNpr(entry.subtotal) : 'Price on Inquiry'
+        }`
+    ),
+    ``,
+    `Total Pieces: ${receipt.totalPieces}`,
+    `Estimated Total: ${formatNpr(receipt.totalNpr)}`,
+    ``,
+    `Catalog: ${STORE_CONFIG.SITE_BASE_URL}`,
+  ]
+    .filter((line): line is string => line !== null)
+    .join('\n');
+
+  const params = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to,
+    cc,
+    su: subject,
+    body,
+  });
+
+  return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
 export async function submitOrderEmailNotification(
   receipt: Omit<OrderReceipt, 'emailSent'>
 ): Promise<boolean> {
@@ -116,6 +179,8 @@ export async function submitOrderEmailNotification(
     phone: receipt.customer.phone,
     address: receipt.customer.address,
     notes: receipt.customer.notes || 'None',
+    paymentMethod: receipt.paymentMethod || 'cod',
+    paymentTxnId: receipt.paymentTxnId || 'None',
     totalPieces: String(receipt.totalPieces),
     estimatedTotal: formatNpr(receipt.totalNpr),
     orderSummary: receipt.message,

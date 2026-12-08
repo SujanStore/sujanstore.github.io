@@ -4,9 +4,15 @@ interface FooterProps {
   sections: string[];
   onSelectSection: (section: string) => void;
   onOpenAbout: () => void;
+  onOpenTracker?: () => void;
 }
 
-export function Footer({ sections, onSelectSection, onOpenAbout }: FooterProps) {
+export function Footer({
+  sections,
+  onSelectSection,
+  onOpenAbout,
+  onOpenTracker,
+}: FooterProps) {
   return (
     <footer className="border-t border-[#E6DFD6] bg-white">
       <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
@@ -76,6 +82,17 @@ export function Footer({ sections, onSelectSection, onOpenAbout }: FooterProps) 
                   Chamati, Kathmandu · Store Details
                 </button>
               </li>
+              {onOpenTracker && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenTracker}
+                    className="font-medium text-[#6B182C] transition-colors hover:underline"
+                  >
+                    Track Your Order Status
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
         </div>

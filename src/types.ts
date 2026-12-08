@@ -48,9 +48,15 @@ export interface OrderReceipt {
   whatsAppUrl: string;
   emailSent: boolean;
   mailtoUrl?: string;
+  gmailUrl?: string;
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paymentTxnId?: string;
 }
 
 export type OrderStatus = 'pending' | 'confirmed' | 'delivered' | 'cancelled';
+export type PaymentMethod = 'cod' | 'fonepay_qr' | 'esewa_qr';
+export type PaymentStatus = 'pending' | 'paid' | 'cod';
 
 export interface PurchasedItemSnapshot {
   code: string;
@@ -62,6 +68,26 @@ export interface PurchasedItemSnapshot {
   image: string;
 }
 
+export interface StoreOrderRecord {
+  orderId: string;
+  customerName: string;
+  customerPhone: string;
+  deliveryAddress: string;
+  notes: string;
+  channel: 'whatsapp' | 'copy' | 'email' | 'web';
+  status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  paymentTxnId?: string;
+  items: PurchasedItemSnapshot[];
+  totalPieces: number;
+  totalNpr: number;
+  emailSent: boolean;
+  adminNotes?: string;
+  createdAtMs: number;
+  updatedAtMs?: number;
+}
+
 export interface StoredOrder {
   orderId: string;
   userId: string;
@@ -71,10 +97,14 @@ export interface StoredOrder {
   notes: string;
   channel: 'whatsapp' | 'copy';
   status: OrderStatus;
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paymentTxnId?: string;
   items: PurchasedItemSnapshot[];
   totalPieces: number;
   totalNpr: number;
   emailSent: boolean;
+  adminNotes?: string;
   createdAtMs: number;
 }
 

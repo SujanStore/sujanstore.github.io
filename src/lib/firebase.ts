@@ -32,7 +32,10 @@ import type {
   CustomerDetails,
   OrderReceipt,
   OrderStatus,
+  PaymentMethod,
+  PaymentStatus,
   PurchasedItemSnapshot,
+  StoreOrderRecord,
   StoredOrder,
 } from '../types';
 
@@ -360,6 +363,181 @@ export function subscribeUserOrders(
   );
 }
 
+export async function saveStoreOrder(
+  receipt: OrderReceipt,
+  channel: 'whatsapp' | 'copy' | 'email' | 'web',
+  paymentMethod: PaymentMethod = 'cod',
+  paymentStatus: PaymentStatus = 'pending',
+  paymentTxnId?: string
+): Promise<void> {
+  const orderId = clampStr(receipt.orderId.replace(/[^a-zA-Z0-9_-]/g, ''), 64);
+  const path = `store_orders/${orderId}`;
+  const orderRef = doc(db, 'store_orders', orderId);
+
+  const items: PurchasedItemSnapshot[] = receipt.entries.slice(0, 50).map((entry) => ({
+    code: clampStr(entry.product.code, 40),
+    name: clampStr(entry.product.name, 160),
+    nepaliName: clampStr(entry.product.nepaliName || '', 160),
+    price: Math.max(0, Math.min(1000000, Number(entry.product.price) || 0)),
+    quantity: Math.max(1, Math.min(100, Math.floor(entry.quantity))),
+    subtotal: Math.max(0, Math.min(5000000, Number(entry.subtotal) || 0)),
+    image: clampStr(entry.product.images[0] ?? '', 300),
+  }));
+
+  const totalPieces = Math.max(
+    1,
+    Math.min(500, items.reduce((sum, item) => sum + item.quantity, 0))
+  );
+  const totalNpr = Math.max(0, Math.min(5000000, Number(receipt.totalNpr) || 0));
+
+  const payload: Record<string, unknown> = {
+    orderId,
+    customerName: clampStr(receipt.customer.fullName || 'Customer', 120),
+    customerPhone: clampStr(receipt.customer.phone, 40),
+    deliveryAddress: clampStr(receipt.customer.address, 300),
+    notes: clampStr(receipt.customer.notes || '', 500),
+    channel,
+    status: 'pending' as OrderStatus,
+    paymentMethod,
+    paymentStatus,
+    items,
+    totalPieces,
+    totalNpr,
+    emailSent: Boolean(receipt.emailSent),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  if (paymentTxnId && paymentTxnId.trim()) {
+    payload.paymentTxnId = clampStr(paymentTxnId.trim(), 100);
+  }
+
+  try {
+    await setDoc(orderRef, payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export function subscribeStoreOrders(
+  onOrders: (orders: StoreOrderRecord[]) => void,
+  onError: (err: Error) => void
+): () => void {
+  const path = 'store_orders';
+  const ordersQuery = query(collection(db, 'store_orders'), limit(100));
+
+  return onSnapshot(
+    ordersQuery,
+    (snapshot) => {
+      const list: StoreOrderRecord[] = snapshot.docs.map((docSnap) => {
+        const d = docSnap.data();
+        const createdAt = d.createdAt;
+        const updatedAt = d.updatedAt;
+        const createdAtMs =
+          createdAt instanceof Timestamp ? createdAt.toMillis() : Date.now();
+        const updatedAtMs =
+          updatedAt instanceof Timestamp ? updatedAt.toMillis() : createdAtMs;
+
+        return {
+          orderId: String(d.orderId ?? docSnap.id),
+          customerName: String(d.customerName ?? ''),
+          customerPhone: String(d.customerPhone ?? ''),
+          deliveryAddress: String(d.deliveryAddress ?? ''),
+          notes: String(d.notes ?? ''),
+          channel: (d.channel as StoreOrderRecord['channel']) || 'whatsapp',
+          status: (d.status as OrderStatus) || 'pending',
+          paymentMethod: (d.paymentMethod as PaymentMethod) || 'cod',
+          paymentStatus: (d.paymentStatus as PaymentStatus) || 'pending',
+          paymentTxnId: d.paymentTxnId ? String(d.paymentTxnId) : undefined,
+          items: Array.isArray(d.items) ? (d.items as PurchasedItemSnapshot[]) : [],
+          totalPieces: Number(d.totalPieces ?? 0),
+          totalNpr: Number(d.totalNpr ?? 0),
+          emailSent: Boolean(d.emailSent),
+          adminNotes: d.adminNotes ? String(d.adminNotes) : undefined,
+          createdAtMs,
+          updatedAtMs,
+        };
+      });
+      list.sort((a, b) => b.createdAtMs - a.createdAtMs);
+      onOrders(list);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+      }
+    }
+  );
+}
+
+export async function updateStoreOrderStatus(
+  orderId: string,
+  updates: {
+    status?: OrderStatus;
+    paymentStatus?: PaymentStatus;
+    adminNotes?: string;
+  }
+): Promise<void> {
+  const cleanId = clampStr(orderId.replace(/[^a-zA-Z0-9_-]/g, ''), 64);
+  const path = `store_orders/${cleanId}`;
+  const ref = doc(db, 'store_orders', cleanId);
+  const payload: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+  };
+  if (updates.status) payload.status = updates.status;
+  if (updates.paymentStatus) payload.paymentStatus = updates.paymentStatus;
+  if (updates.adminNotes !== undefined) payload.adminNotes = clampStr(updates.adminNotes, 500);
+
+  try {
+    await updateDoc(ref, payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function lookupStoreOrder(orderId: string): Promise<StoreOrderRecord | null> {
+  const cleanId = clampStr(orderId.trim().replace(/[^a-zA-Z0-9_-]/g, ''), 64);
+  if (!cleanId) return null;
+  const path = `store_orders/${cleanId}`;
+  const ref = doc(db, 'store_orders', cleanId);
+
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return null;
+    const d = snap.data();
+    const createdAt = d.createdAt;
+    const updatedAt = d.updatedAt;
+    const createdAtMs =
+      createdAt instanceof Timestamp ? createdAt.toMillis() : Date.now();
+    const updatedAtMs =
+      updatedAt instanceof Timestamp ? updatedAt.toMillis() : createdAtMs;
+
+    return {
+      orderId: String(d.orderId ?? snap.id),
+      customerName: String(d.customerName ?? ''),
+      customerPhone: String(d.customerPhone ?? ''),
+      deliveryAddress: String(d.deliveryAddress ?? ''),
+      notes: String(d.notes ?? ''),
+      channel: (d.channel as StoreOrderRecord['channel']) || 'whatsapp',
+      status: (d.status as OrderStatus) || 'pending',
+      paymentMethod: (d.paymentMethod as PaymentMethod) || 'cod',
+      paymentStatus: (d.paymentStatus as PaymentStatus) || 'pending',
+      paymentTxnId: d.paymentTxnId ? String(d.paymentTxnId) : undefined,
+      items: Array.isArray(d.items) ? (d.items as PurchasedItemSnapshot[]) : [],
+      totalPieces: Number(d.totalPieces ?? 0),
+      totalNpr: Number(d.totalNpr ?? 0),
+      emailSent: Boolean(d.emailSent),
+      adminNotes: d.adminNotes ? String(d.adminNotes) : undefined,
+      createdAtMs,
+      updatedAtMs,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+    return null;
+  }
+}
+
 export async function cancelPendingOrder(uid: string, orderId: string): Promise<void> {
   const path = `users/${uid}/orders/${orderId}`;
   const ref = doc(db, 'users', uid, 'orders', orderId);
@@ -438,8 +616,8 @@ export function subscribeAdminOrders(
   onOrders: (orders: StoredOrder[]) => void,
   onError: (err: Error) => void
 ): () => void {
-  const path = 'orders';
-  const q = query(collectionGroup(db, 'orders'), limit(100));
+  const path = 'store_orders';
+  const q = query(collection(db, 'store_orders'), limit(150));
   return onSnapshot(
     q,
     (snapshot) => {
@@ -450,17 +628,21 @@ export function subscribeAdminOrders(
           createdAt instanceof Timestamp ? createdAt.toMillis() : Date.now();
         return {
           orderId: String(d.orderId ?? docSnap.id),
-          userId: String(d.userId ?? ''),
+          userId: String(d.userId ?? 'guest'),
           customerName: String(d.customerName ?? ''),
           customerPhone: String(d.customerPhone ?? ''),
           deliveryAddress: String(d.deliveryAddress ?? ''),
           notes: String(d.notes ?? ''),
-          channel: d.channel === 'copy' ? 'copy' : 'whatsapp',
+          channel: (d.channel as StoredOrder['channel']) || 'whatsapp',
           status: (d.status as OrderStatus) || 'pending',
+          paymentMethod: (d.paymentMethod as PaymentMethod) || 'cod',
+          paymentStatus: (d.paymentStatus as PaymentStatus) || 'pending',
+          paymentTxnId: d.paymentTxnId ? String(d.paymentTxnId) : undefined,
           items: Array.isArray(d.items) ? (d.items as PurchasedItemSnapshot[]) : [],
           totalPieces: Number(d.totalPieces ?? 0),
           totalNpr: Number(d.totalNpr ?? 0),
           emailSent: Boolean(d.emailSent),
+          adminNotes: d.adminNotes ? String(d.adminNotes) : undefined,
           createdAtMs,
         };
       });
@@ -480,17 +662,39 @@ export function subscribeAdminOrders(
 export async function updateOrderStatusAdmin(
   userId: string,
   orderId: string,
-  newStatus: OrderStatus
+  newStatus?: OrderStatus,
+  paymentStatus?: PaymentStatus,
+  adminNotes?: string
 ): Promise<void> {
-  const path = `users/${userId}/orders/${orderId}`;
-  const ref = doc(db, 'users', userId, 'orders', orderId);
+  const cleanId = clampStr(orderId.replace(/[^a-zA-Z0-9_-]/g, ''), 64);
+  const storePath = `store_orders/${cleanId}`;
+  const storeRef = doc(db, 'store_orders', cleanId);
+
+  const payload: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+  };
+  if (newStatus) payload.status = newStatus;
+  if (paymentStatus) payload.paymentStatus = paymentStatus;
+  if (adminNotes !== undefined) payload.adminNotes = clampStr(adminNotes, 500);
+
   try {
-    await updateDoc(ref, {
-      status: newStatus,
-      updatedAt: serverTimestamp(),
-    });
+    await updateDoc(storeRef, payload);
   } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
+    handleFirestoreError(error, OperationType.UPDATE, storePath);
+  }
+
+  if (userId && userId !== 'guest') {
+    const userRef = doc(db, 'users', userId, 'orders', cleanId);
+    const userPayload: Record<string, unknown> = {
+      updatedAt: serverTimestamp(),
+    };
+    if (newStatus) userPayload.status = newStatus;
+    if (paymentStatus) userPayload.paymentStatus = paymentStatus;
+    try {
+      await updateDoc(userRef, userPayload);
+    } catch {
+      // Ignore if user doc does not exist
+    }
   }
 }
 

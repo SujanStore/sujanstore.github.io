@@ -26,7 +26,7 @@ import { STORE_CONFIG } from '../config/store';
 import { formatNpr, formatPrice } from '../lib/catalog';
 import { SUPER_ADMIN_EMAIL } from '../lib/firebase';
 import { type Language, TRANSLATIONS } from '../lib/i18n';
-import type { AdminMember, AdminRole, OrderStatus, StoredOrder } from '../types';
+import type { AdminMember, AdminRole, OrderStatus, PaymentStatus, StoredOrder } from '../types';
 import { ProductImage } from './ProductImage';
 
 const AdminInventoryTab = lazy(() =>
@@ -56,6 +56,11 @@ interface AdminDashboardProps {
     userId: string,
     orderId: string,
     newStatus: OrderStatus
+  ) => Promise<void>;
+  onUpdatePaymentStatus?: (
+    userId: string,
+    orderId: string,
+    paymentStatus: PaymentStatus
   ) => Promise<void>;
   onAddAdmin: (params: { email: string; name: string; role: AdminRole }) => Promise<void>;
   onRemoveAdmin: (adminId: string, email: string) => Promise<void>;
@@ -147,6 +152,7 @@ export function AdminDashboard({
   adminsLoading,
   locale,
   onUpdateOrderStatus,
+  onUpdatePaymentStatus,
   onAddAdmin,
   onRemoveAdmin,
   onOpenProduct,
@@ -159,6 +165,7 @@ export function AdminDashboard({
 
   // Orders Filter & State
   const [activeFilter, setActiveFilter] = useState<'all' | OrderStatus>('all');
+  const [paymentFilter, setPaymentFilter] = useState<'all' | 'cod' | 'qr' | 'paid' | 'unpaid'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
@@ -178,12 +185,30 @@ export function AdminDashboard({
     let delivered = 0;
     let cancelled = 0;
     let revenue = 0;
+    let codOrders = 0;
+    let qrOrders = 0;
+    let paidOrders = 0;
+    let paidRevenue = 0;
+    let codReceivable = 0;
 
     for (const o of orders) {
       if (o.status === 'pending') pending++;
       else if (o.status === 'confirmed') confirmed++;
       else if (o.status === 'delivered') delivered++;
       else if (o.status === 'cancelled') cancelled++;
+
+      if (o.paymentMethod === 'fonepay_qr' || o.paymentMethod === 'esewa_qr') {
+        qrOrders++;
+      } else {
+        codOrders++;
+      }
+
+      if (o.paymentStatus === 'paid') {
+        paidOrders++;
+        paidRevenue += o.totalNpr;
+      } else if (o.status !== 'cancelled') {
+        codReceivable += o.totalNpr;
+      }
 
       if (o.status !== 'cancelled') {
         revenue += o.totalNpr;
@@ -197,6 +222,11 @@ export function AdminDashboard({
       delivered,
       cancelled,
       revenue,
+      codOrders,
+      qrOrders,
+      paidOrders,
+      paidRevenue,
+      codReceivable,
     };
   }, [orders]);
 
@@ -205,15 +235,25 @@ export function AdminDashboard({
     const q = searchQuery.trim().toLowerCase();
     return orders.filter((o) => {
       if (activeFilter !== 'all' && o.status !== activeFilter) return false;
+      if (paymentFilter === 'cod' && o.paymentMethod !== 'cod') return false;
+      if (
+        paymentFilter === 'qr' &&
+        o.paymentMethod !== 'fonepay_qr' &&
+        o.paymentMethod !== 'esewa_qr'
+      )
+        return false;
+      if (paymentFilter === 'paid' && o.paymentStatus !== 'paid') return false;
+      if (paymentFilter === 'unpaid' && o.paymentStatus === 'paid') return false;
       if (!q) return true;
       return (
         o.orderId.toLowerCase().includes(q) ||
         o.customerName.toLowerCase().includes(q) ||
         o.customerPhone.toLowerCase().includes(q) ||
-        o.deliveryAddress.toLowerCase().includes(q)
+        o.deliveryAddress.toLowerCase().includes(q) ||
+        (o.paymentTxnId && o.paymentTxnId.toLowerCase().includes(q))
       );
     });
-  }, [orders, activeFilter, searchQuery]);
+  }, [orders, activeFilter, paymentFilter, searchQuery]);
 
   const handleStatusChange = async (
     order: StoredOrder,
@@ -223,6 +263,19 @@ export function AdminDashboard({
     setUpdatingId(order.orderId);
     try {
       await onUpdateOrderStatus(order.userId, order.orderId, newStatus);
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handlePaymentToggle = async (order: StoredOrder) => {
+    const nextPaymentStatus: PaymentStatus =
+      order.paymentStatus === 'paid' ? 'pending' : 'paid';
+    setUpdatingId(order.orderId);
+    try {
+      if (onUpdatePaymentStatus) {
+        await onUpdatePaymentStatus(order.userId || 'guest', order.orderId, nextPaymentStatus);
+      }
     } finally {
       setUpdatingId(null);
     }
@@ -669,6 +722,33 @@ export function AdminDashboard({
             </div>
           </section>
 
+          {/* Payment Method & Status Filter Strip */}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E6DFD6] bg-white px-3.5 py-2 text-xs">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#61585A] mr-1">
+              Payment:
+            </span>
+            {[
+              { key: 'all', label: `All Payments (${stats.total})` },
+              { key: 'cod', label: `💵 COD (${stats.codOrders})` },
+              { key: 'qr', label: `📱 Fonepay/QR (${stats.qrOrders})` },
+              { key: 'paid', label: `✓ Paid (${stats.paidOrders})` },
+              { key: 'unpaid', label: `⏳ Unpaid (${stats.total - stats.paidOrders})` },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setPaymentFilter(tab.key as any)}
+                className={`h-7 rounded-lg px-2.5 text-[11px] font-semibold transition-colors ${
+                  paymentFilter === tab.key
+                    ? 'bg-[#181314] text-white'
+                    : 'bg-[#FAF8F5] text-[#61585A] hover:bg-[#EFEAE2] hover:text-[#181314]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {/* Orders List */}
           <div className="mt-6 space-y-4">
             {ordersLoading && orders.length === 0 ? (
@@ -723,11 +803,51 @@ export function AdminDashboard({
                           <span className="rounded bg-[#FAF8F5] px-2 py-0.5 text-[11px] font-medium text-[#61585A] uppercase">
                             via {order.channel}
                           </span>
+                          {/* Payment Method Badge */}
+                          <span className="inline-flex items-center gap-1 rounded-md border border-[#E6DFD6] bg-[#FAF8F5] px-2 py-0.5 text-[11px] font-semibold text-[#181314]">
+                            {order.paymentMethod === 'fonepay_qr' || order.paymentMethod === 'esewa_qr'
+                              ? '📱 Fonepay/eSewa QR'
+                              : '💵 Cash on Delivery'}
+                          </span>
+
+                          {/* Payment Status Badge & One-Click Toggle Action */}
+                          <div className="inline-flex items-center gap-1.5">
+                            <span
+                              className={`rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider border ${
+                                order.paymentStatus === 'paid'
+                                  ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]'
+                                  : order.paymentMethod === 'fonepay_qr' || order.paymentMethod === 'esewa_qr'
+                                    ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
+                                    : 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]'
+                              }`}
+                            >
+                              {order.paymentStatus === 'paid'
+                                ? '✓ PAID'
+                                : order.paymentMethod === 'fonepay_qr' || order.paymentMethod === 'esewa_qr'
+                                  ? '⏳ QR UNVERIFIED'
+                                  : '💵 COD UNCOLLECTED'}
+                            </span>
+
+                            <button
+                              type="button"
+                              disabled={isUpdating}
+                              onClick={() => void handlePaymentToggle(order)}
+                              title="Click to toggle payment status"
+                              className="inline-flex h-6 items-center gap-1 rounded border border-[#E6DFD6] bg-white px-2 text-[10px] font-semibold text-[#181314] transition-colors hover:border-[#6B182C] hover:text-[#6B182C] disabled:opacity-50"
+                            >
+                              {order.paymentStatus === 'paid' ? 'Mark Unpaid' : '✓ Mark Paid'}
+                            </button>
+                          </div>
                         </div>
 
                         <p className="mt-1.5 text-xs text-[#61585A]">
                           {formatAdminDate(order.createdAtMs)} · Recipient:{' '}
                           <strong className="text-[#181314]">{order.customerName}</strong>
+                          {order.paymentTxnId && (
+                            <span className="ml-2 inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-mono font-bold text-[#6B182C] border border-[#E6DFD6]">
+                              Txn: {order.paymentTxnId}
+                            </span>
+                          )}
                         </p>
                       </div>
 
