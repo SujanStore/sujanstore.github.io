@@ -8,6 +8,106 @@ const DEFAULT_TITLE = 'New Sujan Store — Buy Ceremonial Wear, Jari Malas & Pot
 const DEFAULT_DESCRIPTION =
   'Buy authentic handcrafted Potli Bags, velvet Makhmal clutches, bridal Ghumto, Annaprasan & wedding Jari Malas online in Nepal at New Sujan Store, Kathmandu. Free delivery inside Kathmandu Valley & nationwide shipping.';
 const DEFAULT_IMAGE = `${STORE_CONFIG.SITE_BASE_URL}preview.png`;
+const DEFAULT_KEYWORDS =
+  'buy potli bag online in nepal, potli bag nepal, potli bags kathmandu, velvet potli bags kathmandu, wedding potli bag, bridal potli bags nepal, potli bag price in nepal, makhmal bag nepal, makhmali bag, makhmal potli bag, velvet clutch bag nepal, bridal clutch nepal, silk potli bag, pearl potli bag, mirror work potli bag, zardozi potli bag, ethnic handbag for women nepal, party bag kathmandu, wedding return gift bags nepal, jari mala nepal, jari malla nepal, buy jari mala online in nepal, buy dubo mala in nepal, buy dubo malla in nepal, dubo mala nepal, dubo malla nepal, dubo jari mala, dubo jari malla, swayambar mala nepal, swayambar dubo mala, wedding garland nepal, bridal mala kathmandu, groom mala nepal, varamala nepal, annaprasan jari mala, annaprasan jari malla, annaprashan mala nepal, pasni mala nepal, pasni jari mala, pasni jari malla, baby rice feeding ceremony mala, bratabandha mala nepal, gunyo cholo accessories, bridal ghumto nepal, buy bridal ghumto online in nepal, red bridal veil nepal, marriage ghumto kathmandu, ganesh ghumto, dulahi ghumto, bridal dupatta nepal, nariwol set nepal, nariwal set nepal, nariwal supari sagun set, decorative coconut wedding set, shubh vivah sagun tray, supari set for marriage nepal, engagement sagun platter kathmandu, sindur chopne nepal, sindoor chopne nepal, buy sindur chopne online in nepal, makhmali sindur chopne, sindur dan accessories, taral alta nepal, newari alta nepal, ala red liquid color for hands and feet, bridal alta kathmandu, saptarangi tika set nepal, 11 rangi bhaitika set, bhai tika puja सामग्री, tihar bhaitika essentials, lachha dori nepal, buy lachha dori online in nepal, traditional dhago nepal, lachha dhago, shrawan green dori, sachika wrist thread, newari sachika dhago, sacred hindu thread nepal, bridal shoes nepal, makhmal shoes nepal, makhmali bridal shoes, red velvet bridal heels kathmandu, wedding jutti nepal, dulahi jutta, traditional nepali natthi, naththi hair accessory nepal, nepali bridal jewelry, nepali ceremonial wear, nepali wedding items online, nepali marriage essentials kathmandu, newari wedding items kathmandu, hindu puja samagri nepal, pasni accessories kathmandu, wedding shopping kathmandu, chamati kathmandu boutique, free delivery kathmandu valley, lalitpur, bhaktapur, pokhara, chitwan, biratnagar, butwal, dharan, cash on delivery nepal, new sujan store, sujan store nepal, मखमली ब्याग, पोटली ब्याग, जरी माला, दुबोको माला, दुबो जरी माला, अन्नप्राशन जरी माला, पास्नी माला, दुलही घुम्टो, गणेश घुम्टो, नरिवल सुपारी सगुन सेट, सिन्दूर चोप्ने, तरल आला, सप्तरङ्गी टीका, लच्छा डोरी, धागो, मखमली जुत्ता, नत्थी';
+
+export function buildRichProductKeywords(product: Product): string {
+  const section = product.section || 'Ceremonial Essentials';
+  const name = product.name || '';
+  const daraz = product.darazName || '';
+  const nepali = product.nepaliName || '';
+  const primaryTitle = getPrimaryDarazTitle(daraz, name);
+  const intentTitle = getProductIntentTitle(product);
+  const text = `${name} ${daraz} ${nepali} ${section}`.toLowerCase();
+
+  const terms = [
+    `buy ${name.toLowerCase()} online in nepal`,
+    intentTitle.toLowerCase(),
+    primaryTitle.toLowerCase(),
+    ...daraz
+      .split(/\s*[|/]\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean),
+    name,
+    nepali,
+    section,
+    product.group || '',
+    product.code || '',
+  ];
+
+  if (section === 'Bags & Makhmal Clutches' || /potli|bag|clutch/i.test(text)) {
+    terms.push(
+      'buy potli bag online in nepal',
+      'potli bag nepal',
+      'velvet potli bags kathmandu',
+      'wedding potli bag',
+      'bridal potli bag',
+      'makhmal bag nepal',
+      'makhmali bag',
+      'bridal velvet clutch',
+      'ethnic party handbag nepal',
+      'potli bag price in nepal'
+    );
+  }
+  if (section === 'Ceremonial Mala & Garlands' || /\bmala\b|\bmalla\b/i.test(text)) {
+    terms.push(
+      'buy jari mala online in nepal',
+      'jari mala nepal',
+      'jari malla nepal',
+      'wedding jari mala kathmandu',
+      'bridal garland nepal',
+      'swayambar mala',
+      'marriage mala nepal'
+    );
+  }
+  if (/dubo/i.test(text)) {
+    terms.push(
+      'buy dubo mala in nepal',
+      'buy dubo malla in nepal',
+      'dubo mala nepal',
+      'dubo malla nepal',
+      'dubo jari mala',
+      'dubo jari malla',
+      'swayambar dubo mala'
+    );
+  }
+  if (/annaprasan|annaprashan|pasni/i.test(text)) {
+    terms.push(
+      'annaprasan jari mala',
+      'annaprasan jari malla',
+      'annaprashan mala nepal',
+      'pasni mala nepal',
+      'pasni jari mala'
+    );
+  }
+  if (/ghumto/i.test(text)) {
+    terms.push('buy bridal ghumto online in nepal', 'bridal ghumto nepal', 'red wedding veil kathmandu', 'dulahi ghumto');
+  }
+  if (/nariwol|nariwal|sagun/i.test(text)) {
+    terms.push('buy nariwol set online in nepal', 'nariwol set nepal', 'nariwal set kathmandu', 'nariwal supari sagun set');
+  }
+  if (section === 'Traditional Dhago' || /dhago|dori|sachika/i.test(text)) {
+    terms.push('buy lachha dori online in nepal', 'lachha dori nepal', 'traditional dhago nepal', 'lachha dhago');
+  }
+  if (/sindur|sindoor/i.test(text)) {
+    terms.push('buy sindur chopne online in nepal', 'sindur chopne nepal', 'sindoor chopne kathmandu', 'makhmali sindur chopne');
+  }
+  if (/alta|\bala\b/i.test(text)) {
+    terms.push('buy taral alta online in nepal', 'newari alta nepal', 'ala liquid red color hands feet');
+  }
+  if (/tika/i.test(text)) {
+    terms.push('buy saptarangi tika online in nepal', 'saptarangi bhaitika set', '11 rangi tika set nepal');
+  }
+  if (section === 'Footwear' || /shoes|jutti|heel/i.test(text)) {
+    terms.push('buy bridal shoes online in nepal', 'makhmal shoes nepal', 'makhmali bridal heels', 'red velvet wedding shoes kathmandu');
+  }
+  if (section === 'Bangles & Traditional Jewelry' || /natthi|naththi/i.test(text)) {
+    terms.push('buy nepali natthi online in nepal', 'traditional natthi nepal', 'naththi hair accessory kathmandu');
+  }
+
+  terms.push('nepali ceremonial wear', 'kathmandu', 'nepal', 'new sujan store');
+  return Array.from(new Set(terms.map((t) => String(t || '').trim()).filter(Boolean))).join(', ');
+}
 
 export function getProductIntentTitle(product: {
   darazName?: string;
@@ -208,7 +308,7 @@ function upsertProductJsonLd(product: Product): void {
 
   const description = `Buy authentic ${primaryTitle} (${product.name}${product.nepaliName ? ` · ${product.nepaliName}` : ''}) online in Nepal at New Sujan Store, Kathmandu. ${product.section} · ${formatPrice(product.price)}. Free delivery in Kathmandu Valley & Cash on Delivery.`;
 
-  const keywords = `buy ${product.name} online in nepal, ${product.darazName || ''}, ${product.section}, kathmandu, ${product.code}, new sujan store`;
+  const keywords = buildRichProductKeywords(product);
 
   const payload: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -391,6 +491,7 @@ export function applyPageSeo(product?: Product, collectionSlug?: string | null):
     document.title = DEFAULT_TITLE;
     upsertCanonical(STORE_CONFIG.SITE_BASE_URL);
     upsertMeta('name', 'description', DEFAULT_DESCRIPTION);
+    upsertMeta('name', 'keywords', DEFAULT_KEYWORDS);
     upsertMeta('property', 'og:type', 'website');
     upsertMeta('property', 'og:url', STORE_CONFIG.SITE_BASE_URL);
     upsertMeta('property', 'og:title', DEFAULT_TITLE);
@@ -417,6 +518,7 @@ export function applyPageSeo(product?: Product, collectionSlug?: string | null):
   document.title = title;
   upsertCanonical(canonicalUrl);
   upsertMeta('name', 'description', description);
+  upsertMeta('name', 'keywords', buildRichProductKeywords(product));
   upsertMeta('property', 'og:type', 'product');
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:title', title);

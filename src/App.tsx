@@ -492,9 +492,20 @@ function StoreApp() {
       s
         .toLowerCase()
         .replace(/[\s|/\-–—,()]+/g, ' ')
+        .replace(/\bmalla\b/g, 'mala')
+        .replace(/\bnariwal\b/g, 'nariwol')
+        .replace(/\bsindoor\b/g, 'sindur')
+        .replace(/\bmakhmali\b/g, 'makhmal')
+        .replace(/\bannaprashan\b/g, 'annaprasan')
+        .replace(/\bghumti\b/g, 'ghumto')
+        .replace(/\bnaththi\b/g, 'natthi')
+        .replace(/\balta\b/g, 'ala')
         .trim();
+    const GEO_FILLERS = new Set(['buy', 'online', 'in', 'nepal', 'kathmandu']);
     const qNorm = normSearch(searchQuery);
-    const tokens = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+    const allTokens = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+    const coreTokens = allTokens.filter((t) => !GEO_FILLERS.has(t));
+    const tokens = coreTokens.length > 0 ? coreTokens : allTokens;
 
     const list = allProducts.filter((p) => {
       if (activeSection === FilterTab.FEATURED && !p.highlight) return false;

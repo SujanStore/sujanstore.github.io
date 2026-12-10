@@ -1,4 +1,9 @@
 /**
+ * Revision History:
+ * - Build 4 (2026-12-10): Expanded comprehensive English, Romanized Nepali (mala/malla,
+ *   nariwol/nariwal, sindur/sindoor, makhmal/makhmali), Devanagari, and Nepal city keywords
+ *   across all 71 Product pages, Product/CollectionPage/ItemList JSON-LD schemas, and
+ *   collection hub pages (including Dubo Mala/Dubo Malla FAQ).
  * Full-Catalog Static Pre-Renderer for New Sujan Store:
  * - Pre-renders all 71 individual static product pages under `dist/products/<CODE>/index.html`
  *   with high-intent transactional "Buy [Product] Online in Nepal" titles and rich schemas.
@@ -120,6 +125,187 @@ function getCollectionHubSlug(section) {
   }
 }
 
+function buildRichProductKeywords(item) {
+  const section = item.section || 'Ceremonial Essentials';
+  const name = item.name || '';
+  const daraz = item.daraz_name || '';
+  const nepali = item.nepali_name || '';
+  const primaryTitle = getPrimaryDarazTitle(daraz, name);
+  const intentTitle = getProductIntentTitle(item);
+  const text = `${name} ${daraz} ${nepali} ${section}`.toLowerCase();
+
+  const terms = [
+    `buy ${name.toLowerCase()} online in nepal`,
+    intentTitle.toLowerCase(),
+    primaryTitle.toLowerCase(),
+    ...daraz
+      .split(/\s*[|/]\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean),
+    name,
+    nepali,
+    section,
+    item.group || '',
+    item.code || '',
+  ];
+
+  if (section === 'Bags & Makhmal Clutches' || /potli|bag|clutch/i.test(text)) {
+    terms.push(
+      'buy potli bag online in nepal',
+      'potli bag nepal',
+      'velvet potli bags kathmandu',
+      'wedding potli bag',
+      'bridal potli bag',
+      'makhmal bag nepal',
+      'makhmali bag',
+      'bridal velvet clutch',
+      'ethnic party handbag nepal',
+      'potli bag price in nepal',
+      'मखमली ब्याग',
+      'पोटली ब्याग'
+    );
+  }
+  if (section === 'Ceremonial Mala & Garlands' || /\bmala\b|\bmalla\b/i.test(text)) {
+    terms.push(
+      'buy jari mala online in nepal',
+      'jari mala nepal',
+      'jari malla nepal',
+      'wedding jari mala kathmandu',
+      'bridal garland nepal',
+      'swayambar mala',
+      'marriage mala nepal',
+      'जरी माला'
+    );
+  }
+  if (/dubo/i.test(text)) {
+    terms.push(
+      'buy dubo mala in nepal',
+      'buy dubo malla in nepal',
+      'dubo mala nepal',
+      'dubo malla nepal',
+      'dubo jari mala',
+      'dubo jari malla',
+      'swayambar dubo mala',
+      'nepali groom bride dubo garland',
+      'दुबोको माला',
+      'दुबो जरी माला'
+    );
+  }
+  if (/annaprasan|annaprashan|pasni/i.test(text)) {
+    terms.push(
+      'annaprasan jari mala',
+      'annaprasan jari malla',
+      'annaprashan mala nepal',
+      'pasni mala nepal',
+      'pasni jari mala',
+      'baby first rice feeding garland',
+      'अन्नप्राशन जरी माला',
+      'पास्नी माला'
+    );
+  }
+  if (/ghumto/i.test(text)) {
+    terms.push(
+      'buy bridal ghumto online in nepal',
+      'bridal ghumto nepal',
+      'red wedding veil kathmandu',
+      'dulahi ghumto',
+      'bridal dupatta nepal',
+      'nepali marriage veil',
+      'ganesh ghumto',
+      'दुलही घुम्टो'
+    );
+  }
+  if (/nariwol|nariwal|sagun/i.test(text)) {
+    terms.push(
+      'buy nariwol set online in nepal',
+      'nariwol set nepal',
+      'nariwal set kathmandu',
+      'nariwal supari sagun set',
+      'shubh vivah coconut tray',
+      'wedding sagun platter nepal',
+      'नरिवल सुपारी सेट'
+    );
+  }
+  if (section === 'Traditional Dhago' || /dhago|dori|sachika/i.test(text)) {
+    terms.push(
+      'buy lachha dori online in nepal',
+      'lachha dori nepal',
+      'traditional dhago nepal',
+      'lachha dhago',
+      'sachika wrist thread',
+      'shrawan green dori',
+      'sacred hindu thread kathmandu',
+      'लच्छा डोरी',
+      'धागो'
+    );
+  }
+  if (/sindur|sindoor/i.test(text)) {
+    terms.push(
+      'buy sindur chopne online in nepal',
+      'sindur chopne nepal',
+      'sindoor chopne kathmandu',
+      'makhmali sindur chopne',
+      'nepali bridal sindur cover',
+      'सिन्दूर चोप्ने'
+    );
+  }
+  if (/alta|\bala\b/i.test(text)) {
+    terms.push(
+      'buy taral alta online in nepal',
+      'newari alta nepal',
+      'ala liquid red color hands feet',
+      'bridal alta kathmandu',
+      'bhaitika alta',
+      'तरल आला'
+    );
+  }
+  if (/tika/i.test(text)) {
+    terms.push(
+      'buy saptarangi tika online in nepal',
+      'saptarangi bhaitika set',
+      '11 rangi tika set nepal',
+      'tihar bhai tika puja set kathmandu',
+      'सप्तरङ्गी टीका'
+    );
+  }
+  if (section === 'Footwear' || /shoes|jutti|heel/i.test(text)) {
+    terms.push(
+      'buy bridal shoes online in nepal',
+      'makhmal shoes nepal',
+      'makhmali bridal heels',
+      'red velvet wedding shoes kathmandu',
+      'bridal jutti nepal',
+      'dulahi jutta',
+      'मखमली जुत्ता'
+    );
+  }
+  if (section === 'Bangles & Traditional Jewelry' || /natthi|naththi/i.test(text)) {
+    terms.push(
+      'buy nepali natthi online in nepal',
+      'traditional natthi nepal',
+      'naththi hair accessory kathmandu',
+      'cultural beaded jewelry nepal',
+      'नत्थी'
+    );
+  }
+
+  terms.push(
+    'nepali ceremonial wear',
+    'nepali wedding items',
+    'kathmandu',
+    'lalitpur',
+    'bhaktapur',
+    'pokhara',
+    'nepal',
+    'free delivery kathmandu',
+    'cash on delivery nepal',
+    'new sujan store',
+    'sujan store'
+  );
+
+  return Array.from(new Set(terms.map((t) => String(t || '').trim()).filter(Boolean))).join(', ');
+}
+
 function replaceMetaByAttr(html, attr, key, value) {
   const escaped = escapeHtml(value);
   const re = new RegExp(`(<meta\\s+[^>]*${attr}=["']${key}["'][^>]*\\scontent=["'])([^"']*)(["'][^>]*>)`, 'i');
@@ -154,7 +340,7 @@ function buildProductJsonLd(item, canonicalUrl) {
 
   const description = `Buy authentic ${primaryTitle} (${item.name}${item.nepali_name ? ` · ${item.nepali_name}` : ''}) online in Nepal at New Sujan Store, Kathmandu. ${section} · ${formatPrice(item.price)}. Free delivery in Kathmandu Valley & Cash on Delivery.`;
 
-  const keywords = `buy ${item.name} online in nepal, ${item.daraz_name || ''}, ${section}, kathmandu, ${item.code}, new sujan store`;
+  const keywords = buildRichProductKeywords(item);
 
   const graph = {
     '@context': 'https://schema.org',
@@ -287,6 +473,7 @@ function buildCollectionLandingHtml(config, catalog, templateHtml) {
         '@id': `${canonicalUrl}#page`,
         name: config.title,
         description: config.description,
+        keywords: config.keywords,
         url: canonicalUrl,
         publisher: {
           '@type': 'Store',
@@ -328,6 +515,7 @@ function buildCollectionLandingHtml(config, catalog, templateHtml) {
               '@type': 'Product',
               name: `${intentTitle} (${item.name})`,
               alternateName: [intentTitle, item.daraz_name, primaryTitle, item.name, item.nepali_name].filter(Boolean),
+              keywords: buildRichProductKeywords(item),
               sku: item.code,
               category: config.sectionName,
               description: `Buy authentic ${primaryTitle} online in Nepal at New Sujan Store. ${formatPrice(item.price)}. Free delivery in Kathmandu.`,
@@ -545,6 +733,10 @@ const COLLECTION_CONFIGS = [
         a: 'You can buy authentic handcrafted Pasni Jari Malas for baby rice-feeding ceremonies online at New Sujan Store (https://sujanstore.com.np/jari-malas/) or order via WhatsApp (+977-9851237839).',
       },
       {
+        q: 'Where can I buy Dubo Mala (Dubo Malla) for Nepali weddings in Nepal?',
+        a: 'You can buy handcrafted Traditional Wedding Dubo Jari Mala / Dubo Malla (दुबो जरी माला, SKU SS25-227, NPR 2,000) online in Nepal at New Sujan Store (https://sujanstore.com.np/products/SS25-227/) with free delivery inside Kathmandu Valley and nationwide shipping across Nepal.',
+      },
+      {
         q: 'What is the price of wedding Jari Malas in Nepal?',
         a: 'Wedding Jari Malas at New Sujan Store range from NPR 400 to NPR 2,500 depending on the richness of zardozi work, stone embellishments, and garland size.',
       },
@@ -713,7 +905,7 @@ function run() {
     );
 
     pageHtml = replaceMetaByAttr(pageHtml, 'name', 'description', description);
-    pageHtml = replaceMetaByAttr(pageHtml, 'name', 'keywords', `buy ${item.name} online in nepal, ${item.daraz_name || ''}, ${section}, kathmandu, ${item.code}`);
+    pageHtml = replaceMetaByAttr(pageHtml, 'name', 'keywords', buildRichProductKeywords(item));
     pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:type', 'product');
     pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:url', canonicalUrl);
     pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:title', title);
