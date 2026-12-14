@@ -1,3 +1,7 @@
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added navReturnPolicy bilingual translation keys (en/ne).
+ */
 export type Language = 'en' | 'ne';
 
 export const TRANSLATIONS = {
@@ -15,6 +19,7 @@ export const TRANSLATIONS = {
     navTrackOrder: 'Track Order',
     navSignIn: 'Sign In',
     navAbout: 'About',
+    navReturnPolicy: 'Return Policy', // Return & Exchange Policy label
     navAdmin: 'Admin',
     bag: 'Bag',
     bagEmpty: 'Your bag is empty',
@@ -102,6 +107,7 @@ export const TRANSLATIONS = {
     navTrackOrder: 'अर्डर ट्र्याक',
     navSignIn: 'साइन इन',
     navAbout: 'हाम्रो बारेमा',
+    navReturnPolicy: 'फिर्ता तथा साटफेर नीति', // Return & Exchange Policy label in Nepali
     navAdmin: 'व्यवस्थापक',
     bag: 'झोला',
     bagEmpty: 'तपाईंको झोला खाली छ',

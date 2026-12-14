@@ -1,3 +1,7 @@
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added concise Return & Exchange Policy notice above checkout actions.
+ */
 import {
   AlertCircle,
   Banknote,
@@ -16,11 +20,31 @@ import {
   X,
 } from 'lucide-react';
 import QRCode from 'qrcode';
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added concise Return & Exchange Policy notice above checkout actions.
+ */
 import { type FormEvent, useEffect, useState } from 'react';
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added concise Return & Exchange Policy notice above checkout actions.
+ */
 import { STORE_CONFIG } from '../config/store';
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added concise Return & Exchange Policy notice above checkout actions.
+ */
 import { formatNpr, formatPrice } from '../lib/catalog';
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added concise Return & Exchange Policy notice above checkout actions.
+ */
 import { buildGmailComposeUrl, buildOrderMailtoUrl } from '../lib/order';
 import type { CartEntry, CustomerDetails, OrderReceipt, PaymentMethod } from '../types';
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added concise Return & Exchange Policy notice above checkout actions.
+ */
 import { ProductImage } from './ProductImage';
 
 interface BagDrawerProps {
@@ -42,6 +66,7 @@ interface BagDrawerProps {
   onSignInWithGoogle: () => Promise<void>;
   onOpenOrders: () => void;
   onOpenTracker?: (orderId?: string) => void;
+  onOpenReturnPolicy?: () => void;
   onPlaceOrder: (
     mode: 'whatsapp' | 'copy',
     paymentMethod: PaymentMethod,
@@ -69,6 +94,7 @@ export function BagDrawer({
   onSignInWithGoogle,
   onOpenOrders,
   onOpenTracker,
+  onOpenReturnPolicy,
   onPlaceOrder,
   onCopyText,
 }: BagDrawerProps) {
@@ -687,6 +713,25 @@ export function BagDrawer({
                       {validationError}
                     </p>
                   )}
+
+                  <div className="rounded-lg border border-[#E6DFD6] bg-[#FAF8F5] px-3 py-2 text-[11px] leading-relaxed text-[#61585A]">
+                    <span>
+                      Policy: No return or exchange on items. Exchange is only accepted on shoes if
+                      the size is not correct.
+                    </span>{' '}
+                    {onOpenReturnPolicy && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenReturnPolicy();
+                        }}
+                        className="font-semibold text-[#6B182C] hover:underline"
+                      >
+                        View Return Policy
+                      </button>
+                    )}
+                  </div>
 
                   <div className="space-y-2.5 pt-1">
                     <button

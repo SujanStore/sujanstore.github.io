@@ -1,5 +1,7 @@
 /**
  * Revision History:
+ * - Build 5 (2026-12-14): Added /return-policy/ to sitemap.xml, llms.txt, llms-full.txt,
+ *   FAQ_ENTRIES, <noscript> nav, and MerchantReturnPolicy on ItemList Product offers.
  * - Build 4 (2026-12-10): Expanded comprehensive English, Romanized Nepali, Devanagari, and Nepal
  *   city keywords in ItemList Product.keywords and added Dubo Mala (Dubo Malla) FAQ entry.
  * Full-Catalog Search Engine Optimization (SEO) & LLM Index Synchronizer:
@@ -67,6 +69,10 @@ const FAQ_ENTRIES = [
   {
     q: 'How do I place an order at New Sujan Store?',
     a: 'Add items to your bag on https://sujanstore.com.np/, enter your delivery address, and submit your order directly on WhatsApp (+977-9851237839). You can also shop via our official Daraz Nepal store.',
+  },
+  {
+    q: 'What is New Sujan Store’s return and exchange policy?',
+    a: 'New Sujan Store does not offer returns, refunds, or exchanges on ceremonial, handcrafted, and traditional items. We only accept an exchange on shoes (Footwear) if the size is not correct, provided the shoes are unworn and in original condition. See https://sujanstore.com.np/return-policy/ or contact us on WhatsApp at +977-9851237839.',
   },
 ];
 
@@ -346,6 +352,7 @@ function run() {
 
   const sitemapUrls = [
     { loc: SITE_BASE, changefreq: 'weekly', priority: '1.0' },
+    { loc: `${SITE_BASE}return-policy/`, changefreq: 'monthly', priority: '0.7' },
     ...collectionHubs,
     ...catalog.map((item) => ({
       loc: productUrl(item.code),
@@ -387,6 +394,7 @@ function run() {
     '- WhatsApp & Phone: +977-9851237839 (https://wa.me/9779851237839)',
     '- Email: Sujan.store.np@gmail.com',
     '- Delivery: Free Delivery in Kathmandu Valley; Nationwide Shipping across Nepal',
+    '- Return & Exchange Policy: No returns or exchanges on items; size exchange is only accepted on shoes (Footwear) if the size is not correct (https://sujanstore.com.np/return-policy/)',
     '- Payment Methods: Cash on Delivery (COD), eSewa, Fonepay, Bank Transfer',
     '- Price Range: NPR 150 – NPR 2,500',
     '',
@@ -438,6 +446,7 @@ function run() {
     'WhatsApp / Phone: +977-9851237839',
     'Email: Sujan.store.np@gmail.com',
     'Delivery: Free Delivery in Kathmandu Valley, Nationwide Shipping across Nepal',
+    'Return & Exchange Policy: No returns or exchanges; shoe size exchange only on Footwear (https://sujanstore.com.np/return-policy/)',
     'Payments: Cash on Delivery (COD), eSewa, Fonepay, Bank Transfer',
     '',
     '## Frequently Asked Questions',
@@ -515,6 +524,25 @@ function run() {
                 price: item.price > 0 ? String(item.price) : undefined,
                 availability: 'https://schema.org/InStock',
                 itemCondition: 'https://schema.org/NewCondition',
+                hasMerchantReturnPolicy:
+                  item.section === 'Footwear'
+                    ? {
+                        '@type': 'MerchantReturnPolicy',
+                        applicableCountry: 'NP',
+                        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                        merchantReturnDays: 2,
+                        returnMethod: 'https://schema.org/ReturnInStore',
+                        itemCondition: 'https://schema.org/NewCondition',
+                        merchantReturnLink: `${SITE_BASE}return-policy/`,
+                        description:
+                          'No returns or refunds. Exchange accepted on shoes only if the size is not correct.',
+                      }
+                    : {
+                        '@type': 'MerchantReturnPolicy',
+                        applicableCountry: 'NP',
+                        returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+                        merchantReturnLink: `${SITE_BASE}return-policy/`,
+                      },
               },
             },
           };
@@ -574,7 +602,8 @@ function run() {
     '          <a href="https://sujanstore.com.np/traditional-dhago/" style="color:#6B182C;font-weight:700">Traditional Lachha Dori &amp; Dhago</a> · ',
     '          <a href="https://sujanstore.com.np/ceremonial-essentials/" style="color:#6B182C;font-weight:700">Sindur Chopne &amp; Newari Alta</a> · ',
     '          <a href="https://sujanstore.com.np/bridal-shoes/" style="color:#6B182C;font-weight:700">Red Velvet Bridal Makhmal Shoes</a> · ',
-    '          <a href="https://sujanstore.com.np/traditional-jewelry/" style="color:#6B182C;font-weight:700">Traditional Natthi Jewelry</a>',
+    '          <a href="https://sujanstore.com.np/traditional-jewelry/" style="color:#6B182C;font-weight:700">Traditional Natthi Jewelry</a> · ',
+    '          <a href="https://sujanstore.com.np/return-policy/" style="color:#6B182C;font-weight:700">Return &amp; Exchange Policy</a>',
     '        </nav>',
     `        <h2>Official Product Catalog (${catalog.length} Items)</h2>`,
     ...noscriptSections,

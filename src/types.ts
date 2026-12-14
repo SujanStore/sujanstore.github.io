@@ -1,3 +1,7 @@
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added RETURN_POLICY to NavView for the dedicated Return & Exchange Policy page.
+ */
 export interface Product {
   code: string;
   name: string;
@@ -155,6 +159,7 @@ export enum NavView {
   SAVED = 'saved',
   ORDERS = 'orders',
   ABOUT = 'about',
+  RETURN_POLICY = 'return-policy', // Dedicated Return & Exchange Policy view
   ADMIN = 'admin',
 }
 

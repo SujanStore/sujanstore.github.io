@@ -1,3 +1,8 @@
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added /return-policy/ routing helpers, SEO metadata, and Schema.org
+ *   MerchantReturnPolicy (no returns/exchanges; shoe size exchange only on Footwear).
+ */
 import { STORE_CONFIG } from '../config/store';
 import type { Product } from '../types';
 import { formatPrice, getPrimaryDarazTitle, toAbsoluteImageUrl } from './catalog';
@@ -160,6 +165,33 @@ export function getProductIntentTitle(product: {
   return `Buy ${primaryTitle}${qualifier} Online in Nepal`;
 }
 
+export function isReturnPolicyPath(): boolean {
+  try {
+    return window.location.pathname.toLowerCase().startsWith('/return-policy');
+  } catch {
+    return false;
+  }
+}
+
+export function syncUrlToReturnPolicy(push = false): void {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('product');
+    url.searchParams.delete('item');
+    url.pathname = '/return-policy/';
+    const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+    const nextUrl = url.pathname + url.search + url.hash;
+    if (currentUrl === nextUrl) return;
+    if (push) {
+      window.history.pushState({ view: 'return-policy' }, '', nextUrl);
+    } else {
+      window.history.replaceState({ view: 'return-policy' }, '', nextUrl);
+    }
+  } catch {
+    // Ignore history API errors in restricted iframe environments
+  }
+}
+
 export function readCollectionSlugFromUrl(): string | null {
   try {
     const path = window.location.pathname.toLowerCase();
@@ -244,7 +276,13 @@ export function syncUrlToProduct(
       url.pathname = `/${fallbackCollection}/`;
     } else {
       const currentCollection = readCollectionSlugFromUrl();
-      url.pathname = currentCollection ? `/${currentCollection}/` : '/';
+      if (currentCollection) {
+        url.pathname = `/${currentCollection}/`;
+      } else if (isReturnPolicyPath()) {
+        url.pathname = '/return-policy/';
+      } else {
+        url.pathname = '/';
+      }
     }
 
     const currentUrl = window.location.pathname + window.location.search + window.location.hash;
@@ -333,6 +371,25 @@ function upsertProductJsonLd(product: Product): void {
       price: product.price > 0 ? String(product.price) : undefined,
       availability: 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
+      hasMerchantReturnPolicy:
+        product.section === 'Footwear'
+          ? {
+              '@type': 'MerchantReturnPolicy',
+              applicableCountry: 'NP',
+              returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+              merchantReturnDays: 2,
+              returnMethod: 'https://schema.org/ReturnInStore',
+              itemCondition: 'https://schema.org/NewCondition',
+              merchantReturnLink: `${STORE_CONFIG.SITE_BASE_URL}return-policy/`,
+              description:
+                'No returns or refunds. Exchange accepted on shoes only if the size is not correct.',
+            }
+          : {
+              '@type': 'MerchantReturnPolicy',
+              applicableCountry: 'NP',
+              returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+              merchantReturnLink: `${STORE_CONFIG.SITE_BASE_URL}return-policy/`,
+            },
       seller: {
         '@type': 'Organization',
         name: STORE_CONFIG.STORE_NAME,
@@ -357,6 +414,26 @@ function upsertProductJsonLd(product: Product): void {
  */
 export function applyPageSeo(product?: Product, collectionSlug?: string | null): void {
   if (!product) {
+    if (collectionSlug === 'return-policy' || (!collectionSlug && isReturnPolicyPath())) {
+      const policyTitle = 'Return & Exchange Policy | New Sujan Store';
+      const policyDesc =
+        'New Sujan Store Return & Exchange Policy: No returns or exchanges on ceremonial and handcrafted items. Size exchange is only accepted on shoes (Footwear) if the size is not correct.';
+      const policyUrl = `${STORE_CONFIG.SITE_BASE_URL}return-policy/`;
+      document.title = policyTitle;
+      upsertCanonical(policyUrl);
+      upsertMeta('name', 'description', policyDesc);
+      upsertMeta('property', 'og:type', 'website');
+      upsertMeta('property', 'og:url', policyUrl);
+      upsertMeta('property', 'og:title', policyTitle);
+      upsertMeta('property', 'og:description', policyDesc);
+      upsertMeta('property', 'og:image', DEFAULT_IMAGE);
+      upsertMeta('name', 'twitter:title', policyTitle);
+      upsertMeta('name', 'twitter:description', policyDesc);
+      upsertMeta('name', 'twitter:image', DEFAULT_IMAGE);
+      removeProductJsonLd();
+      return;
+    }
+
     const activeCollection = collectionSlug ?? readCollectionSlugFromUrl();
     if (activeCollection === 'potli-bags') {
       const potliTitle = 'Buy Potli Bags Online in Nepal — Handcrafted Velvet & Silk Collection | New Sujan Store';

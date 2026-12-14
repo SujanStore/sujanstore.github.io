@@ -44,6 +44,7 @@ jobs:
           test -f dist/traditional-dhago/index.html
           test -f dist/ceremonial-essentials/index.html
           test -f dist/bridal-shoes/index.html
+          test -f dist/return-policy/index.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

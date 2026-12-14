@@ -1,3 +1,7 @@
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added product-aware Return & Exchange Policy notice in Service Assurances.
+ */
 import {
   ArrowLeft,
   Check,
@@ -14,11 +18,31 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added product-aware Return & Exchange Policy notice in Service Assurances.
+ */
 import { useCallback, useEffect, useState } from 'react';
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added product-aware Return & Exchange Policy notice in Service Assurances.
+ */
 import { formatPrice, getPrimaryDarazTitle, parseProductHighlights } from '../lib/catalog';
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added product-aware Return & Exchange Policy notice in Service Assurances.
+ */
 import { buildQuickProductWhatsAppUrl } from '../lib/order';
 import type { Language, Product } from '../types';
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added product-aware Return & Exchange Policy notice in Service Assurances.
+ */
 import { ProductCard } from './ProductCard';
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added product-aware Return & Exchange Policy notice in Service Assurances.
+ */
 import { ProductImage } from './ProductImage';
 
 interface ProductDetailViewProps {
@@ -37,6 +61,7 @@ interface ProductDetailViewProps {
   onCopyCode: (code: string) => void;
   onShareProduct: (product: Product) => void;
   onOpenBag: () => void;
+  onOpenReturnPolicy?: () => void;
 }
 
 export function ProductDetailView({
@@ -55,6 +80,7 @@ export function ProductDetailView({
   onCopyCode,
   onShareProduct,
   onOpenBag,
+  onOpenReturnPolicy,
 }: ProductDetailViewProps) {
   const images = product.images.length > 0 ? product.images : [''];
   const [activeIndex, setActiveIndex] = useState(0);
@@ -371,6 +397,27 @@ export function ProductDetailView({
                 Free delivery inside Kathmandu Valley · Nationwide shipping across Nepal
               </p>
               <p>Cash on Delivery, eSewa, Fonepay &amp; Bank Transfer accepted</p>
+              <p className="pt-1 text-[#181314]">
+                {product.section === 'Footwear' || /shoe|jutti/i.test(`${product.group} ${product.name}`) ? (
+                  <span className="font-medium text-[#146C3A]">
+                    Shoe Size Exchange Eligible: Exchange accepted if shoe size is not correct (no
+                    returns/refunds).
+                  </span>
+                ) : (
+                  <span>
+                    No Return or Exchange (Shoe size exchange only on Footwear).
+                  </span>
+                )}{' '}
+                {onOpenReturnPolicy && (
+                  <button
+                    type="button"
+                    onClick={onOpenReturnPolicy}
+                    className="font-semibold text-[#6B182C] hover:underline"
+                  >
+                    Return Policy
+                  </button>
+                )}
+              </p>
             </div>
           </div>
         </div>

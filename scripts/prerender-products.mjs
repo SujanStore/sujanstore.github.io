@@ -1,5 +1,7 @@
 /**
  * Revision History:
+ * - Build 5 (2026-12-14): Pre-rendered dist/return-policy/index.html, added MerchantReturnPolicy
+ *   and return policy note on product pages, and added shoe size-exchange FAQ to bridal-shoes.
  * - Build 4 (2026-12-10): Expanded comprehensive English, Romanized Nepali (mala/malla,
  *   nariwol/nariwal, sindur/sindoor, makhmal/makhmali), Devanagari, and Nepal city keywords
  *   across all 71 Product pages, Product/CollectionPage/ItemList JSON-LD schemas, and
@@ -367,6 +369,25 @@ function buildProductJsonLd(item, canonicalUrl) {
           price: Number(item.price) > 0 ? String(item.price) : undefined,
           availability: 'https://schema.org/InStock',
           itemCondition: 'https://schema.org/NewCondition',
+          hasMerchantReturnPolicy:
+            section === 'Footwear'
+              ? {
+                  '@type': 'MerchantReturnPolicy',
+                  applicableCountry: 'NP',
+                  returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                  merchantReturnDays: 2,
+                  returnMethod: 'https://schema.org/ReturnInStore',
+                  itemCondition: 'https://schema.org/NewCondition',
+                  merchantReturnLink: `${SITE_BASE}return-policy/`,
+                  description:
+                    'No returns or refunds. Exchange accepted on shoes only if the size is not correct.',
+                }
+              : {
+                  '@type': 'MerchantReturnPolicy',
+                  applicableCountry: 'NP',
+                  returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+                  merchantReturnLink: `${SITE_BASE}return-policy/`,
+                },
           seller: {
             '@type': 'Organization',
             name: 'New Sujan Store',
@@ -451,6 +472,11 @@ function buildProductRootHtml(item, relatedItems) {
         </div>
         <p>${escapeHtml(description)}</p>
         <p>Available in Chamati, Kathmandu with free Kathmandu Valley delivery, Cash on Delivery (COD), and nationwide shipping across Nepal.</p>
+        <p>${
+          section === 'Footwear'
+            ? '<strong>Exchange Policy:</strong> Size exchange accepted on shoes only if the size is not correct (unworn, original condition). No returns or refunds.'
+            : '<strong>Return Policy:</strong> No return or exchange on ceremonial &amp; handcrafted items (size exchange is only accepted on shoes).'
+        } <a href="/return-policy/" style="color:#6B182C;font-weight:600">Read Return &amp; Exchange Policy</a></p>
         <p style="margin:20px 0">
           <a href="${waUrl}" style="background:#15803d;color:#fff;padding:10px 18px;border-radius:6px;font-weight:700;text-decoration:none;display:inline-block">Order on WhatsApp (+977 9851237839)</a>
         </p>
@@ -816,6 +842,10 @@ const COLLECTION_CONFIGS = [
         q: 'Are the Makhmal bridal shoes comfortable for full-day wedding ceremonies?',
         a: 'Yes, our Makhmali shoes feature padded insoles and soft velvet lining, available in low, medium, and high heel options to ensure maximum comfort.',
       },
+      {
+        q: 'What is the return or size exchange policy for Makhmal bridal shoes?',
+        a: 'We do not offer returns or refunds. However, we accept size exchanges on shoes (Footwear) if the size is not correct, provided the shoes are unworn and in original condition. See https://sujanstore.com.np/return-policy/ or message us on WhatsApp at +977 9851237839.',
+      },
     ],
   },
   {
@@ -837,6 +867,90 @@ const COLLECTION_CONFIGS = [
     ],
   },
 ];
+
+function buildReturnPolicyHtml(templateHtml) {
+  const canonicalUrl = `${SITE_BASE}return-policy/`;
+  const title = 'Return & Exchange Policy | New Sujan Store';
+  const description =
+    'New Sujan Store Return & Exchange Policy: No returns or exchanges on ceremonial and handcrafted items. Size exchange is only accepted on shoes (Footwear) if the size is not correct.';
+
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${canonicalUrl}#page`,
+        name: title,
+        description,
+        url: canonicalUrl,
+        isPartOf: { '@id': `${SITE_BASE}#website` },
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'Does New Sujan Store accept returns or exchanges?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'No. New Sujan Store does not accept returns, refunds, or general exchanges on ceremonial, handcrafted, and traditional items. We only accept an exchange on shoes (Footwear) if the size is not correct, provided they are unworn and in original condition.',
+            },
+          },
+        ],
+      },
+    ],
+  };
+
+  const bodyContent = `
+    <div id="root">
+      <main style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:system-ui,-apple-system,sans-serif;color:#181314;line-height:1.6">
+        <nav aria-label="Breadcrumb" style="font-size:14px;margin-bottom:16px;color:#6b625b">
+          <a href="/" style="color:#6B182C;text-decoration:none">Home</a> &gt; <span>Return &amp; Exchange Policy</span>
+        </nav>
+        <h1 style="font-size:32px;font-weight:800;color:#6B182C;margin:0 0 12px">Return &amp; Exchange Policy</h1>
+        <p style="font-size:16px;color:#4a423d;margin:0 0 24px">Clear guidelines for our handcrafted ceremonial wear, bridal accessories, and Makhmal footwear at New Sujan Store, Chamati, Kathmandu.</p>
+        <section style="background:#fff;border:1px solid #e7ded5;border-radius:12px;padding:20px;margin-bottom:16px">
+          <h2 style="font-size:20px;color:#6B182C;margin:0 0 8px">No Returns or Exchanges (Final Sale)</h2>
+          <p style="margin:0;color:#4a423d">Because our Jari Malas, Makhmal Potli Bags, Bridal Ghumto, Nariwol Sagun Sets, Sindur Chopne, Lachha Dhago, and ceremonial items are handcrafted for sacred rituals and personal celebrations, we do not accept returns, refunds, or general exchanges once an order is delivered.</p>
+        </section>
+        <section style="background:#fff;border:1px solid #b7dfc5;border-radius:12px;padding:20px;margin-bottom:24px">
+          <h2 style="font-size:20px;color:#146C3A;margin:0 0 8px">Shoe Size Exchange Only (Footwear Exception)</h2>
+          <p style="margin:0 0 8px;color:#4a423d">We only accept exchanges on shoes (Makhmal Bridal Shoes / Footwear) if the size is not correct. No cash refunds or returns are offered—size exchange on shoes only.</p>
+          <ul style="margin:0;padding-left:20px;color:#4a423d">
+            <li>Shoes must be completely unworn, clean, and in original condition.</li>
+            <li>Contact us within 24–48 hours of delivery via WhatsApp (+977 9851237839) with your order reference.</li>
+            <li>Replacement size is subject to stock availability.</li>
+          </ul>
+        </section>
+        <p><a href="/" style="color:#6B182C;font-weight:700">&larr; Back to New Sujan Store Catalog</a></p>
+      </main>
+    </div>`;
+
+  let pageHtml = templateHtml;
+  pageHtml = pageHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  pageHtml = pageHtml.replace(
+    /<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/?>/i,
+    `<link rel="canonical" href="${canonicalUrl}" />`
+  );
+  pageHtml = replaceMetaByAttr(pageHtml, 'name', 'description', description);
+  pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:type', 'website');
+  pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:url', canonicalUrl);
+  pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:title', title);
+  pageHtml = replaceMetaByAttr(pageHtml, 'property', 'og:description', description);
+  pageHtml = replaceMetaByAttr(pageHtml, 'name', 'twitter:title', title);
+  pageHtml = replaceMetaByAttr(pageHtml, 'name', 'twitter:description', description);
+  pageHtml = pageHtml.replace(
+    /<!-- AUTO-SEO-JSONLD-START -->[\s\S]*?<!-- AUTO-SEO-JSONLD-END -->/,
+    `<script id="sujan-return-policy-jsonld" type="application/ld+json">${escapeScriptJson(graph)}</script>`
+  );
+  pageHtml = pageHtml.replace(
+    /<!-- AUTO-NOSCRIPT-CATALOG-START -->[\s\S]*?<!-- AUTO-NOSCRIPT-CATALOG-END -->/,
+    ''
+  );
+  pageHtml = pageHtml.replace(/<div\s+id=["']root["']\s*><\/div>/i, bodyContent);
+  return pageHtml;
+}
 
 function build404Html() {
   return `<!doctype html>
@@ -952,11 +1066,16 @@ function run() {
     }
   }
 
-  // 3. Generate 404 page
+  // 3. Pre-render Return & Exchange Policy page
+  const policyDir = path.join(DIST_DIR, 'return-policy');
+  fs.mkdirSync(policyDir, { recursive: true });
+  fs.writeFileSync(path.join(policyDir, 'index.html'), buildReturnPolicyHtml(templateHtml), 'utf8');
+
+  // 4. Generate 404 page
   fs.writeFileSync(path.join(DIST_DIR, '404.html'), build404Html(), 'utf8');
 
   console.log(
-    `Pre-rendered ${productCount} static product pages, plus ${hubCount} dedicated collection hub pages into dist/ + dist/404.html`
+    `Pre-rendered ${productCount} static product pages, plus ${hubCount} dedicated collection hub pages, plus dist/return-policy/index.html + dist/404.html`
   );
 }
 

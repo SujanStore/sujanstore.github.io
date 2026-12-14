@@ -1,3 +1,8 @@
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Wired ReturnPolicySection view, /return-policy/ URL routing, popstate,
+ *   and onOpenReturnPolicy callbacks across Footer, AboutSection, ProductDetailView, and BagDrawer.
+ */
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   AlertCircle,
@@ -22,6 +27,7 @@ import { OrderTrackerModal } from './components/OrderTrackerModal';
 import { OrdersView } from './components/OrdersView';
 import { ProductCard } from './components/ProductCard';
 import { ProductDetailView } from './components/ProductDetailView';
+import { ReturnPolicySection } from './components/ReturnPolicySection';
 import { ReviewsSection } from './components/ReviewsSection';
 import { SECTION_ORDER, SORT_LABELS } from './config/store';
 import {
@@ -63,9 +69,11 @@ import {
 import {
   applyPageSeo,
   getCanonicalProductUrl,
+  isReturnPolicyPath,
   readProductCodeFromUrl,
   readSearchQueryFromUrl,
   syncUrlToProduct,
+  syncUrlToReturnPolicy,
 } from './lib/seo';
 import {
   type AdminMember,
@@ -105,7 +113,9 @@ function StoreApp() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [syncState, setSyncState] = useState<SyncState>('idle');
 
-  const [activeView, setActiveView] = useState<NavView>(NavView.COLLECTION);
+  const [activeView, setActiveView] = useState<NavView>(() =>
+    isReturnPolicyPath() ? NavView.RETURN_POLICY : NavView.COLLECTION
+  );
   const [activeSection, setActiveSection] = useState<string>(() => {
     try {
       const path = window.location.pathname.toLowerCase();
@@ -427,10 +437,15 @@ function StoreApp() {
     };
   }, []);
 
-  // Handle browser back/forward for ?product= and legacy ?item= URLs
+  // Handle browser back/forward for ?product=, legacy ?item= URLs, and /return-policy/
   useEffect(() => {
     const handlePopState = () => {
       setSelectedProductCode(readProductCodeFromUrl());
+      if (isReturnPolicyPath()) {
+        setActiveView(NavView.RETURN_POLICY);
+      } else {
+        setActiveView((prev) => (prev === NavView.RETURN_POLICY ? NavView.COLLECTION : prev));
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -448,11 +463,14 @@ function StoreApp() {
     if (selectedProduct) {
       syncUrlToProduct(selectedProduct.code, false);
       applyPageSeo(selectedProduct);
+    } else if (activeView === NavView.RETURN_POLICY) {
+      syncUrlToReturnPolicy(false);
+      applyPageSeo(undefined, 'return-policy');
     } else if (!selectedProductCode) {
       syncUrlToProduct(null, false);
       applyPageSeo(undefined);
     }
-  }, [selectedProduct, selectedProductCode]);
+  }, [activeView, selectedProduct, selectedProductCode]);
 
   const savedSet = useMemo(() => new Set(savedCodes), [savedCodes]);
 
@@ -619,7 +637,19 @@ function StoreApp() {
 
   const handleNavigate = useCallback((view: NavView, presetFeatured = false) => {
     setSelectedProductCode(null);
-    syncUrlToProduct(null, true);
+    if (view === NavView.RETURN_POLICY) {
+      syncUrlToReturnPolicy(true);
+    } else {
+      try {
+        if (isReturnPolicyPath()) {
+          window.history.pushState({ view }, '', '/');
+        } else {
+          syncUrlToProduct(null, true);
+        }
+      } catch {
+        syncUrlToProduct(null, true);
+      }
+    }
     setActiveView(view);
     if (view === NavView.COLLECTION) {
       setActiveSection(presetFeatured ? FilterTab.FEATURED : FilterTab.ALL);
@@ -1076,6 +1106,7 @@ function StoreApp() {
             onCopyCode={(code) => void handleCopyText(code, `Copied SKU ${code}`)}
             onShareProduct={(p) => void handleShareProduct(p)}
             onOpenBag={() => setBagOpen(true)}
+            onOpenReturnPolicy={() => handleNavigate(NavView.RETURN_POLICY, false)}
           />
         ) : activeView === NavView.BUNDLES ? (
           <BundlesView
@@ -1140,6 +1171,16 @@ function StoreApp() {
           <AboutSection
             productCount={allProducts.length}
             onBrowseCollection={() => handleNavigate(NavView.COLLECTION, false)}
+            onOpenReturnPolicy={() => handleNavigate(NavView.RETURN_POLICY, false)}
+          />
+        ) : activeView === NavView.RETURN_POLICY ? (
+          <ReturnPolicySection
+            locale={locale}
+            onBrowseCollection={() => handleNavigate(NavView.COLLECTION, false)}
+            onBrowseShoes={() => {
+              handleSelectSection('Footwear');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
         ) : activeView === NavView.SAVED ? (
           <div className="mx-auto max-w-[1200px] px-4 pb-20 pt-8 sm:px-6">
@@ -1418,6 +1459,7 @@ function StoreApp() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onOpenAbout={() => handleNavigate(NavView.ABOUT, false)}
+        onOpenReturnPolicy={() => handleNavigate(NavView.RETURN_POLICY, false)}
         onOpenTracker={() => handleOpenTracker()}
       />
 
@@ -1464,6 +1506,7 @@ function StoreApp() {
         onSignInWithGoogle={handleSignInWithGoogle}
         onOpenOrders={() => handleNavigate(NavView.ORDERS, false)}
         onOpenTracker={handleOpenTracker}
+        onOpenReturnPolicy={() => handleNavigate(NavView.RETURN_POLICY, false)}
         onPlaceOrder={handlePlaceOrder}
         onCopyText={(text, fb) => void handleCopyText(text, fb)}
       />

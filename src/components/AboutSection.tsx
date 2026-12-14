@@ -1,12 +1,21 @@
-import { ArrowUpRight, Mail, MapPin, MessageCircle, QrCode } from 'lucide-react';
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added Return & Exchange Policy summary card with link to full policy.
+ */
+import { ArrowUpRight, Mail, MapPin, MessageCircle, QrCode, ShieldCheck } from 'lucide-react';
 import { STORE_CONFIG } from '../config/store';
 
 interface AboutSectionProps {
   productCount: number;
   onBrowseCollection: () => void;
+  onOpenReturnPolicy?: () => void;
 }
 
-export function AboutSection({ productCount, onBrowseCollection }: AboutSectionProps) {
+export function AboutSection({
+  productCount,
+  onBrowseCollection,
+  onOpenReturnPolicy,
+}: AboutSectionProps) {
   return (
     <div className="mx-auto max-w-[1000px] px-4 pb-20 pt-8 sm:px-6">
       {/* Boutique Header Banner */}
@@ -133,6 +142,35 @@ export function AboutSection({ productCount, onBrowseCollection }: AboutSectionP
           </div>
         </section>
       </div>
+
+      {/* Return & Exchange Policy Summary */}
+      <section className="mt-6 rounded-2xl border border-[#E6DFD6] bg-white p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F9EFF1] text-[#6B182C]">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="font-display text-lg font-semibold text-[#181314]">
+                Return &amp; Exchange Policy
+              </h2>
+              <p className="mt-1 text-sm text-[#61585A]">
+                All ceremonial &amp; handcrafted items are final sale (no return or exchange). Size
+                exchange is accepted on shoes (Footwear) only if the size is not correct.
+              </p>
+            </div>
+          </div>
+          {onOpenReturnPolicy && (
+            <button
+              type="button"
+              onClick={onOpenReturnPolicy}
+              className="inline-flex h-10 shrink-0 items-center rounded-lg border border-[#6B182C]/30 bg-[#F9EFF1] px-4 text-xs font-semibold text-[#6B182C] transition-colors hover:bg-[#F2DFE3] whitespace-nowrap"
+            >
+              Read Full Policy
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* Verified Online Channels */}
       <section className="mt-6 rounded-2xl border border-[#E6DFD6] bg-white p-6">

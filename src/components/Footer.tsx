@@ -1,9 +1,14 @@
+/**
+ * Revision History:
+ * - Build 2 (2026-12-14): Added Return & Exchange Policy link in Contact list and bottom legal bar.
+ */
 import { STORE_CONFIG } from '../config/store';
 
 interface FooterProps {
   sections: string[];
   onSelectSection: (section: string) => void;
   onOpenAbout: () => void;
+  onOpenReturnPolicy?: () => void;
   onOpenTracker?: () => void;
 }
 
@@ -11,6 +16,7 @@ export function Footer({
   sections,
   onSelectSection,
   onOpenAbout,
+  onOpenReturnPolicy,
   onOpenTracker,
 }: FooterProps) {
   return (
@@ -93,14 +99,41 @@ export function Footer({
                   </button>
                 </li>
               )}
+              {onOpenReturnPolicy && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenReturnPolicy}
+                    className="transition-colors hover:text-[#6B182C]"
+                  >
+                    Return &amp; Exchange Policy
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
         </div>
 
         <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#E6DFD6] pt-6 text-xs text-[#61585A] sm:flex-row">
-          <p>
-            © {new Date().getFullYear()} {STORE_CONFIG.LEGAL_NAME} · sujanstore.com.np
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <p>
+              © {new Date().getFullYear()} {STORE_CONFIG.LEGAL_NAME} · sujanstore.com.np
+            </p>
+            {onOpenReturnPolicy && (
+              <>
+                <span aria-hidden="true" className="text-[#B08938]">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenReturnPolicy}
+                  className="font-medium text-[#6B182C] transition-colors hover:underline"
+                >
+                  Return &amp; Exchange Policy
+                </button>
+              </>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-4">
             {STORE_CONFIG.SOCIAL_LINKS.map((link) => (
               <a
