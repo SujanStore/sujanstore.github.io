@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Authorization Callback — Sujan Store</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 640px; margin: 60px auto; padding: 0 20px; color: #222; line-height: 1.6; }
+    .card { border: 1px solid #e5d8c0; border-radius: 12px; padding: 24px; background: #fffdf9; }
+    h1 { color: #801222; margin-top: 0; font-size: 1.4rem; }
+    pre { background: #f4f4f4; padding: 12px; border-radius: 8px; overflow-x: auto; word-break: break-all; white-space: pre-wrap; }
+    button { background: #801222; color: #fff; border: none; border-radius: 6px; padding: 10px 18px; font-size: 0.95rem; cursor: pointer; }
+    button:hover { opacity: 0.92; }
+    .err { color: #b00020; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Sujan Store — TikTok OAuth Callback</h1>
+    <div id="status">Reading authorization parameters...</div>
+    <pre id="codeBox" style="display:none;"></pre>
+    <button id="copyBtn" style="display:none;">Copy Authorization Code</button>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const err = params.get("error");
+    const errDesc = params.get("error_description");
+    const statusEl = document.getElementById("status");
+    const codeBox = document.getElementById("codeBox");
+    const copyBtn = document.getElementById("copyBtn");
+
+    if (err) {
+      statusEl.innerHTML = '<span class="err">Authorization Error:</span> ' + err + (errDesc ? ' — ' + errDesc : '');
+    } else if (code) {
+      statusEl.textContent = "Copy the authorization code below and paste it into upload_social_tiktok.py --setup-auth:";
+      codeBox.style.display = "block";
+      codeBox.textContent = code;
+      copyBtn.style.display = "inline-block";
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(code);
+        copyBtn.textContent = "Copied!";
+      };
+    } else {
+      statusEl.textContent = "No authorization code present in URL.";
+    }
+  </script>
+</body>
+</html>
