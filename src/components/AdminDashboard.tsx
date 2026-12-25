@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Scale,
   Search,
+  Send,
   ShieldCheck,
   Trash2,
   TrendingUp,
@@ -26,7 +27,14 @@ import { STORE_CONFIG } from '../config/store';
 import { formatNpr, formatPrice } from '../lib/catalog';
 import { SUPER_ADMIN_EMAIL } from '../lib/firebase';
 import { type Language, TRANSLATIONS } from '../lib/i18n';
-import type { AdminMember, AdminRole, OrderStatus, PaymentStatus, StoredOrder } from '../types';
+import type {
+  AdminMember,
+  AdminRole,
+  OrderStatus,
+  PaymentStatus,
+  Product,
+  StoredOrder,
+} from '../types';
 import { ProductImage } from './ProductImage';
 
 const AdminInventoryTab = lazy(() =>
@@ -44,9 +52,15 @@ const AdminReportsTab = lazy(() =>
     default: m.AdminReportsTab,
   }))
 );
+const AdminTikTokTab = lazy(() =>
+  import('./admin/AdminTikTokTab').then((m) => ({
+    default: m.AdminTikTokTab,
+  }))
+);
 
 interface AdminDashboardProps {
   user: User | null;
+  products?: Product[];
   orders: StoredOrder[];
   ordersLoading: boolean;
   admins: AdminMember[];
@@ -146,6 +160,7 @@ function formatAdminDate(msOrIso: number | string): string {
 
 export function AdminDashboard({
   user,
+  products,
   orders,
   ordersLoading,
   admins,
@@ -160,8 +175,14 @@ export function AdminDashboard({
 }: AdminDashboardProps) {
   const t = TRANSLATIONS[locale];
   const [activeTab, setActiveTab] = useState<
-    'orders' | 'inventory' | 'sales' | 'reports' | 'admins'
-  >('orders');
+    'orders' | 'inventory' | 'sales' | 'reports' | 'tiktok' | 'admins'
+  >(() => {
+    try {
+      const adm = new URLSearchParams(window.location.search).get('admin');
+      if (adm === 'tiktok') return 'tiktok';
+    } catch {}
+    return 'orders';
+  });
 
   // Orders Filter & State
   const [activeFilter, setActiveFilter] = useState<'all' | OrderStatus>('all');
@@ -470,6 +491,19 @@ export function AdminDashboard({
 
         <button
           type="button"
+          onClick={() => setActiveTab('tiktok')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            activeTab === 'tiktok'
+              ? 'bg-[#6B182C] text-white shadow-xs'
+              : 'bg-white border border-[#E6DFD6] text-[#61585A] hover:text-[#181314]'
+          }`}
+        >
+          <Send className="h-3.5 w-3.5" />
+          <span>{locale === 'ne' ? 'TikTok प्रकाशक' : 'TikTok Publisher'}</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab('admins')}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
             activeTab === 'admins'
@@ -514,6 +548,20 @@ export function AdminDashboard({
           }
         >
           <AdminReportsTab />
+        </Suspense>
+      ) : activeTab === 'tiktok' ? (
+        <Suspense
+          fallback={
+            <div className="mt-8 rounded-2xl border border-[#E6DFD6] bg-white p-12 text-center text-xs text-[#61585A]">
+              Loading TikTok Content Publisher...
+            </div>
+          }
+        >
+          <AdminTikTokTab
+            products={products}
+            locale={locale}
+            onOpenProduct={onOpenProduct}
+          />
         </Suspense>
       ) : activeTab === 'admins' ? (
         <section aria-label="Admin Team Management" className="mt-8 space-y-6">

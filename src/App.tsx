@@ -290,6 +290,18 @@ function StoreApp() {
 
   // Live listener for all customer orders when authenticated as admin
   useEffect(() => {
+    if (isAdmin) {
+      try {
+        const admParam = new URLSearchParams(window.location.search).get('admin');
+        if (admParam === 'tiktok') {
+          setSelectedProductCode(null);
+          setActiveView(NavView.ADMIN);
+        }
+      } catch {}
+    }
+  }, [isAdmin]);
+
+  useEffect(() => {
     if (!isAdmin) {
       setAdminOrders([]);
       setAdminOrdersLoading(false);
@@ -1126,6 +1138,7 @@ function StoreApp() {
         ) : activeView === NavView.ADMIN && isAdmin ? (
           <AdminDashboard
             user={user}
+            products={allProducts}
             orders={adminOrders}
             ordersLoading={adminOrdersLoading}
             admins={admins}
