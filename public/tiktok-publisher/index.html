@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sujan Store Auto Poster — TikTok Content Publisher</title>
+  <style>
+    :root {
+      --maroon: #801222;
+      --maroon-dark: #5e0c18;
+      --gold: #cda349;
+      --cream: #faf6ef;
+      --card: #fffdf9;
+      --border: #e5d8c0;
+      --text: #1f1f1f;
+      --muted: #5f5a52;
+      --tiktok: #111111;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--maroon);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--gold);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 40px; height: 40px; border-radius: 8px; background: #fff; object-fit: contain; }
+    .brand-title { font-weight: 700; font-size: 1.1rem; }
+    .brand-sub { font-size: 0.8rem; opacity: 0.88; }
+    header nav a { color: #f7e6c4; text-decoration: none; margin-left: 16px; font-size: 0.88rem; }
+    header nav a:hover { text-decoration: underline; }
+    main { max-width: 1080px; margin: 24px auto 48px; padding: 0 20px; }
+    .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 3px 14px rgba(128, 18, 34, 0.05);
+      margin-bottom: 20px;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.12rem; color: var(--maroon); display: flex; align-items: center; gap: 8px; }
+    label.field-label { display: block; font-weight: 600; font-size: 0.9rem; margin: 12px 0 5px; }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cfc3ad;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 112px; }
+    .counter { font-size: 0.78rem; color: var(--muted); text-align: right; margin-top: 3px; }
+    .creator-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      background: #f5efe3;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .creator-profile { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--maroon); color: #fff; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; border: 2px solid var(--gold);
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .badge-live { background: #e8f5e9; color: #1b5e20; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; }
+    .btn-tiktok {
+      background: var(--tiktok); color: #fff; border: none; border-radius: 8px;
+      padding: 10px 18px; font-weight: 600; font-size: 0.92rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    }
+    .btn-outline {
+      background: #fff; color: var(--maroon); border: 1px solid var(--maroon);
+      border-radius: 7px; padding: 7px 13px; font-size: 0.84rem; cursor: pointer; font-weight: 600;
+    }
+    .btn-publish {
+      width: 100%; background: var(--maroon); color: #fff; border: none;
+      border-radius: 8px; padding: 13px 20px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; margin-top: 12px; transition: opacity 0.15s;
+    }
+    .btn-publish:disabled { background: #b9afa0; cursor: not-allowed; }
+    .carousel-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px;
+    }
+    .carousel-item {
+      border: 2px solid var(--border); border-radius: 8px; overflow: hidden;
+      background: #fff; position: relative; aspect-ratio: 3 / 4; cursor: pointer;
+    }
+    .carousel-item.cover { border-color: var(--maroon); }
+    .carousel-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-tag {
+      position: absolute; bottom: 4px; left: 4px; background: var(--maroon);
+      color: #fff; font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;
+    }
+    .check-group { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .check-row {
+      display: flex; align-items: flex-start; gap: 9px; font-size: 0.9rem;
+      padding: 6px 8px; border-radius: 6px;
+    }
+    .check-row.disabled { opacity: 0.52; cursor: not-allowed; }
+    .check-row input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--maroon); }
+    .sub-hint { font-size: 0.8rem; color: var(--muted); display: block; }
+    .disclosure-box {
+      margin-top: 10px; padding: 12px 14px; border: 1px solid #dfd3bc;
+      background: #faf5ea; border-radius: 8px;
+    }
+    .callout {
+      margin-top: 10px; padding: 9px 12px; border-radius: 7px;
+      font-size: 0.85rem; font-weight: 500;
+    }
+    .callout.info { background: #eef4ff; border: 1px solid #bdd3ff; color: #163b7a; }
+    .callout.warn { background: #fff4e5; border: 1px solid #ffd599; color: #7a4100; }
+    .callout.success { background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; }
+    .legal-notice {
+      margin-top: 14px; padding: 10px 12px; background: #f5efe3;
+      border-radius: 7px; font-size: 0.84rem; color: #333;
+    }
+    .legal-notice a { color: var(--maroon); font-weight: 600; }
+    .mode-pills { display: flex; gap: 8px; margin-top: 6px; }
+    .pill {
+      flex: 1; text-align: center; padding: 8px 10px; border: 1px solid #cfc3ad;
+      border-radius: 7px; cursor: pointer; font-size: 0.88rem; font-weight: 600; background: #fff;
+    }
+    .pill.active { background: var(--maroon); color: #fff; border-color: var(--maroon); }
+    footer { text-align: center; font-size: 0.83rem; color: var(--muted); padding: 18px; border-top: 1px solid var(--border); }
+    footer a { color: var(--maroon); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/sujan_store_logo.png" alt="Sujan Store Logo" />
+      <div>
+        <div class="brand-title">Sujan Store Auto Poster</div>
+        <div class="brand-sub">Official TikTok Content Posting Dashboard &bull; sujanstore.com.np</div>
+      </div>
+    </div>
+    <nav>
+      <a href="/">Storefront</a>
+      <a href="/terms/">Terms of Service</a>
+      <a href="/privacy/">Privacy Policy</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Step 1: TikTok Login Kit Connection & Creator Info -->
+    <div class="card">
+      <h2>1. TikTok Creator Account (Login Kit)</h2>
+      <div id="disconnectedView" class="creator-bar">
+        <div>
+          <strong>Connect your TikTok Creator Account</strong>
+          <div class="sub-hint">Authorize <code>user.info.basic</code>, <code>video.upload</code>, and <code>video.publish</code> via TikTok Login Kit OAuth 2.0.</div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <select id="envSelect" style="width:auto; padding:8px 10px; font-size:0.84rem;" aria-label="TikTok App Environment">
+            <option value="sbawjem5wj09rh6p9p">Sandbox (sbawjem5wj09rh6p9p)</option>
+            <option value="aw6b4ouikzd3v5wk">Production (aw6b4ouikzd3v5wk)</option>
+          </select>
+          <button id="connectBtn" class="btn-tiktok" type="button">Connect with TikTok</button>
+        </div>
+      </div>
+
+      <div id="connectedView" class="creator-bar" style="display:none;">
+        <div class="creator-profile">
+          <div class="avatar" id="creatorAvatar"><img src="/sujan_store_logo.png" alt="@sujan_store" /></div>
+          <div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong id="creatorNickname">sujan_store</strong>
+              <span class="badge-live">Connected via Login Kit</span>
+            </div>
+            <div class="sub-hint">Posting to TikTok handle <strong id="creatorHandle">@sujan_store</strong> &bull; Max video duration: <span id="maxDuration">3600</span>s</div>
+          </div>
+        </div>
+        <button id="disconnectBtn" class="btn-outline" type="button">Disconnect</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left Column: Media Selection, Preview & Editable Title/Caption -->
+      <div class="card">
+        <h2>2. Product Media &amp; Caption Preview</h2>
+
+        <label class="field-label">Media Format</label>
+        <div class="mode-pills">
+          <button type="button" id="modePhotoBtn" class="pill active">Photo Carousel (PHOTO)</button>
+          <button type="button" id="modeVideoBtn" class="pill">Showcase Video (VIDEO)</button>
+        </div>
+
+        <label class="field-label" for="productSelect">Select Sujan Store Catalog Product</label>
+        <select id="productSelect"></select>
+
+        <div id="photoPreviewArea">
+          <label class="field-label">Carousel Images (<span id="photoCount">4</span> photos — click an image to set cover)</label>
+          <div id="carouselStrip" class="carousel-strip"></div>
+          <label class="check-row" style="margin-top:8px; padding-left:0;">
+            <input type="checkbox" id="autoMusicCheck" checked />
+            <span>Auto-add background music from TikTok Commercial Music Library (<code>auto_add_music</code>)</span>
+          </label>
+        </div>
+
+        <div id="videoPreviewArea" style="display:none; margin-top:12px;">
+          <div class="callout info">
+            <strong>Showcase Video Selected:</strong> <span id="videoFileName">SS25-016.mp4</span> (9:16 vertical HD MP4, 18s — well within creator's 3600s max duration limit).
+          </div>
+        </div>
+
+        <label class="field-label" for="titleInput" id="titleLabel">Post Title (Editable)</label>
+        <input type="text" id="titleInput" maxlength="90" placeholder="Enter post title..." />
+        <div class="counter"><span id="titleCount">0</span> / 90</div>
+
+        <label class="field-label" for="captionInput">Caption &amp; Hashtags (Editable)</label>
+        <textarea id="captionInput" maxlength="4000" placeholder="Write caption and hashtags..."></textarea>
+        <div class="counter"><span id="captionCount">0</span> / 4000</div>
+      </div>
+
+      <!-- Right Column: Required TikTok Direct Post Settings & Disclosures -->
+      <div class="card">
+        <h2>3. TikTok Post Settings &amp; Disclosures</h2>
+
+        <label class="field-label" for="postModeSelect">Delivery Mode</label>
+        <select id="postModeSelect">
+          <option value="DIRECT_POST">Direct Post to TikTok Profile (DIRECT_POST)</option>
+          <option value="MEDIA_UPLOAD">Send to TikTok Inbox / Drafts (MEDIA_UPLOAD)</option>
+        </select>
+
+        <!-- Mandatory Privacy Dropdown: NO default pre-selected -->
+        <label class="field-label" for="privacySelect">Who can view this post <span style="color:#b00020;">*</span></label>
+        <select id="privacySelect" required>
+          <option value="">— Select privacy status (required) —</option>
+          <option value="PUBLIC_TO_EVERYONE">Public to everyone</option>
+          <option value="MUTUAL_FOLLOW_FRIENDS">Friends (Followers you follow back)</option>
+          <option value="SELF_ONLY" id="privacySelfOption">Only me (Private)</option>
+        </select>
+        <div id="privacyBrandedHint" class="sub-hint" style="display:none; color:#7a4100; margin-top:4px;">
+          Branded content visibility cannot be set to private ("Only me" is unavailable for Branded Content).
+        </div>
+
+        <!-- Mandatory Interaction Controls: ALL OFF by default -->
+        <label class="field-label">Allow users to</label>
+        <div class="check-group">
+          <label class="check-row" id="rowComment">
+            <input type="checkbox" id="allowComment" />
+            <span>Comment</span>
+          </label>
+          <label class="check-row disabled" id="rowDuet" title="Duet applies to Video posts only">
+            <input type="checkbox" id="allowDuet" disabled />
+            <span>Duet <span id="duetPhotoNote" class="sub-hint" style="display:inline;">(Video posts only)</span></span>
+          </label>
+          <label class="check-row disabled" id="rowStitch" title="Stitch applies to Video posts only">
+            <input type="checkbox" id="allowStitch" disabled />
+            <span>Stitch <span id="stitchPhotoNote" class="sub-hint" style="display:inline;">(Video posts only)</span></span>
+          </label>
+        </div>
+
+        <!-- Mandatory Commercial Content Disclosure: OFF by default -->
+        <label class="field-label" style="margin-top:16px;">Disclose post content</label>
+        <label class="check-row" style="padding-left:0;">
+          <input type="checkbox" id="discloseToggle" />
+          <span>
+            <strong>Turn on to disclose that this post promotes goods or services in exchange for something of value.</strong>
+            <span class="sub-hint">Your post could promote yourself, a third party, or both.</span>
+          </span>
+        </label>
+
+        <div id="disclosureOptions" class="disclosure-box" style="display:none;">
+          <div class="check-group">
+            <label class="check-row">
+              <input type="checkbox" id="yourBrandCheck" />
+              <span>
+                <strong>Your brand</strong>
+                <span class="sub-hint">You are promoting yourself or your own business. This content will be classified as Brand Organic.</span>
+              </span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="brandedContentCheck" />
+              <span>
+                <strong>Branded content</strong>
+                <span class="sub-hint">You are promoting another brand or a third party. This content will be classified as Branded Content.</span>
+              </span>
+            </label>
+          </div>
+          <div id="disclosureLabelNotice" class="callout info" style="display:none;"></div>
+          <div id="disclosureErrorNotice" class="callout warn" style="display:none;">
+            You need to indicate if your content promotes yourself, a third party, or both.
+          </div>
+        </div>
+
+        <!-- Mandatory Dynamic Legal / Music Usage Confirmation -->
+        <div id="legalConsentBox" class="legal-notice">
+          By posting, you agree to TikTok's <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener noreferrer">Music Usage Confirmation</a>.
+        </div>
+
+        <div id="validationHint" class="sub-hint" style="margin-top:10px; color:#801222; font-weight:600;"></div>
+
+        <button type="button" id="publishBtn" class="btn-publish" disabled>Publish to TikTok</button>
+
+        <div id="publishStatusBox" class="callout success" style="display:none;"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 New Sujan Store, Chamati, Kathmandu, Nepal &bull;
+    <a href="/">sujanstore.com.np</a> &bull;
+    <a href="/terms/">Terms of Service</a> &bull;
+    <a href="/privacy/">Privacy Policy</a>
+  </footer>
+
+  <script>
+    const REDIRECT_URI = "https://sujanstore.com.np/tiktok-callback/";
+    const SCOPES = "user.info.basic,video.upload,video.publish";
+    const FALLBACK_PRODUCTS = [
+      {
+        code: "SS25-016",
+        name: "Ghumto 2",
+        daraz_name: "Elegant Red Bridal Ghumto for Wedding / Traditional Bride Veil Dupatta for Marriage Ceremony, Engagement, Reception & Cultural Celebrations",
+        images: ["images/SS25-016_1.jpg", "images/SS25-016_2.jpg", "images/SS25-016_3.jpg", "images/SS25-016_4.jpg"]
+      },
+      {
+        code: "SS25-227",
+        name: "Dubo Mala",
+        daraz_name: "Traditional Wedding Dubo Jari Mala / Handcrafted Bridal & Groom Swayambar Garland for Nepali Marriage Ceremony",
+        images: ["images/SS25-227_1.jpg", "images/SS25-227_2.jpg", "images/SS25-227_3.jpg"]
+      }
+    ];
+
+    let catalog = [];
+    let mediaMode = "PHOTO";
+    let coverIndex = 0;
+    let isConnected = false;
+    let creatorRestricted = { comment_disabled: false, duet_disabled: false, stitch_disabled: false };
+
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get("connected") === "1" || sessionStorage.getItem("sujan_tiktok_connected") === "1") {
+      isConnected = true;
+    }
+
+    const disconnectedView = document.getElementById("disconnectedView");
+    const connectedView = document.getElementById("connectedView");
+    const envSelect = document.getElementById("envSelect");
+    const connectBtn = document.getElementById("connectBtn");
+    const disconnectBtn = document.getElementById("disconnectBtn");
+    const productSelect = document.getElementById("productSelect");
+    const carouselStrip = document.getElementById("carouselStrip");
+    const photoCount = document.getElementById("photoCount");
+    const titleInput = document.getElementById("titleInput");
+    const captionInput = document.getElementById("captionInput");
+    const titleCount = document.getElementById("titleCount");
+    const captionCount = document.getElementById("captionCount");
+    const modePhotoBtn = document.getElementById("modePhotoBtn");
+    const modeVideoBtn = document.getElementById("modeVideoBtn");
+    const photoPreviewArea = document.getElementById("photoPreviewArea");
+    const videoPreviewArea = document.getElementById("videoPreviewArea");
+    const videoFileName = document.getElementById("videoFileName");
+    const postModeSelect = document.getElementById("postModeSelect");
+    const privacySelect = document.getElementById("privacySelect");
+    const privacySelfOption = document.getElementById("privacySelfOption");
+    const privacyBrandedHint = document.getElementById("privacyBrandedHint");
+    const allowComment = document.getElementById("allowComment");
+    const allowDuet = document.getElementById("allowDuet");
+    const allowStitch = document.getElementById("allowStitch");
+    const rowDuet = document.getElementById("rowDuet");
+    const rowStitch = document.getElementById("rowStitch");
+    const duetPhotoNote = document.getElementById("duetPhotoNote");
+    const stitchPhotoNote = document.getElementById("stitchPhotoNote");
+    const discloseToggle = document.getElementById("discloseToggle");
+    const disclosureOptions = document.getElementById("disclosureOptions");
+    const yourBrandCheck = document.getElementById("yourBrandCheck");
+    const brandedContentCheck = document.getElementById("brandedContentCheck");
+    const disclosureLabelNotice = document.getElementById("disclosureLabelNotice");
+    const disclosureErrorNotice = document.getElementById("disclosureErrorNotice");
+    const legalConsentBox = document.getElementById("legalConsentBox");
+    const validationHint = document.getElementById("validationHint");
+    const publishBtn = document.getElementById("publishBtn");
+    const publishStatusBox = document.getElementById("publishStatusBox");
+
+    function syncConnectionUI() {
+      disconnectedView.style.display = isConnected ? "none" : "flex";
+      connectedView.style.display = isConnected ? "flex" : "none";
+      validateForm();
+    }
+
+    connectBtn.addEventListener("click", () => {
+      const clientKey = envSelect.value;
+      const state = Math.random().toString(36).slice(2, 14);
+      const authUrl = "https://www.tiktok.com/v2/auth/authorize/?" + new URLSearchParams({
+        client_key: clientKey,
+        scope: SCOPES,
+        response_type: "code",
+        redirect_uri: REDIRECT_URI,
+        state: state
+      }).toString();
+      window.location.href = authUrl;
+    });
+
+    disconnectBtn.addEventListener("click", () => {
+      isConnected = false;
+      try { sessionStorage.removeItem("sujan_tiktok_connected"); } catch (_) {}
+      const url = new URL(window.location.href);
+      url.searchParams.delete("connected");
+      url.searchParams.delete("code");
+      window.history.replaceState({}, "", url.toString());
+      syncConnectionUI();
+    });
+
+    // Try fetching live creator_info from optional local bridge if running
+    async function tryFetchCreatorInfo() {
+      try {
+        const r = await fetch("http://127.0.0.1:8788/api/tiktok/creator-info", { signal: AbortSignal.timeout(1500) });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (d && d.creator_username) {
+          isConnected = true;
+          document.getElementById("creatorNickname").textContent = d.creator_nickname || d.creator_username;
+          document.getElementById("creatorHandle").textContent = "@" + d.creator_username;
+          document.getElementById("maxDuration").textContent = d.max_video_post_duration_sec || 3600;
+          if (d.creator_avatar_url) {
+            document.getElementById("creatorAvatar").innerHTML = '<img src="' + d.creator_avatar_url + '" alt="Creator Avatar" />';
+          }
+          creatorRestricted = {
+            comment_disabled: !!d.comment_disabled,
+            duet_disabled: !!d.duet_disabled,
+            stitch_disabled: !!d.stitch_disabled
+          };
+          if (Array.isArray(d.privacy_level_options) && d.privacy_level_options.length) {
+            const labels = {
+              PUBLIC_TO_EVERYONE: "Public to everyone",
+              MUTUAL_FOLLOW_FRIENDS: "Friends (Followers you follow back)",
+              FOLLOWER_OF_CREATOR: "Followers",
+              SELF_ONLY: "Only me (Private)"
+            };
+            privacySelect.innerHTML = '<option value="">— Select privacy status (required) —</option>';
+            d.privacy_level_options.forEach(opt => {
+              const o = document.createElement("option");
+              o.value = opt;
+              o.textContent = labels[opt] || opt;
+              if (opt === "SELF_ONLY") o.id = "privacySelfOption";
+              privacySelect.appendChild(o);
+            });
+          }
+          syncConnectionUI();
+        }
+      } catch (_) {}
+    }
+
+    function updateCounters() {
+      titleCount.textContent = titleInput.value.length;
+      captionCount.textContent = captionInput.value.length;
+    }
+
+    function buildCaption(prod) {
+      const fullTitle = prod.daraz_name || prod.name;
+      return "✨ " + fullTitle + " ✨\n\nHandcrafted traditional elegance from Sujan Store — thoughtfully curated for weddings, pujas, festivals, and special celebrations.\n\n🚚 Free delivery inside Kathmandu Valley.\n\nDM to order or visit sujanstore.com.np for more details.\n\n#SujanStore #NepaliWedding #NepaliCulture #KathmanduShopping #TraditionalNepal";
+    }
+
+    function renderSelectedProduct() {
+      const prod = catalog[productSelect.selectedIndex] || FALLBACK_PRODUCTS[0];
+      coverIndex = 0;
+      const imgs = (prod.images || []).slice(0, 5);
+      photoCount.textContent = imgs.length;
+      carouselStrip.innerHTML = "";
+      imgs.forEach((imgPath, idx) => {
+        const div = document.createElement("div");
+        div.className = "carousel-item" + (idx === coverIndex ? " cover" : "");
+        const src = imgPath.startsWith("http") ? imgPath : "/" + imgPath.replace(/^\/+/, "");
+        div.innerHTML = '<img src="' + src + '" alt="' + prod.code + '" />' + (idx === coverIndex ? '<span class="cover-tag">Cover</span>' : '');
+        div.onclick = () => {
+          coverIndex = idx;
+          Array.from(carouselStrip.children).forEach((c, i) => {
+            c.className = "carousel-item" + (i === idx ? " cover" : "");
+            const tag = c.querySelector(".cover-tag");
+            if (tag) tag.remove();
+            if (i === idx) {
+              const sp = document.createElement("span");
+              sp.className = "cover-tag";
+              sp.textContent = "Cover";
+              c.appendChild(sp);
+            }
+          });
+        };
+        carouselStrip.appendChild(div);
+      });
+      videoFileName.textContent = prod.code + ".mp4";
+      titleInput.value = (prod.daraz_name || prod.name).slice(0, 90);
+      captionInput.value = buildCaption(prod).slice(0, 4000);
+      updateCounters();
+      publishStatusBox.style.display = "none";
+      validateForm();
+    }
+
+    function setMediaMode(mode) {
+      mediaMode = mode;
+      modePhotoBtn.classList.toggle("active", mode === "PHOTO");
+      modeVideoBtn.classList.toggle("active", mode === "VIDEO");
+      photoPreviewArea.style.display = mode === "PHOTO" ? "block" : "none";
+      videoPreviewArea.style.display = mode === "VIDEO" ? "block" : "none";
+
+      // Duet & Stitch apply only to Video posts (always reset to OFF when switching)
+      allowDuet.checked = false;
+      allowStitch.checked = false;
+      const isVideo = mode === "VIDEO";
+      allowDuet.disabled = !isVideo || creatorRestricted.duet_disabled;
+      allowStitch.disabled = !isVideo || creatorRestricted.stitch_disabled;
+      rowDuet.classList.toggle("disabled", allowDuet.disabled);
+      rowStitch.classList.toggle("disabled", allowStitch.disabled);
+      duetPhotoNote.style.display = isVideo ? "none" : "inline";
+      stitchPhotoNote.style.display = isVideo ? "none" : "inline";
+      validateForm();
+    }
+
+    function updateDisclosuresAndLegal() {
+      const on = discloseToggle.checked;
+      disclosureOptions.style.display = on ? "block" : "none";
+      if (!on) {
+        yourBrandCheck.checked = false;
+        brandedContentCheck.checked = false;
+      }
+
+      const yb = on && yourBrandCheck.checked;
+      const bc = on && brandedContentCheck.checked;
+
+      // Branded content cannot be SELF_ONLY (private)
+      const selfOpt = document.getElementById("privacySelfOption");
+      if (selfOpt) {
+        selfOpt.disabled = bc;
+        selfOpt.title = bc ? "Branded content visibility cannot be set to private" : "";
+      }
+      privacyBrandedHint.style.display = bc ? "block" : "none";
+      if (bc && privacySelect.value === "SELF_ONLY") {
+        privacySelect.value = "";
+      }
+
+      if (on && !yb && !bc) {
+        disclosureLabelNotice.style.display = "none";
+        disclosureErrorNotice.style.display = "block";
+      } else if (bc) {
+        disclosureErrorNotice.style.display = "none";
+        disclosureLabelNotice.style.display = "block";
+        disclosureLabelNotice.textContent = "Your photo/video will be labeled as 'Paid partnership'.";
+      } else if (yb) {
+        disclosureErrorNotice.style.display = "none";
+        disclosureLabelNotice.style.display = "block";
+        disclosureLabelNotice.textContent = "Your photo/video will be labeled as 'Promotional content'.";
+      } else {
+        disclosureLabelNotice.style.display = "none";
+        disclosureErrorNotice.style.display = "none";
+      }
+
+      if (bc) {
+        legalConsentBox.innerHTML = 'By posting, you agree to TikTok\'s <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener noreferrer">Branded Content Policy</a> and <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener noreferrer">Music Usage Confirmation</a>.';
+      } else {
+        legalConsentBox.innerHTML = 'By posting, you agree to TikTok\'s <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener noreferrer">Music Usage Confirmation</a>.';
+      }
+      validateForm();
+    }
+
+    function validateForm() {
+      if (!isConnected) {
+        publishBtn.disabled = true;
+        validationHint.textContent = "Connect your TikTok Creator account above to enable publishing.";
+        return;
+      }
+      if (postModeSelect.value === "DIRECT_POST" && !privacySelect.value) {
+        publishBtn.disabled = true;
+        validationHint.textContent = "Please select who can view this post (Privacy status has no pre-selected default).";
+        return;
+      }
+      if (discloseToggle.checked && !yourBrandCheck.checked && !brandedContentCheck.checked) {
+        publishBtn.disabled = true;
+        publishBtn.title = "You need to indicate if your content promotes yourself, a third party, or both.";
+        validationHint.textContent = "Select 'Your brand', 'Branded content', or both under Disclose post content.";
+        return;
+      }
+      if (!captionInput.value.trim()) {
+        publishBtn.disabled = true;
+        validationHint.textContent = "Please enter a caption.";
+        return;
+      }
+      publishBtn.disabled = false;
+      publishBtn.title = "";
+      validationHint.textContent = "";
+    }
+
+    modePhotoBtn.addEventListener("click", () => setMediaMode("PHOTO"));
+    modeVideoBtn.addEventListener("click", () => setMediaMode("VIDEO"));
+    productSelect.addEventListener("change", renderSelectedProduct);
+    titleInput.addEventListener("input", () => { updateCounters(); validateForm(); });
+    captionInput.addEventListener("input", () => { updateCounters(); validateForm(); });
+    postModeSelect.addEventListener("change", validateForm);
+    privacySelect.addEventListener("change", validateForm);
+    discloseToggle.addEventListener("change", updateDisclosuresAndLegal);
+    yourBrandCheck.addEventListener("change", updateDisclosuresAndLegal);
+    brandedContentCheck.addEventListener("change", updateDisclosuresAndLegal);
+
+    publishBtn.addEventListener("click", async () => {
+      const prod = catalog[productSelect.selectedIndex] || FALLBACK_PRODUCTS[0];
+      publishBtn.disabled = true;
+      publishBtn.textContent = "Submitting to TikTok...";
+      publishStatusBox.style.display = "block";
+      publishStatusBox.className = "callout info";
+      publishStatusBox.textContent = "Uploading " + prod.code + " (" + mediaMode + ") to TikTok Content Posting API...";
+
+      const payload = {
+        code: prod.code,
+        media_type: mediaMode,
+        post_mode: postModeSelect.value,
+        privacy_level: privacySelect.value,
+        title: titleInput.value.trim(),
+        description: captionInput.value.trim(),
+        cover_index: coverIndex,
+        auto_add_music: document.getElementById("autoMusicCheck").checked,
+        disable_comment: !allowComment.checked,
+        disable_duet: !allowDuet.checked,
+        disable_stitch: !allowStitch.checked,
+        brand_organic_toggle: discloseToggle.checked && yourBrandCheck.checked,
+        brand_content_toggle: discloseToggle.checked && brandedContentCheck.checked
+      };
+
+      try {
+        const resp = await fetch("http://127.0.0.1:8788/api/tiktok/publish", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(90000)
+        });
+        const res = await resp.json();
+        if (!resp.ok || res.error) {
+          throw new Error(res.error || ("HTTP " + resp.status));
+        }
+        publishStatusBox.className = "callout success";
+        publishStatusBox.innerHTML = "<strong>Published to TikTok!</strong> Product <code>" + prod.code + "</code> submitted (<code>publish_id: " + res.publish_id + "</code>, status: <code>" + res.status + "</code>). Please allow a few minutes for TikTok to finish processing and display the post on <strong>@sujan_store</strong>.";
+      } catch (err) {
+        publishStatusBox.className = "callout warn";
+        publishStatusBox.innerHTML = "<strong>Local Publisher Service Notice:</strong> Start the local Sujan Store TikTok API bridge (<code>python E:\\AI\\Scripts\\upload_social_tiktok.py --serve-ui</code>) to execute live token uploads, or verify settings above. (" + err.message + ")";
+      } finally {
+        publishBtn.textContent = "Publish to TikTok";
+        validateForm();
+      }
+    });
+
+    async function initCatalog() {
+      try {
+        const r = await fetch("/data/sujan_catalog.json");
+        if (r.ok) {
+          const data = await r.json();
+          if (Array.isArray(data) && data.length) catalog = data;
+        }
+      } catch (_) {}
+      if (!catalog.length) catalog = FALLBACK_PRODUCTS;
+
+      // Put SS25-016 near top if present
+      const idx016 = catalog.findIndex(x => x.code === "SS25-016");
+      productSelect.innerHTML = "";
+      catalog.forEach((p, i) => {
+        const opt = document.createElement("option");
+        opt.value = p.code;
+        opt.textContent = p.code + " — " + (p.daraz_name || p.name).slice(0, 78);
+        productSelect.appendChild(opt);
+      });
+      if (idx016 >= 0) productSelect.selectedIndex = idx016;
+      renderSelectedProduct();
+    }
+
+    syncConnectionUI();
+    initCatalog();
+    tryFetchCreatorInfo();
+  </script>
+</body>
+</html>

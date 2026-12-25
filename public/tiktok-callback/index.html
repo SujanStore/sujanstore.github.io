@@ -5,21 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TikTok Authorization Callback — Sujan Store</title>
   <style>
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 640px; margin: 60px auto; padding: 0 20px; color: #222; line-height: 1.6; }
-    .card { border: 1px solid #e5d8c0; border-radius: 12px; padding: 24px; background: #fffdf9; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 640px; margin: 60px auto; padding: 0 20px; color: #222; line-height: 1.6; background: #faf6ef; }
+    .card { border: 1px solid #e5d8c0; border-radius: 12px; padding: 28px; background: #fffdf9; box-shadow: 0 4px 18px rgba(128,18,34,0.06); }
     h1 { color: #801222; margin-top: 0; font-size: 1.4rem; }
-    pre { background: #f4f4f4; padding: 12px; border-radius: 8px; overflow-x: auto; word-break: break-all; white-space: pre-wrap; }
-    button { background: #801222; color: #fff; border: none; border-radius: 6px; padding: 10px 18px; font-size: 0.95rem; cursor: pointer; }
-    button:hover { opacity: 0.92; }
+    pre { background: #f4f4f4; padding: 12px; border-radius: 8px; overflow-x: auto; word-break: break-all; white-space: pre-wrap; font-size: 0.85rem; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    button, a.btn { background: #801222; color: #fff; border: none; border-radius: 6px; padding: 10px 18px; font-size: 0.95rem; cursor: pointer; text-decoration: none; display: inline-block; font-weight: 600; }
+    button.secondary { background: #fff; color: #801222; border: 1px solid #801222; }
+    button:hover, a.btn:hover { opacity: 0.92; }
     .err { color: #b00020; font-weight: 600; }
+    .ok-badge { display: inline-block; background: #e8f5e9; color: #1b5e20; font-weight: 600; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
   </style>
 </head>
 <body>
   <div class="card">
+    <div id="badge" class="ok-badge" style="display:none;">TikTok Login Kit Authorized</div>
     <h1>Sujan Store — TikTok OAuth Callback</h1>
     <div id="status">Reading authorization parameters...</div>
     <pre id="codeBox" style="display:none;"></pre>
-    <button id="copyBtn" style="display:none;">Copy Authorization Code</button>
+    <div class="actions">
+      <a id="publisherLink" class="btn" href="/tiktok-publisher/?connected=1" style="display:none;">Continue to Sujan Store TikTok Publisher &rarr;</a>
+      <button id="copyBtn" class="secondary" style="display:none;">Copy Authorization Code</button>
+    </div>
   </div>
   <script>
     const params = new URLSearchParams(window.location.search);
@@ -29,13 +36,22 @@
     const statusEl = document.getElementById("status");
     const codeBox = document.getElementById("codeBox");
     const copyBtn = document.getElementById("copyBtn");
+    const publisherLink = document.getElementById("publisherLink");
+    const badge = document.getElementById("badge");
 
     if (err) {
       statusEl.innerHTML = '<span class="err">Authorization Error:</span> ' + err + (errDesc ? ' — ' + errDesc : '');
     } else if (code) {
-      statusEl.textContent = "Copy the authorization code below and paste it into upload_social_tiktok.py --setup-auth:";
+      try {
+        sessionStorage.setItem("sujan_tiktok_connected", "1");
+        sessionStorage.setItem("sujan_tiktok_oauth_code", code);
+      } catch (_) {}
+      badge.style.display = "inline-block";
+      statusEl.textContent = "TikTok account authorized successfully. Proceed to the Sujan Store TikTok Publisher or copy the OAuth code below:";
       codeBox.style.display = "block";
       codeBox.textContent = code;
+      publisherLink.style.display = "inline-block";
+      publisherLink.href = "/tiktok-publisher/?connected=1&code=" + encodeURIComponent(code);
       copyBtn.style.display = "inline-block";
       copyBtn.onclick = () => {
         navigator.clipboard.writeText(code);
@@ -43,6 +59,9 @@
       };
     } else {
       statusEl.textContent = "No authorization code present in URL.";
+      publisherLink.style.display = "inline-block";
+      publisherLink.textContent = "Open TikTok Publisher";
+      publisherLink.href = "/tiktok-publisher/";
     }
   </script>
 </body>
