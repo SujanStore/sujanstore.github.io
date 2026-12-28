@@ -356,10 +356,10 @@ export function AdminSalesTab() {
     let totalSp = 0;
     for (const it of lineItems) {
       const qty = Number(it.qty) || 0;
-      const unit = Number(it.unitPrice) || 0;
-      invoiceTotal += qty * unit;
+      const actualSp = Number(it.sp) || 0;
+      invoiceTotal += actualSp;
       totalCp += (Number(it.cp) || 0) * qty;
-      totalSp += Number(it.sp) || 0;
+      totalSp += actualSp;
     }
     return {
       invoiceTotal,
@@ -1096,7 +1096,10 @@ export function AdminSalesTab() {
                 ) : (
                   <>
                     {lineItems.map((it, i) => {
-                      const amt = (Number(it.qty) || 0) * (Number(it.unitPrice) || 0);
+                      const qty = Number(it.qty) || 0;
+                      const amt = Number(it.sp) || 0;
+                      const billedUnit =
+                        qty > 0 ? Math.round((amt / qty) * 100) / 100 : amt;
                       return (
                         <tr key={i}>
                           <td className="border border-[#CBD5E1] px-2.5 py-2">{i + 1}</td>
@@ -1107,7 +1110,7 @@ export function AdminSalesTab() {
                             {it.qty}
                           </td>
                           <td className="border border-[#CBD5E1] px-2.5 py-2 text-right tabular-nums">
-                            {it.unitPrice}
+                            {billedUnit}
                           </td>
                           <td className="border border-[#CBD5E1] px-2.5 py-2 text-right tabular-nums">
                             {amt}
