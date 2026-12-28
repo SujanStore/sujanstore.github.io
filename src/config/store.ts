@@ -40,6 +40,8 @@ export const STORE_CONFIG = {
     ['Sindur', 'Ceremonial Essentials'],
     ['Sindur Chopne', 'Ceremonial Essentials'],
     ['Ala', 'Ceremonial Essentials'],
+    ['Goda dhune stand', 'Ceremonial Essentials'],
+    ['Goda Dhune Stand', 'Ceremonial Essentials'],
     ['Shoes', 'Footwear'],
     ['Kajal', 'Beauty & Cosmetics'],
     ['Blush', 'Beauty & Cosmetics'],

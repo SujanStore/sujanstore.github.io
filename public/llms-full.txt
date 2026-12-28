@@ -46,7 +46,7 @@ Add items to your bag on https://sujanstore.com.np/, enter your delivery address
 ### What is New Sujan Store’s return and exchange policy?
 New Sujan Store does not offer returns, refunds, or exchanges on ceremonial, handcrafted, and traditional items. We only accept an exchange on shoes (Footwear) if the size is not correct, provided the shoes are unworn and in original condition. See https://sujanstore.com.np/return-policy/ or contact us on WhatsApp at +977-9851237839.
 
-## Full Product Directory (71 Items)
+## Full Product Directory (73 Items)
 
 ### Ceremonial Mala & Garlands
 - **Buy Premium Handcrafted Annaprasan Jari Mala for Baby Ceremony Online in Nepal** (माला १)
@@ -175,7 +175,7 @@ New Sujan Store does not offer returns, refunds, or exchanges on ceremonial, han
   - URL: https://sujanstore.com.np/products/SS25-155/
   - Image: https://sujanstore.com.np/images/SS25-155_1.jpg
   - Daraz Name: Jari Mala / Premium Traditional Wedding / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
-- **Buy Premium Traditional Wedding Dubo Jari Mala (Dubo Malla) Online in Nepal** (दुबो जरी माला १७ (दुबोको माला))
+- **Buy Premium Traditional Wedding Dubo Jari Mala Online in Nepal** (दुबो जरी माला १७ (दुबोको माला))
   - Catalog Name: Mala 17
   - SKU: SS25-227
   - Category: Ceremonial Mala & Garlands / Mala
@@ -183,7 +183,7 @@ New Sujan Store does not offer returns, refunds, or exchanges on ceremonial, han
   - Availability: In Stock
   - URL: https://sujanstore.com.np/products/SS25-227/
   - Image: https://sujanstore.com.np/images/SS25-227_1.jpg
-  - Daraz Name: Premium Traditional Wedding Dubo Jari Mala (Dubo Malla) / Handcrafted Swayambar & Bridal Garland for Bride & Groom, Nepali Marriage Rituals, Bratabandha, Engagement & Festive Occasions
+  - Daraz Name: Premium Traditional Wedding Dubo Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala
 - **Buy Pasni (Annaprashan), Parties, and Traditional Ceremonies Jari Mala Online in Nepal** (अन्नप्राशन जरी माला)
   - Catalog Name: Annaprasan Jari Malla
   - SKU: SS25-259
@@ -668,6 +668,14 @@ New Sujan Store does not offer returns, refunds, or exchanges on ceremonial, han
   - Availability: In Stock
   - URL: https://sujanstore.com.np/products/SS25-283/
   - Image: https://sujanstore.com.np/images/SS25-283_1.jpg
+- **Buy Goda dhune stand Online in Nepal** (गोडा धुने स्ट्यान्ड)
+  - Catalog Name: Goda dhune stand
+  - SKU: SS25-287
+  - Category: Ceremonial Essentials / Goda dhune stand
+  - Price: NPR 2,500
+  - Availability: In Stock
+  - URL: https://sujanstore.com.np/products/SS25-287/
+  - Image: https://sujanstore.com.np/images/SS25-287_1.jpg
 
 ### Footwear
 - **Buy New Sujan Elegant Red Bridal Shoes for Wedding Online in Nepal** (मखमली हिल जुत्ता)
@@ -697,3 +705,11 @@ New Sujan Store does not offer returns, refunds, or exchanges on ceremonial, han
   - URL: https://sujanstore.com.np/products/SS25-277/
   - Image: https://sujanstore.com.np/images/SS25-277_1.jpg
   - Daraz Name: Classy Red Velvet Slip-on Shoes for Women / Traditional Ethnic Footwear with Golden Paisley Embroidery for Puja, Wedding & Festivals | Comfortable Low Heel Jutti
+- **Buy Makhmal Shoes for Children Online in Nepal** (बच्चाको मखमली जुत्ता)
+  - Catalog Name: Makhmal Shoes for Children
+  - SKU: SS25-289
+  - Category: Footwear / Shoes
+  - Price: NPR 500
+  - Availability: In Stock
+  - URL: https://sujanstore.com.np/products/SS25-289/
+  - Image: https://sujanstore.com.np/images/SS25-289_1.jpg

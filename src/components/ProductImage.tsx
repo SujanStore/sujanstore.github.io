@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { extractDriveFileId } from '../lib/catalog';
 
 interface ProductImageProps {
   src: string;
@@ -9,6 +10,15 @@ interface ProductImageProps {
   loading?: 'lazy' | 'eager';
 }
 
+function getDriveFallbackSrc(currentSrc: string): string | null {
+  const driveId = extractDriveFileId(currentSrc);
+  if (!driveId) return null;
+  const lh3Url = `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveId)}=w1000`;
+  if (currentSrc !== lh3Url) return lh3Url;
+  const thumbUrl = `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w1000`;
+  return currentSrc !== thumbUrl ? thumbUrl : null;
+}
+
 export function ProductImage({
   src,
   alt,
@@ -17,13 +27,17 @@ export function ProductImage({
   className = '',
   loading = 'lazy',
 }: ProductImageProps) {
+  const [activeSrc, setActiveSrc] = useState(src);
+  const [fallbackTried, setFallbackTried] = useState(false);
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
+    setActiveSrc(src);
+    setFallbackTried(false);
     setHasError(false);
   }, [src]);
 
-  if (!src || hasError) {
+  if (!activeSrc || hasError) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-[#F2ECE3] px-4 py-6 text-center ${className}`}
@@ -45,11 +59,21 @@ export function ProductImage({
 
   return (
     <img
-      src={src}
+      src={activeSrc}
       alt={alt}
       loading={loading}
       referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
+      onError={() => {
+        if (!fallbackTried) {
+          const fb = getDriveFallbackSrc(activeSrc);
+          if (fb) {
+            setFallbackTried(true);
+            setActiveSrc(fb);
+            return;
+          }
+        }
+        setHasError(true);
+      }}
       className={`${fit === 'contain' ? 'object-contain' : 'object-cover'} ${className}`}
     />
   );

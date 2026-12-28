@@ -234,7 +234,7 @@
     "code": "SS25-227",
     "name": "Mala 17",
     "nepali_name": "दुबो जरी माला १७ (दुबोको माला)",
-    "daraz_name": "Premium Traditional Wedding Dubo Jari Mala (Dubo Malla) / Handcrafted Swayambar & Bridal Garland for Bride & Groom, Nepali Marriage Rituals, Bratabandha, Engagement & Festive Occasions",
+    "daraz_name": "Premium Traditional Wedding Dubo Jari Mala / Handcrafted Mala for Wedding & Festive Occasions / Traditional Bridal Garland for Bride & Groom, Marriage Rituals, Engagement & Reception / Elegant Handwoven Mala",
     "group": "Mala",
     "section": "Ceremonial Mala & Garlands",
     "price": 2000,
@@ -701,7 +701,7 @@
     "group": "Bag",
     "section": "Bags & Makhmal Clutches",
     "price": 2000,
-    "highlight": false,
+    "highlight": true,
     "images": [
       "images/SS25-265_1.jpg",
       "images/SS25-265_2.jpg",
@@ -718,7 +718,7 @@
     "group": "Bag",
     "section": "Bags & Makhmal Clutches",
     "price": 2000,
-    "highlight": false,
+    "highlight": true,
     "images": [
       "images/SS25-267_1.jpg",
       "images/SS25-267_2.jpg",
@@ -1132,6 +1132,23 @@
     "is_new": true
   },
   {
+    "code": "SS25-287",
+    "name": "Goda dhune stand",
+    "nepali_name": "गोडा धुने स्ट्यान्ड",
+    "daraz_name": "",
+    "group": "Goda dhune stand",
+    "section": "Ceremonial Essentials",
+    "price": 2500,
+    "highlight": true,
+    "images": [
+      "images/SS25-287_1.jpg",
+      "images/SS25-287_2.jpg",
+      "images/SS25-287_3.jpg",
+      "images/SS25-287_4.jpg"
+    ],
+    "is_new": true
+  },
+  {
     "code": "SS25-273",
     "name": "Makhmal Shoes with Heel",
     "nepali_name": "मखमली हिल जुत्ता",
@@ -1179,6 +1196,23 @@
       "images/SS25-277_2.jpg",
       "images/SS25-277_3.jpg",
       "images/SS25-277_4.jpg"
+    ],
+    "is_new": true
+  },
+  {
+    "code": "SS25-289",
+    "name": "Makhmal Shoes for Children",
+    "nepali_name": "बच्चाको मखमली जुत्ता",
+    "daraz_name": "",
+    "group": "Shoes",
+    "section": "Footwear",
+    "price": 500,
+    "highlight": true,
+    "images": [
+      "images/SS25-289_1.jpg",
+      "images/SS25-289_2.jpg",
+      "images/SS25-289_3.jpg",
+      "images/SS25-289_4.jpg"
     ],
     "is_new": true
   }

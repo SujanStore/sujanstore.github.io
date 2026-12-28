@@ -201,7 +201,7 @@ export function driveThumb(id: string, size = 600): string {
 }
 
 export function driveDirect(id: string): string {
-  return `https://drive.google.com/uc?export=view&id=${encodeURIComponent(id)}`;
+  return `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w1200`;
 }
 
 export function driveFallbackUrl(url: string): string {

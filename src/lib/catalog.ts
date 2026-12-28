@@ -20,6 +20,7 @@ const NEPALI_NAME_MAP: Record<string, string> = {
   'makhmal shoes with heel': 'मखमली हिल जुत्ता',
   'makhmal shoes with medium heel': 'मखमली मध्यम हिल जुत्ता',
   'makhmal shoes with low heel': 'मखमली कम हिल जुत्ता',
+  'makhmal shoes for children': 'बच्चाको मखमली जुत्ता',
   'ganesh ghumto': 'गणेश घुम्टो',
   'saptarangi tika': 'सप्तरङ्गी टीका',
   'sindur chopne': 'सिन्दूर चोप्ने',
@@ -86,13 +87,25 @@ export function deriveNepaliName(name: string, group = ''): string {
   return localized;
 }
 
+export function extractDriveFileId(url: string): string | null {
+  const trimmed = url.trim();
+  if (!trimmed.includes('drive.google.com') && !trimmed.includes('drive.usercontent.google.com')) {
+    const lh3 = /lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]{15,})/.exec(trimmed);
+    return lh3?.[1] ?? null;
+  }
+  const byQuery = /[?&]id=([a-zA-Z0-9_-]{15,})/.exec(trimmed);
+  if (byQuery?.[1]) return byQuery[1];
+  const byPath = /\/file\/d\/([a-zA-Z0-9_-]{15,})/.exec(trimmed);
+  return byPath?.[1] ?? null;
+}
+
 export function normalizeImagePath(src: string): string {
   const trimmed = src.trim();
   if (!trimmed) return '';
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    const driveThumb = /thumbnail\?id=([^&]+)/.exec(trimmed);
-    if (driveThumb?.[1]) {
-      return `https://drive.google.com/uc?export=view&id=${driveThumb[1]}`;
+    const driveId = extractDriveFileId(trimmed);
+    if (driveId) {
+      return `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w1000`;
     }
     return trimmed;
   }
@@ -162,6 +175,14 @@ export function sortCatalog(products: Product[]): Product[] {
   });
 }
 
+const GROUP_TO_SECTION_LOWER: Record<string, string> = Object.fromEntries(
+  Object.entries(GROUP_TO_SECTION).map(([k, v]) => [k.toLowerCase(), v])
+);
+
+function resolveSectionForGroup(group: string, fallback = 'Ceremonial Essentials'): string {
+  return GROUP_TO_SECTION[group] ?? GROUP_TO_SECTION_LOWER[group.toLowerCase()] ?? fallback;
+}
+
 export function normalizeCatalogItems(rawItems: RawCatalogItem[]): Product[] {
   const normalized: Product[] = rawItems
     .filter((item) => item && typeof item.code === 'string' && item.code.trim().length > 0)
@@ -169,7 +190,7 @@ export function normalizeCatalogItems(rawItems: RawCatalogItem[]): Product[] {
       const code = item.code.trim();
       const name = (item.name ?? code).trim();
       const group = (item.group ?? 'Other').trim();
-      const section = (item.section ?? GROUP_TO_SECTION[group] ?? 'Ceremonial Essentials').trim();
+      const section = (item.section ?? resolveSectionForGroup(group)).trim();
       const images = Array.isArray(item.images)
         ? item.images.map(normalizeImagePath).filter(Boolean)
         : [];
@@ -263,14 +284,21 @@ export function mergeLiveSheetCsv(csvText: string, existing: Product[]): Product
     const name = (row['Product Name'] ?? '').trim() || code;
     const darazName = (row['Daraz Name'] ?? '').trim();
     const group = (row['Product Group'] ?? '').trim() || 'Other';
-    const section = GROUP_TO_SECTION[group] ?? 'Other Products';
-    const parsedPrice = Number.parseFloat((row['Daraz SP'] ?? '').trim());
+    const section = resolveSectionForGroup(group, 'Other Products');
+    const parsedPrice = Number.parseFloat((row['Daraz SP'] ?? '').replace(/,/g, '').trim());
     const price = Number.isFinite(parsedPrice) ? Math.floor(parsedPrice) : 0;
     const sheetImage = normalizeImagePath(row['Image'] ?? '');
+    const rawHighlight = (row['Highlight'] ?? '').trim().toUpperCase();
 
     const prev = existingByCode.get(code.toUpperCase());
     if (prev) {
       const images = prev.images.length > 0 ? prev.images : sheetImage ? [sheetImage] : [];
+      const highlight =
+        rawHighlight === 'TRUE'
+          ? true
+          : rawHighlight === 'FALSE'
+            ? false
+            : prev.highlight;
       merged.push({
         ...prev,
         name,
@@ -279,6 +307,7 @@ export function mergeLiveSheetCsv(csvText: string, existing: Product[]): Product
         group,
         section,
         price: price > 0 ? price : prev.price,
+        highlight,
         images,
       });
     } else if (sheetImage) {
@@ -291,7 +320,7 @@ export function mergeLiveSheetCsv(csvText: string, existing: Product[]): Product
         section,
         price,
         images: [sheetImage],
-        highlight: false,
+        highlight: rawHighlight === 'TRUE',
         isNew: true,
       });
     }
