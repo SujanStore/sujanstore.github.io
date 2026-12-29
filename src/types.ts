@@ -177,3 +177,21 @@ export interface AdminMember {
   addedAt: string;
   updatedAt: string;
 }
+
+export type SocialInboxPlatform = 'facebook' | 'instagram';
+export type SocialInboxKind = 'comment' | 'dm';
+export type SocialInboxStatus = 'unread' | 'replied' | 'archived';
+
+export interface SocialInboxItem {
+  id: string;
+  platform: SocialInboxPlatform;
+  kind: SocialInboxKind;
+  senderName: string;
+  senderId: string;
+  text: string;
+  postId?: string;
+  permalink?: string;
+  status: SocialInboxStatus;
+  createdAtMs: number;
+  updatedAtMs?: number;
+}

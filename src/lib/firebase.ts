@@ -35,6 +35,10 @@ import type {
   PaymentMethod,
   PaymentStatus,
   PurchasedItemSnapshot,
+  SocialInboxItem,
+  SocialInboxKind,
+  SocialInboxPlatform,
+  SocialInboxStatus,
   StoreOrderRecord,
   StoredOrder,
 } from '../types';
@@ -808,6 +812,99 @@ export async function removeAdminMember(
   }
   const path = `admins/${adminId}`;
   const ref = doc(db, 'admins', adminId);
+  try {
+    await deleteDoc(ref);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export function subscribeSocialInbox(
+  onUpdate: (items: SocialInboxItem[]) => void,
+  onError: (error: Error) => void
+): () => void {
+  const path = 'social_inbox';
+  const q = query(collection(db, path), limit(200));
+
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items: SocialInboxItem[] = snapshot.docs.map((docSnap) => {
+        const d = docSnap.data() as Record<string, unknown>;
+        const createdAtVal = d.createdAt as { toMillis?: () => number } | string | number | undefined;
+        let createdAtMs = Date.now();
+        if (createdAtVal && typeof createdAtVal === 'object' && typeof createdAtVal.toMillis === 'function') {
+          createdAtMs = createdAtVal.toMillis();
+        } else if (typeof createdAtVal === 'number') {
+          createdAtMs = createdAtVal;
+        } else if (typeof createdAtVal === 'string') {
+          const parsed = Date.parse(createdAtVal);
+          if (!Number.isNaN(parsed)) createdAtMs = parsed;
+        }
+
+        const updatedAtVal = d.updatedAt as { toMillis?: () => number } | string | number | undefined;
+        let updatedAtMs: number | undefined;
+        if (updatedAtVal && typeof updatedAtVal === 'object' && typeof updatedAtVal.toMillis === 'function') {
+          updatedAtMs = updatedAtVal.toMillis();
+        } else if (typeof updatedAtVal === 'number') {
+          updatedAtMs = updatedAtVal;
+        } else if (typeof updatedAtVal === 'string') {
+          const parsed = Date.parse(updatedAtVal);
+          if (!Number.isNaN(parsed)) updatedAtMs = parsed;
+        }
+
+        const platform: SocialInboxPlatform = d.platform === 'instagram' ? 'instagram' : 'facebook';
+        const kind: SocialInboxKind = d.kind === 'dm' ? 'dm' : 'comment';
+        const status: SocialInboxStatus =
+          d.status === 'replied' || d.status === 'archived' ? d.status : 'unread';
+
+        return {
+          id: docSnap.id,
+          platform,
+          kind,
+          senderName: typeof d.senderName === 'string' && d.senderName.trim() ? d.senderName : 'Customer',
+          senderId: typeof d.senderId === 'string' ? d.senderId : '',
+          text: typeof d.text === 'string' ? d.text : '',
+          postId: typeof d.postId === 'string' && d.postId ? d.postId : undefined,
+          permalink: typeof d.permalink === 'string' && d.permalink ? d.permalink : undefined,
+          status,
+          createdAtMs,
+          updatedAtMs,
+        };
+      });
+
+      items.sort((a, b) => b.createdAtMs - a.createdAtMs);
+      onUpdate(items);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+      }
+    }
+  );
+}
+
+export async function updateSocialInboxStatus(
+  messageId: string,
+  status: SocialInboxStatus
+): Promise<void> {
+  const path = `social_inbox/${messageId}`;
+  const ref = doc(db, 'social_inbox', messageId);
+  try {
+    await updateDoc(ref, {
+      status,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteSocialInboxItem(messageId: string): Promise<void> {
+  const path = `social_inbox/${messageId}`;
+  const ref = doc(db, 'social_inbox', messageId);
   try {
     await deleteDoc(ref);
   } catch (error) {

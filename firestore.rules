@@ -324,5 +324,23 @@ service cloud.firestore {
         && isAdmin()
         && existing().email != 'sthapit.rojan@gmail.com';
     }
+
+    // --- Collection: /social_inbox/{messageId} (FB & IG Comments / DMs from Trusted Worker) ---
+    match /social_inbox/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+
+      // Only the trusted Cloudflare Worker (service account) writes new incoming webhook messages
+      allow create: if false;
+
+      allow update: if isValidId(messageId)
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().status is string
+        && incoming().status in ['unread', 'replied', 'archived']
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
   }
 }

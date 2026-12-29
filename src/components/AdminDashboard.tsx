@@ -44,6 +44,11 @@ const AdminReportsTab = lazy(() =>
     default: m.AdminReportsTab,
   }))
 );
+const AdminSocialInboxTab = lazy(() =>
+  import('./admin/AdminSocialInboxTab').then((m) => ({
+    default: m.AdminSocialInboxTab,
+  }))
+);
 
 interface AdminDashboardProps {
   user: User | null;
@@ -160,7 +165,7 @@ export function AdminDashboard({
 }: AdminDashboardProps) {
   const t = TRANSLATIONS[locale];
   const [activeTab, setActiveTab] = useState<
-    'orders' | 'inventory' | 'sales' | 'reports' | 'admins'
+    'orders' | 'inventory' | 'sales' | 'reports' | 'social' | 'admins'
   >('orders');
 
   // Orders Filter & State
@@ -470,6 +475,19 @@ export function AdminDashboard({
 
         <button
           type="button"
+          onClick={() => setActiveTab('social')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            activeTab === 'social'
+              ? 'bg-[#6B182C] text-white shadow-xs'
+              : 'bg-white border border-[#E6DFD6] text-[#61585A] hover:text-[#181314]'
+          }`}
+        >
+          <MessageCircle className="h-3.5 w-3.5" />
+          <span>{locale === 'ne' ? 'सामाजिक इनबक्स' : 'Social Inbox'}</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab('admins')}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
             activeTab === 'admins'
@@ -514,6 +532,16 @@ export function AdminDashboard({
           }
         >
           <AdminReportsTab />
+        </Suspense>
+      ) : activeTab === 'social' ? (
+        <Suspense
+          fallback={
+            <div className="mt-8 rounded-2xl border border-[#E6DFD6] bg-white p-12 text-center text-xs text-[#61585A]">
+              Loading Social Inbox...
+            </div>
+          }
+        >
+          <AdminSocialInboxTab locale={locale} />
         </Suspense>
       ) : activeTab === 'admins' ? (
         <section aria-label="Admin Team Management" className="mt-8 space-y-6">
