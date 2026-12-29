@@ -214,24 +214,24 @@ export async function submitOrderEmailNotification(
     }
   };
 
-  // 1. Primary: Instant zero-config ShipMyForm relay (active & verified CORS support)
+  // 1. Primary: FormSubmit relay (activated for ORDER_EMAIL and natively supports _cc to multiple recipients)
   const primaryOk = await postWithTimeout(
-    `https://shipmyform.com/to/${STORE_CONFIG.ORDER_EMAIL}`,
-    payload,
-    4500
-  );
-  if (primaryOk) {
-    return true;
-  }
-
-  // 2. Secondary fallback: FormSubmit relay (with 3s abort in case Cloudflare 521 persists)
-  const secondaryOk = await postWithTimeout(
     `https://formsubmit.co/ajax/${STORE_CONFIG.ORDER_EMAIL}`,
     {
       ...payload,
       _template: 'table',
     },
-    3000
+    6000
+  );
+  if (primaryOk) {
+    return true;
+  }
+
+  // 2. Secondary fallback: ShipMyForm relay (note: single-recipient only, does not support _cc)
+  const secondaryOk = await postWithTimeout(
+    `https://shipmyform.com/to/${STORE_CONFIG.ORDER_EMAIL}`,
+    payload,
+    4500
   );
   if (secondaryOk) {
     return true;

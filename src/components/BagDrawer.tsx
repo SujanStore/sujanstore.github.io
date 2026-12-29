@@ -280,10 +280,10 @@ export function BagDrawer({
                     <div>
                       <span className="font-semibold">Automatic email notification dispatched</span>
                       <p className="mt-0.5 text-[11px] opacity-90">
-                        Dispatched to store owner (<strong>{STORE_CONFIG.ORDER_EMAIL}</strong>).
+                        Dispatched to store team (<strong>{STORE_CONFIG.ORDER_EMAIL}</strong>).
                       </p>
                       <p className="mt-1 text-[11px] opacity-80">
-                        <em>Tip: If not yet in your primary inbox, check your Gmail <strong>Spam / Junk</strong> folder for an activation email from <strong>ShipMyForm</strong> to enable instant delivery.</em>
+                        <em>Tip: If not yet in your primary inbox, check your Gmail <strong>Spam / Junk</strong> folder for notifications from <strong>FormSubmit</strong>.</em>
                       </p>
                     </div>
                   </>
