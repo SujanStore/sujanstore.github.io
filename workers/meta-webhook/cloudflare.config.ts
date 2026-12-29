@@ -8,5 +8,12 @@ export default defineConfig({
     observability: {
       enabled: true,
     },
+    env: {
+      DB: {
+        type: 'd1',
+        name: 'sujanstore-social-inbox',
+        id: 'cfb0e953-2cd7-416a-8ac0-788b0579fb25',
+      },
+    },
   },
 });

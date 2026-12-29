@@ -1,32 +1,29 @@
-# Sujan Store — Meta Webhook Worker (`cf`)
+# Sujan Store — Meta Webhook Worker (`cf` + D1)
 
-Receives **Facebook Page** and **Instagram** comments & DMs from Meta Webhooks, verifies `X-Hub-Signature-256`, and writes them to Firestore collection `/social_inbox/{messageId}` in project `swift-signal-d4cnq`.
+Receives **Facebook Page** and **Instagram** comments & DMs from Meta Webhooks, verifies `X-Hub-Signature-256`, stores them in Cloudflare **D1** (`sujanstore-social-inbox`), and serves them securely to the Sujan Store Admin **Social Inbox** tab (verified via Firebase Auth ID token RS256 JWKS).
 
-## 1. Secrets required
-Create a `.dev.vars` or `.secrets` file (never commit it!) with:
+No Firebase service-account key required.
 
+## Live URL
+- `https://sujanstore-meta-webhook.sujanstore.workers.dev`
+
+## Secrets (`.secrets`, gitignored)
 ```env
-META_VERIFY_TOKEN=<choose-any-random-string>
-META_APP_SECRET=<from-Meta-App-Dashboard-Settings-Basic>
+META_VERIFY_TOKEN=<random-string>
+META_APP_SECRET=<from-Meta-App-Settings-Basic>
 FIREBASE_PROJECT_ID=swift-signal-d4cnq
-FIREBASE_DATABASE_ID=ai-studio-sujanstoregithub-6f0f6655-8ea3-4e5d-b66b-28b35a98ab24
-FIREBASE_CLIENT_EMAIL=<service-account-email@swift-signal-d4cnq.iam.gserviceaccount.com>
-FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+ADMIN_EMAILS=sthapit.rojan@gmail.com,sujan.store.np@gmail.com,unisha.karanjit@gmail.com
 ```
 
-## 2. Deploy with `cf` CLI
+## Deploy with `cf` CLI
 ```powershell
 cd e:\AI\SujanStore\WebCatalog_SujanStore\workers\meta-webhook
-cf auth login
 cf deploy --secrets-file .secrets
 ```
 
-## 3. Configure Meta Developer App Webhooks
-1. **Callback URL:** `https://sujanstore-meta-webhook.<your-subdomain>.workers.dev/`
-2. **Verify Token:** same `META_VERIFY_TOKEN` value
+## Meta Developer App Webhooks
+1. **Callback URL:** `https://sujanstore-meta-webhook.sujanstore.workers.dev/`
+2. **Verify Token:** `META_VERIFY_TOKEN` from `.secrets`
 3. **Subscriptions:**
    - **Page:** `feed`, `messages`
    - **Instagram:** `comments`, `messages`
-
-## 4. Deploy updated Firestore Rules
-Deploy [firestore.rules](../../firestore.rules) to database `ai-studio-sujanstoregithub-6f0f6655-8ea3-4e5d-b66b-28b35a98ab24` in Firebase Console or via Firebase CLI.

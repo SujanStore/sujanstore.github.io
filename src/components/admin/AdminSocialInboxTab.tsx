@@ -5,16 +5,13 @@ import {
   MailOpen,
   MessageCircle,
   MessageSquare,
+  RefreshCw,
   Search,
   Trash2,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import {
-  deleteSocialInboxItem,
-  subscribeSocialInbox,
-  updateSocialInboxStatus,
-} from '../../lib/firebase';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { auth } from '../../lib/firebase';
 import type { Language } from '../../lib/i18n';
 import type {
   SocialInboxItem,
@@ -22,6 +19,8 @@ import type {
   SocialInboxPlatform,
   SocialInboxStatus,
 } from '../../types';
+
+const SOCIAL_INBOX_API_BASE = 'https://sujanstore-meta-webhook.sujanstore.workers.dev';
 
 interface AdminSocialInboxTabProps {
   locale: Language;
@@ -58,6 +57,16 @@ function formatTime(ms: number): string {
   }
 }
 
+async function getAuthHeaders(): Promise<Record<string, string>> {
+  const user = auth.currentUser;
+  if (!user) throw new Error('Please sign in as an admin to view Social Inbox.');
+  const token = await user.getIdToken();
+  return {
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  };
+}
+
 export function AdminSocialInboxTab({ locale }: AdminSocialInboxTabProps) {
   const [items, setItems] = useState<SocialInboxItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,21 +77,29 @@ export function AdminSocialInboxTab({ locale }: AdminSocialInboxTabProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  useEffect(() => {
-    setLoading(true);
-    const unsubscribe = subscribeSocialInbox(
-      (next) => {
-        setItems(next);
-        setError(null);
-        setLoading(false);
-      },
-      (err) => {
-        setError(err.message);
-        setLoading(false);
+  const fetchInbox = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
+    try {
+      const headers = await getAuthHeaders();
+      const res = await fetch(`${SOCIAL_INBOX_API_BASE}/inbox`, { headers });
+      const data = (await res.json()) as { ok?: boolean; items?: SocialInboxItem[]; error?: string };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Request failed (${res.status})`);
       }
-    );
-    return () => unsubscribe();
+      setItems(Array.isArray(data.items) ? data.items : []);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load Social Inbox');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void fetchInbox(true);
+    const timer = setInterval(() => void fetchInbox(false), 30000);
+    return () => clearInterval(timer);
+  }, [fetchInbox]);
 
   const counts = useMemo(() => {
     return {
@@ -113,7 +130,17 @@ export function AdminSocialInboxTab({ locale }: AdminSocialInboxTabProps) {
   const handleStatusChange = async (id: string, status: SocialInboxStatus) => {
     setBusyId(id);
     try {
-      await updateSocialInboxStatus(id, status);
+      const headers = await getAuthHeaders();
+      const res = await fetch(`${SOCIAL_INBOX_API_BASE}/inbox/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) throw new Error(`Failed to update (${res.status})`);
+      setItems((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, status, updatedAtMs: Date.now() } : item))
+      );
+      setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update status');
     } finally {
@@ -124,7 +151,14 @@ export function AdminSocialInboxTab({ locale }: AdminSocialInboxTabProps) {
   const handleDelete = async (id: string) => {
     setBusyId(id);
     try {
-      await deleteSocialInboxItem(id);
+      const headers = await getAuthHeaders();
+      const res = await fetch(`${SOCIAL_INBOX_API_BASE}/inbox/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers,
+      });
+      if (!res.ok) throw new Error(`Failed to delete (${res.status})`);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete message');
     } finally {
@@ -143,11 +177,19 @@ export function AdminSocialInboxTab({ locale }: AdminSocialInboxTabProps) {
           <p className="mt-1 text-xs text-[#61585A]">
             {locale === 'ne'
               ? 'वेबहुक मार्फत प्राप्त फेसबुक र इन्स्टाग्राम टिप्पणी तथा सन्देशहरू।'
-              : 'Live comments and DMs synced from Meta webhooks via Cloudflare Worker.'}
+              : 'Live comments and DMs synced from Meta webhooks into Cloudflare D1 (auto-refreshes every 30s).'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void fetchInbox(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6DFD6] bg-white px-3 py-2 text-xs font-semibold text-[#181314] transition-colors hover:border-[#6B182C] hover:text-[#6B182C]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>Refresh</span>
+          </button>
           <a
             href="https://business.facebook.com/latest/inbox/all"
             target="_blank"
@@ -291,9 +333,8 @@ export function AdminSocialInboxTab({ locale }: AdminSocialInboxTabProps) {
             No messages or comments yet
           </h3>
           <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#61585A]">
-            Once your Cloudflare Worker webhook (`workers/meta-webhook`) is deployed and subscribed
-            in your Meta Developer App, incoming Facebook &amp; Instagram comments and DMs will
-            appear here in real time.
+            Incoming Facebook &amp; Instagram comments and DMs delivered via Meta webhooks will
+            appear here automatically.
           </p>
         </div>
       ) : (
@@ -302,8 +343,7 @@ export function AdminSocialInboxTab({ locale }: AdminSocialInboxTabProps) {
             const isFb = item.platform === 'facebook';
             const isUnread = item.status === 'unread';
             const replyUrl =
-              item.permalink ||
-              'https://business.facebook.com/latest/inbox/all';
+              item.permalink || 'https://business.facebook.com/latest/inbox/all';
 
             return (
               <article
