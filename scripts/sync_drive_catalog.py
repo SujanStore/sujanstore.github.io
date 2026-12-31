@@ -420,6 +420,15 @@ def main() -> int:
         price = parse_price(row.get("Daraz SP", ""))
         hl_raw = (row.get("Highlight") or "").strip().lower()
         sheet_img_id = extract_drive_file_id(row.get("Image", ""))
+        selected_ids = []
+        seen_sel = set()
+        for raw_sel in (row.get("Catalog Images") or "").split(","):
+            sid = raw_sel.strip()
+            if sid and sid not in seen_sel and len(selected_ids) < MAX_CATALOG_IMAGES:
+                seen_sel.add(sid)
+                selected_ids.append(sid)
+        prev_selected_ids = list(prev.get("selected_drive_ids") or []) if prev else []
+        selection_changed = selected_ids != prev_selected_ids
 
         prev_imgs = list(prev.get("images") or []) if prev else []
         local_files_exist = bool(prev_imgs) and all(
@@ -432,35 +441,53 @@ def main() -> int:
 
         # Decide whether to inspect this product's Drive folder
         is_target = target_code == code_upper
-        needs_folder_check = bool(folder_id) and (
+        needs_folder_check = (bool(folder_id) or bool(selected_ids)) and (
             is_target
             or args.scan_all
+            or selection_changed
             or (code not in updated_inv_images)
             or (prev is None)
             or (not local_files_exist)
         )
 
         final_imgs = prev_imgs
-        if needs_folder_check and folder_id:
-            try:
-                entries = list_public_drive_folder(folder_id)
-                ordered_imgs = filter_and_order_drive_images(entries, sheet_img_id)
-            except Exception as exc:
-                print(f"  [WARN] Failed to list Drive folder for {code}: {exc}")
-                ordered_imgs = []
+        if needs_folder_check:
+            ordered_imgs: List[Tuple[str, str]] = []
+            if folder_id:
+                try:
+                    entries = list_public_drive_folder(folder_id)
+                    ordered_imgs = filter_and_order_drive_images(entries, sheet_img_id)
+                except Exception as exc:
+                    print(f"  [WARN] Failed to list Drive folder for {code}: {exc}")
+                    ordered_imgs = []
 
             live_ids = [eid for eid, _ in ordered_imgs]
             prev_ids = updated_inv_images.get(code, [])
             non_thumb_prev_ids = [i for i in prev_ids if i and not i.startswith("thumbs/")]
-            ids_changed = set(live_ids) != set(non_thumb_prev_ids)
+            ids_changed = bool(live_ids) and (set(live_ids) != set(non_thumb_prev_ids))
 
-            if live_ids and (ids_changed or is_target or prev is None or not local_files_exist):
+            if selected_ids:
+                # Honor exact user-chosen Drive image IDs and order from Sheet Col Q
+                name_by_id = dict(ordered_imgs)
+                chosen_pairs = [(sid, name_by_id.get(sid, f"{sid}.jpg")) for sid in selected_ids]
+                if selection_changed or is_target or prev is None or not local_files_exist:
+                    print(
+                        f"   -> Syncing {code} using {len(chosen_pairs)} selected image(s) from Sheet Col Q"
+                    )
+                    synced_rel, _ = sync_product_images(code, chosen_pairs, args.dry_run)
+                    if synced_rel:
+                        final_imgs = synced_rel
+                        changed_images_products.append(code)
+                if live_ids and ids_changed:
+                    updated_inv_images[code] = live_ids
+            elif live_ids and (ids_changed or is_target or prev is None or not local_files_exist or selection_changed):
                 has_more_in_drive = len(prev_imgs) < min(len(live_ids), MAX_CATALOG_IMAGES)
                 should_download = (
                     is_target
                     or prev is None
                     or not local_files_exist
                     or has_more_in_drive
+                    or selection_changed
                 )
                 if should_download:
                     print(
@@ -497,6 +524,8 @@ def main() -> int:
                 "images": final_imgs,
                 "is_new": bool(prev.get("is_new")),
             }
+            if selected_ids:
+                updated_entry["selected_drive_ids"] = selected_ids
             if updated_entry != prev:
                 updated_catalog_codes.append(code)
             new_catalog_map[code_upper] = updated_entry
@@ -504,7 +533,7 @@ def main() -> int:
             if not final_imgs:
                 print(f"  [SKIP] {code} ({name}): Available in Sheet, but no Drive images found.")
                 continue
-            new_catalog_map[code_upper] = {
+            new_entry = {
                 "code": code,
                 "name": name,
                 "nepali_name": to_nepali_name(name, group),
@@ -516,6 +545,9 @@ def main() -> int:
                 "images": final_imgs,
                 "is_new": True,
             }
+            if selected_ids:
+                new_entry["selected_drive_ids"] = selected_ids
+            new_catalog_map[code_upper] = new_entry
             added_catalog_codes.append(code)
 
     # Also index any new Drive folders that aren't in Sheet yet (for Inventory)

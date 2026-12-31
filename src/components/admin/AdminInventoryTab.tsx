@@ -24,6 +24,7 @@ import {
   fetchInventoryProducts,
   getGasConfig,
   getNextPdtCode,
+  parseCatalogImageIds,
   postGasAction,
 } from '../../lib/inventoryApi';
 import { AdminSetupModal } from './AdminSetupModal';
@@ -79,6 +80,8 @@ export function AdminInventoryTab() {
   const [lbRow, setLbRow] = useState<number | null>(null);
   const [lbIdx, setLbIdx] = useState(0);
   const [lbFallbackTried, setLbFallbackTried] = useState(false);
+  const [lbSelectedIds, setLbSelectedIds] = useState<string[]>([]);
+  const [savingCatalogImgs, setSavingCatalogImgs] = useState(false);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -363,6 +366,78 @@ export function AdminInventoryTab() {
     setLbRow(p.row);
     setLbIdx(imgIndices[p.code] || 0);
     setLbFallbackTried(false);
+    setLbSelectedIds(parseCatalogImageIds(p.catalog_images));
+  };
+
+  const toggleCatalogImage = (driveId: string) => {
+    if (!driveId) {
+      showToast('This photo has no Drive ID — sync Drive first.');
+      return;
+    }
+    setLbSelectedIds((prev) => {
+      if (prev.includes(driveId)) {
+        return prev.filter((id) => id !== driveId);
+      }
+      if (prev.length >= 4) {
+        showToast('Max 4 images on product page — remove one first.');
+        return prev;
+      }
+      return [...prev, driveId];
+    });
+  };
+
+  const setCatalogCover = (driveId: string) => {
+    if (!driveId) return;
+    setLbSelectedIds((prev) => [driveId, ...prev.filter((id) => id !== driveId)].slice(0, 4));
+  };
+
+  const handleSaveCatalogImages = async (product: InvProduct) => {
+    if (!requireGasUrl()) return;
+    setSavingCatalogImgs(true);
+    try {
+      const out = await postGasAction<{
+        catalog_images?: string;
+        workflow_triggered?: boolean;
+        workflow_error?: string;
+      }>({
+        action: 'update_catalog_images',
+        row: product.row,
+        code: product.code,
+        ids: lbSelectedIds,
+        publish: true,
+      });
+      if (!out.ok) throw new Error(out.error || 'Save failed');
+      const savedCsv = out.catalog_images ?? lbSelectedIds.join(',');
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.row === product.row
+            ? {
+                ...p,
+                catalog_images: savedCsv,
+                image_url:
+                  lbSelectedIds.length > 0
+                    ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(lbSelectedIds[0])}&sz=w800`
+                    : p.image_url,
+              }
+            : p
+        )
+      );
+      const countLabel =
+        lbSelectedIds.length > 0
+          ? `Saved ${lbSelectedIds.length} product page image(s)`
+          : 'Cleared custom selection (auto top 4)';
+      if (out.workflow_triggered) {
+        showToast(`${countLabel} · Publishing to website (~2 min)`);
+      } else if (out.workflow_error) {
+        showToast(`${countLabel} · Auto-publish skipped (${out.workflow_error})`);
+      } else {
+        showToast(countLabel);
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Save failed');
+    } finally {
+      setSavingCatalogImgs(false);
+    }
   };
 
   const lbStep = useCallback(
@@ -1002,7 +1077,7 @@ export function AdminInventoryTab() {
               </button>
             </div>
 
-            <div className="relative flex flex-1 items-center justify-center bg-[#181314] min-h-[280px] max-h-[68vh]">
+            <div className="relative flex flex-1 items-center justify-center bg-[#181314] min-h-[200px] max-h-[54vh]">
               {lbProduct.fullImgs.length > 1 && (
                 <button
                   type="button"
@@ -1024,7 +1099,7 @@ export function AdminInventoryTab() {
                 onError={() => {
                   if (!lbFallbackTried) setLbFallbackTried(true);
                 }}
-                className="max-h-[65vh] max-w-full object-contain"
+                className="max-h-[52vh] max-w-full object-contain"
               />
 
               {lbProduct.fullImgs.length > 1 && (
@@ -1036,6 +1111,122 @@ export function AdminInventoryTab() {
                   <ChevronRight className="h-5 w-5" />
                 </button>
               )}
+            </div>
+
+            <div className="border-t border-[#E6DFD6] bg-[#FAF8F5] px-4 py-2.5">
+              {(() => {
+                const curIdx = lbIdx % lbProduct.fullImgs.length;
+                const curDriveId = lbProduct.imgDriveIds[curIdx] || '';
+                const curOrder = curDriveId ? lbSelectedIds.indexOf(curDriveId) : -1;
+                const savedIds = parseCatalogImageIds(lbProduct.catalog_images);
+                const isDirty = savedIds.join(',') !== lbSelectedIds.join(',');
+                const hasSelectableIds = lbProduct.imgDriveIds.some(Boolean);
+                return (
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-[#181314]">
+                          Product Page Photos ({lbSelectedIds.length}/4):
+                        </span>
+                        {hasSelectableIds && curDriveId ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => toggleCatalogImage(curDriveId)}
+                              className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 font-semibold transition-colors ${
+                                curOrder >= 0
+                                  ? 'border-[#6B182C] bg-[#6B182C] text-white'
+                                  : 'border-[#E6DFD6] bg-white text-[#181314] hover:border-[#6B182C]'
+                              }`}
+                            >
+                              <Star className={`h-3.5 w-3.5 ${curOrder >= 0 ? 'fill-[#E6C97E] text-[#E6C97E]' : ''}`} />
+                              <span>
+                                {curOrder >= 0
+                                  ? `Shown (#${curOrder + 1}) — Remove`
+                                  : 'Show on Product Page'}
+                              </span>
+                            </button>
+                            {curOrder > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setCatalogCover(curDriveId)}
+                                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#C9A24D] bg-[#FBF6E8] px-2.5 font-semibold text-[#8F6A24] hover:bg-[#F5E9C8]"
+                              >
+                                Make #1 Cover
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <span className="text-[#61585A]">
+                            Sync Drive first to enable selecting photos
+                          </span>
+                        )}
+                      </div>
+
+                      {hasSelectableIds && (
+                        <button
+                          type="button"
+                          disabled={savingCatalogImgs || (!isDirty && lbSelectedIds.length === 0)}
+                          onClick={() => void handleSaveCatalogImages(lbProduct)}
+                          className={`inline-flex h-8 items-center gap-1 rounded-lg px-3 font-semibold transition-colors disabled:opacity-55 ${
+                            isDirty
+                              ? 'bg-[#1B8A4B] text-white hover:bg-[#15723D]'
+                              : 'border border-[#E6DFD6] bg-white text-[#181314] hover:border-[#1B8A4B]'
+                          }`}
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                          <span>
+                            {savingCatalogImgs
+                              ? 'Saving...'
+                              : isDirty
+                                ? 'Save & Publish Selection'
+                                : 'Publish Selection'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+
+                    {lbProduct.imgs.length > 1 && (
+                      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
+                        {lbProduct.imgs.map((thumb, i) => {
+                          const dId = lbProduct.imgDriveIds[i] || '';
+                          const order = dId ? lbSelectedIds.indexOf(dId) : -1;
+                          const isCurrent = i === curIdx;
+                          return (
+                            <button
+                              key={`${lbProduct.code}-lb-thumb-${i}`}
+                              type="button"
+                              onClick={() => {
+                                setLbIdx(i);
+                                setLbFallbackTried(false);
+                              }}
+                              className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition-all ${
+                                isCurrent
+                                  ? 'border-[#6B182C] ring-2 ring-[#6B182C]/25'
+                                  : order >= 0
+                                    ? 'border-[#C9A24D]'
+                                    : 'border-[#E6DFD6] opacity-75 hover:opacity-100'
+                              }`}
+                            >
+                              <img
+                                src={thumb}
+                                alt={`${lbProduct.code} photo ${i + 1}`}
+                                referrerPolicy="no-referrer"
+                                className="h-full w-full object-contain"
+                              />
+                              {order >= 0 && (
+                                <span className="absolute left-0.5 top-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded bg-[#6B182C] px-1 text-[10px] font-bold text-white">
+                                  {order + 1}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6DFD6] px-4 py-3 text-xs">

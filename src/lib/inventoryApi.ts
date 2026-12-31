@@ -39,10 +39,25 @@ export interface InvProduct {
   image_url: string;
   daraz_name: string;
   highlight: boolean;
+  catalog_images?: string;
   imgs: string[];
   fullImgs: string[];
   fallbackImgs: string[];
+  imgDriveIds: string[];
   driveFolderUrl: string;
+}
+
+export function parseCatalogImageIds(raw?: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const part of String(raw || '').split(',')) {
+    const id = part.trim();
+    if (id && !seen.has(id) && out.length < 4) {
+      seen.add(id);
+      out.push(id);
+    }
+  }
+  return out;
 }
 
 export type PaymentMode = 'Cash' | 'Bank' | 'Receivable';
@@ -278,20 +293,22 @@ export function getDriveFolderUrl(
 }
 
 function hydrateProductImages(
-  raw: Omit<InvProduct, 'imgs' | 'fullImgs' | 'fallbackImgs' | 'driveFolderUrl'>,
+  raw: Omit<InvProduct, 'imgs' | 'fullImgs' | 'fallbackImgs' | 'imgDriveIds' | 'driveFolderUrl'>,
   maps: InvMapsCache
 ): InvProduct {
   const imgs: string[] = [];
   const fullImgs: string[] = [];
   const fallbackImgs: string[] = [];
+  const imgDriveIds: string[] = [];
   const seen = new Set<string>();
 
-  const pushUnique = (thumb: string, full: string, fb: string) => {
+  const pushUnique = (thumb: string, full: string, fb: string, driveId = '') => {
     if (!thumb || seen.has(thumb)) return;
     seen.add(thumb);
     imgs.push(thumb);
     fullImgs.push(full);
     fallbackImgs.push(fb);
+    imgDriveIds.push(driveId);
   };
 
   // Prefer fast CDN local images when they cover the full Drive folder;
@@ -306,10 +323,10 @@ function hydrateProductImages(
     for (let i = 0; i < rawDriveIds.length; i++) {
       const id = rawDriveIds[i];
       if (id.startsWith('http')) {
-        pushUnique(id, id, driveFallbackUrl(id) || id);
+        pushUnique(id, id, driveFallbackUrl(id) || id, '');
       } else {
         const fb = i === 0 && localImgs[0] ? localImgs[0] : driveDirect(id);
-        pushUnique(driveThumb(id, 600), driveThumb(id, 1200), fb);
+        pushUnique(driveThumb(id, 600), driveThumb(id, 1200), fb, id);
       }
     }
   } else {
@@ -318,34 +335,40 @@ function hydrateProductImages(
         ? driveThumb(rawDriveIds[0], 600)
         : '';
 
-    for (const loc of localImgs) {
-      pushUnique(loc, loc, firstDriveFb || raw.image_url || '');
+    for (let i = 0; i < localImgs.length; i++) {
+      const loc = localImgs[i];
+      const matchedId = rawDriveIds[i] && !rawDriveIds[i].startsWith('http') ? rawDriveIds[i] : '';
+      pushUnique(loc, loc, firstDriveFb || raw.image_url || '', matchedId);
     }
 
     if (localImgs.length === 0) {
       for (const id of rawDriveIds) {
         if (id.startsWith('http')) {
-          pushUnique(id, id, driveFallbackUrl(id) || id);
+          pushUnique(id, id, driveFallbackUrl(id) || id, '');
         } else {
-          pushUnique(driveThumb(id, 600), driveThumb(id, 1200), driveDirect(id));
+          pushUnique(driveThumb(id, 600), driveThumb(id, 1200), driveDirect(id), id);
         }
       }
     }
   }
 
   if (imgs.length === 0 && raw.image_url) {
+    const m = /thumbnail\?id=([^&]+)/.exec(raw.image_url);
     pushUnique(
       raw.image_url,
       raw.image_url,
-      driveFallbackUrl(raw.image_url) || raw.image_url
+      driveFallbackUrl(raw.image_url) || raw.image_url,
+      m?.[1] || ''
     );
   }
 
   return {
     ...raw,
+    catalog_images: String(raw.catalog_images || '').trim(),
     imgs,
     fullImgs,
     fallbackImgs,
+    imgDriveIds,
     driveFolderUrl: getDriveFolderUrl(raw.code, maps.driveFoldersMap),
   };
 }
@@ -425,7 +448,7 @@ export async function fetchInventoryProducts(): Promise<{
         ok?: boolean;
         error?: string;
         products?: Array<
-          Omit<InvProduct, 'imgs' | 'fullImgs' | 'fallbackImgs' | 'driveFolderUrl'>
+          Omit<InvProduct, 'imgs' | 'fullImgs' | 'fallbackImgs' | 'imgDriveIds' | 'driveFolderUrl'>
         >;
       };
       if (!data.ok) throw new Error(data.error || 'Apps Script error');
@@ -461,6 +484,7 @@ export async function fetchInventoryProducts(): Promise<{
       image_url: String(r[13] || '').trim(),
       daraz_name: String(r[14] || '').trim(),
       highlight: String(r[15] || '').toUpperCase() === 'TRUE',
+      catalog_images: String(r[16] || '').trim(),
     };
     out.push(hydrateProductImages(rawItem, maps));
   }
