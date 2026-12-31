@@ -321,11 +321,22 @@ export function AdminInventoryTab() {
     setSyncingDrive(true);
     try {
       showToast('Syncing Drive folders to Sheet...');
-      const out = await postGasAction<{ updated?: number }>({
+      const out = await postGasAction<{
+        updated?: number;
+        workflow_triggered?: boolean;
+        workflow_error?: string;
+      }>({
         action: 'sync_drive_images',
       });
       if (!out.ok) throw new Error(out.error || 'Sync failed');
-      showToast(`Linked ${out.updated ?? 0} product image(s) from Drive`);
+      const linkedMsg = `Linked ${out.updated ?? 0} product image(s) from Drive`;
+      if (out.workflow_triggered) {
+        showToast(`${linkedMsg} · Website sync started (~2 min)`);
+      } else if (out.workflow_error) {
+        showToast(`${linkedMsg} · Website sync skipped (${out.workflow_error})`);
+      } else {
+        showToast(linkedMsg);
+      }
       await loadProducts();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Sync failed');
