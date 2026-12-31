@@ -759,7 +759,13 @@
       "images/SS25-291_3.jpg",
       "images/SS25-291_4.jpg"
     ],
-    "is_new": true
+    "is_new": true,
+    "selected_drive_ids": [
+      "1ex4HpFp1I3RPKSlw6FG5Y6Mrjs9ZUJUC",
+      "1HuPzMdcgZNbcTnXCc_a91StC65Ebwv9z",
+      "1VcNAeXsdniOUjNGiCgEA_wZTkSYqa8WO",
+      "1KgYqW9w73s1HBWqc8ruy_NbWXqpdXjuD"
+    ]
   },
   {
     "code": "SS25-013",
