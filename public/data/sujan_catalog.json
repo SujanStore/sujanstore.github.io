@@ -745,6 +745,23 @@
     "is_new": true
   },
   {
+    "code": "SS25-291",
+    "name": "Makeup Bag",
+    "nepali_name": "मेकअप ब्याग",
+    "daraz_name": "",
+    "group": "Bag",
+    "section": "Bags & Makhmal Clutches",
+    "price": 1500,
+    "highlight": false,
+    "images": [
+      "images/SS25-291_1.jpg",
+      "images/SS25-291_2.jpg",
+      "images/SS25-291_3.jpg",
+      "images/SS25-291_4.jpg"
+    ],
+    "is_new": true
+  },
+  {
     "code": "SS25-013",
     "name": "Ghumto 1",
     "nepali_name": "घुम्टो १",
