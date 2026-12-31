@@ -294,27 +294,42 @@ function hydrateProductImages(
     fallbackImgs.push(fb);
   };
 
-  // Prefer fast CDN local images from sujan_catalog.json if present
+  // Prefer fast CDN local images when they cover the full Drive folder;
+  // when Drive has more photos than the 4-image web catalog, show all Drive
+  // images in Admin Inventory without duplicating the local copies.
   const localImgs = maps.localImagesMap[raw.code] || [];
-  const driveIds = maps.imagesMap[raw.code] || [];
-  const firstDriveFb =
-    driveIds[0] && !driveIds[0].startsWith('http') && !driveIds[0].startsWith('thumbs/')
-      ? driveThumb(driveIds[0], 600)
-      : '';
+  const rawDriveIds = (maps.imagesMap[raw.code] || []).filter(
+    (id) => Boolean(id) && !id.startsWith('thumbs/')
+  );
 
-  for (const loc of localImgs) {
-    pushUnique(loc, loc, firstDriveFb || raw.image_url || '');
-  }
+  if (rawDriveIds.length > localImgs.length) {
+    for (let i = 0; i < rawDriveIds.length; i++) {
+      const id = rawDriveIds[i];
+      if (id.startsWith('http')) {
+        pushUnique(id, id, driveFallbackUrl(id) || id);
+      } else {
+        const fb = i === 0 && localImgs[0] ? localImgs[0] : driveDirect(id);
+        pushUnique(driveThumb(id, 600), driveThumb(id, 1200), fb);
+      }
+    }
+  } else {
+    const firstDriveFb =
+      rawDriveIds[0] && !rawDriveIds[0].startsWith('http')
+        ? driveThumb(rawDriveIds[0], 600)
+        : '';
 
-  for (const id of driveIds) {
-    if (!id || id.startsWith('thumbs/')) continue;
-    if (id.startsWith('http')) {
-      pushUnique(id, id, driveFallbackUrl(id) || id);
-    } else if (localImgs.length === 0) {
-      // Only add Drive URLs when local images aren't already populated
-      pushUnique(driveThumb(id, 600), driveThumb(id, 1200), driveDirect(id));
-    } else if (imgs.length < 4 && !seen.has(driveThumb(id, 600))) {
-      // Keep local images primary; fallbackImgs already handles errors
+    for (const loc of localImgs) {
+      pushUnique(loc, loc, firstDriveFb || raw.image_url || '');
+    }
+
+    if (localImgs.length === 0) {
+      for (const id of rawDriveIds) {
+        if (id.startsWith('http')) {
+          pushUnique(id, id, driveFallbackUrl(id) || id);
+        } else {
+          pushUnique(driveThumb(id, 600), driveThumb(id, 1200), driveDirect(id));
+        }
+      }
     }
   }
 
